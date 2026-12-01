@@ -33,9 +33,31 @@ function deadline(signal, milliseconds = 5000) {
   };
 }
 
+// The first saved address whose PC proves the saved identity. All are asked at once, so an
+// address on another network costs no waiting; no credential is sent before the proof.
+// Same rule as the PC: 1..96 UTF-8 bytes without control characters.
+export function validDeviceName(name) {
+  return typeof name === 'string' && name.length > 0 && encoder.encode(name).length <= 96 &&
+    !/[\u0000-\u001f\u007f]/.test(name) && name.isWellFormed();
+}
+
+export async function chooseAddress(device, { signal } = {}) {
+  const spki = new Uint8Array(device.spki), runs = device.addresses.map(() => new AbortController());
+  const abort = () => { for (const run of runs) run.abort(); };
+  signal?.addEventListener('abort', abort, { once: true });
+  try {
+    return await Promise.any(device.addresses.map(async (address, index) => {
+      await fetchIdentityPin(lanServer(address.host, address.port) + '/identity-v2', spki, { signal: runs[index].signal });
+      return { host: address.host, port: address.port };
+    }));
+  } catch { throw Error('No saved address reached this PC'); }
+  finally { abort(); signal?.removeEventListener('abort', abort); }
+}
+
 // The caller supplies a successfully persisted, verified registration. Credentials
 // and sessions stay in the parent; events contain only existing UI protocol data.
-export function createDeviceConnection({ device, events }) {
+// phoneName is this phone's name for the PC list; onRegistration/onPcName report what the PC says.
+export function createDeviceConnection({ device, events, phoneName = '', onRegistration, onPcName }) {
   const server = lanServer(device?.host, device?.port);
   if (globalThis.isSecureContext === false || typeof WebTransport !== 'function' || !crypto?.subtle)
     throw Error('Secure WebTransport is unavailable');
@@ -46,7 +68,9 @@ export function createDeviceConnection({ device, events }) {
     throw Error('Invalid remote registration');
   for (const name of ['open', 'close', 'text', 'cursor', 'controllerText', 'controllerClose'])
     if (typeof events?.[name] !== 'function') throw Error('Missing connection callback');
-  const host = device.host, grants = device.grants, port = device.port, spki = new Uint8Array(device.spki), secret = new Uint8Array(device.secret);
+  const host = device.host, port = device.port, spki = new Uint8Array(device.spki), secret = new Uint8Array(device.secret);
+  let grants = device.grants;
+  const deviceName = validDeviceName(phoneName) ? JSON.stringify({ t: 'device_name', name: phoneName }) : '';
   let authorization = 'Device ' + hex(device.id) + '.' + hex(secret), closed = false;
   const owners = { control: null, controller: null };
   const operations = new Set();
@@ -153,11 +177,19 @@ export function createDeviceConnection({ device, events }) {
         maxPendingBytes: 4 * 1024 * 1024, maxPendingMessages: 64, onPong() {}, onClose: finish,
         onText(text) {
           if (!sent || !current(name, owner, active)) throw Error('Unexpected channel response');
-          if (!active.authenticated) { run.check(); active.authenticated = true; first.resolve(); if (name === 'control') events.open(); }
+          if (!active.authenticated) {
+            run.check(); active.authenticated = true; first.resolve();
+            if (name === 'control') { if (deviceName) active.channel.sendText(deviceName); events.open(); }
+          }
           if (!current(name, owner, active)) return;
           try {
-            const type = JSON.parse(text)?.t;
+            const message = JSON.parse(text), type = message?.t;
             if (type === 'busy' || type === 'replaced') { owner.wanted = false; active.busy = true; }
+            // The PC can change this registration's grants; keep them for the app handoff check.
+            if (name === 'control' && type === 'device' && validGrants(message.grants) && (message.grants & 1)) {
+              grants = message.grants; onRegistration?.(grants);
+            }
+            if (name === 'control' && type === 'cfg' && typeof message.pc_name === 'string') onPcName?.(message.pc_name);
           } catch {}
           name === 'control' ? events.text(text) : events.controllerText(text);
         },

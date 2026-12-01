@@ -7,7 +7,7 @@
 
 namespace nyan {
 namespace {
-constexpr std::array<uint8_t, 8> magic{'S', 'W', 'R', 'E', 'M', 'O', 'T', 2};
+constexpr std::array<uint8_t, 8> magic{'S', 'W', 'R', 'E', 'M', 'O', 'T', 3};
 struct encoded {
     std::array<uint8_t, remote_snapshot::max_bytes> bytes{};
     ~encoded() { OPENSSL_cleanse(bytes.data(), bytes.size()); }
@@ -46,13 +46,14 @@ bool remote_snapshot::restore(const uint8_t *bytes, size_t size, remote_devices:
     size_t offset = 11 + key_size;
     remote_devices::records parsed;
     for (size_t i = 0; i < count; ++i) {
-        if (size - offset < 50) return false;
+        if (size - offset < record_header_bytes) return false;
         remote_devices::record item{};
         std::copy_n(bytes + offset, 16, item.device.begin());
         std::copy_n(bytes + offset + 16, 32, item.verifier.begin());
         item.grants = bytes[offset + 48];
-        const size_t label_size = bytes[offset + 49];
-        offset += 50;
+        for (size_t b = 0; b < 8; ++b) item.last_connected = (item.last_connected << 8) | bytes[offset + 49 + b];
+        const size_t label_size = bytes[offset + 57];
+        offset += record_header_bytes;
         if (size - offset < label_size) return false;
         item.label.assign(reinterpret_cast<const char *>(bytes + offset), label_size);
         offset += label_size;
@@ -60,7 +61,7 @@ bool remote_snapshot::restore(const uint8_t *bytes, size_t size, remote_devices:
     }
     if (offset != size) return false;
     remote_devices validator;
-    if (!validator.load(std::move(parsed), true)) return false;
+    if (!validator.load(std::move(parsed))) return false;
     if (!set_key(bytes + 11, key_size)) return false;
     devices = validator.saved();
     return true;
@@ -82,8 +83,9 @@ bool remote_snapshot::save(const remote_devices::records &devices, const writer 
         std::copy(item.device.begin(), item.device.end(), output.bytes.begin() + offset);
         std::copy(item.verifier.begin(), item.verifier.end(), output.bytes.begin() + offset + 16);
         output.bytes[offset + 48] = item.grants;
-        output.bytes[offset + 49] = static_cast<uint8_t>(item.label.size());
-        offset += 50;
+        for (size_t b = 0; b < 8; ++b) output.bytes[offset + 49 + b] = static_cast<uint8_t>(item.last_connected >> (56 - 8 * b));
+        output.bytes[offset + 57] = static_cast<uint8_t>(item.label.size());
+        offset += record_header_bytes;
         std::copy(item.label.begin(), item.label.end(), output.bytes.begin() + offset);
         offset += item.label.size();
     }

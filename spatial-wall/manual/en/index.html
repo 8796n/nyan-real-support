@@ -290,12 +290,16 @@ supported-glasses target.</p>
 <p>Once connected, check these three.</p>
 <ol>
 <li><strong>Display mode</strong> — 2D or 3D SBS, and the refresh rate.
-   "Restore saved display mode on connection" is off by default. Manual choices
-   are remembered even while it is off.
+   "Display mode on connect" picks, per model, the mode to switch to when the
+   glasses connect (including at startup): "Keep the glasses' mode", "Last used
+   mode", or one of that model's modes. The default is to keep the glasses'
+   mode; Nreal Light uses 3D SBS 60 Hz and the One series the last used mode.
+   With the glasses unplugged you can still change it for the last glasses
+   you connected.
    When XREAL One / One Pro / 1S is connected directly to the PC, both 2D and
    3D SBS use 60 Hz modes while the master switch is on. Other refresh rates
    are unavailable during this time, and this startup mode selection takes
-   priority over restoring a saved display mode.</li>
+   priority.</li>
 <li><strong>SBS output</strong> — "Auto" gets most modes right. Only half-SBS modes cannot be
    told apart by resolution, so switch those on by hand.</li>
 <li><strong>Brightness and volume</strong> — use the operation panel at the top. Controls such as
@@ -618,10 +622,18 @@ shown in Spatial Wall, and enter its six-digit code. QR invitations and codes ex
 after 60 seconds and are single-use after successful registration.</p>
 <p>A registered phone can control Spatial Wall. When using VR Bridge on Windows, it can also
 act as a left-hand or right-hand SteamVR controller. If you connect the glasses to your phone,
-turn on <strong>Allow glasses bridge</strong> on the PC before registration. The PC’s registered-device
-list shows which devices have bridge access.
+turn on <strong>Glasses bridge</strong> for that device in the registered-device list under <strong>Remote</strong> on the PC.
+You do not need to register again. Turning on <strong>Allow glasses bridge</strong> before registration gives it to
+newly registered devices from the start. The list shows, for each device, whether it is connected or
+when it last connected. A device appears under the name set on the phone (in the browser, change
+<strong>This device’s name on the PC</strong> on the entry page).
 After registration, choose the PC under <strong>Saved PCs</strong> in the browser. Automatic reconnection does
 not require another code while the registration and browser permission remain valid.</p>
+<p>The browser remembers up to eight addresses at which each PC answered and tries them all at once.
+If you move between places where the PC gets a different address, such as home and work, scan the QR
+once at each place; after that it connects without scanning again. Scanning the QR of a saved PC again
+does not add a registration; it only adds the address. You can remove remembered addresses one by one
+under <strong>Saved PCs</strong>; the ones unused the longest are also dropped automatically.</p>
 <p>To revoke one device, use its <strong>Forget</strong> button in the PC's registered-device list.
 To remove all registered devices, select <strong>Forget all devices</strong> under <strong>Remote</strong>
 on the PC. Revocation disconnects affected control, video and audio sessions and also removes access for devices that are currently offline.
@@ -677,12 +689,16 @@ and a fresh six-digit code in the app.</p>
 directly instead of the browser. Check the address and permissions shown, then tap <strong>Register and connect</strong>.
 The PC is listed under its own name (a name you set yourself is kept). If the browser opens instead,
 use <strong>Android app</strong>, <strong>Hand off to app</strong> as before.</p>
-<p><strong>If the app says “Glasses bridge not allowed by this PC”</strong>, open <strong>Remote</strong> on the PC, turn on
-<strong>Allow glasses bridge</strong>, then select <strong>Pair with code</strong>. In the phone app, select
-<strong>Pair for glasses bridge</strong>, enter the new six-digit code and tap <strong>Save and connect</strong>.
-This registers the app with bridge access. Repeating the handoff from the same browser gives the
-app that browser’s original permissions. If the PC still lists the old registration for the same app,
-you can forget the entry marked <strong>Glasses bridge not allowed</strong>.</p>
+<p><strong>If the app says “Glasses bridge not allowed by this PC”</strong>, open <strong>Remote</strong> on the PC and turn on
+<strong>Glasses bridge</strong> in that phone’s row of the registered-device list. The phone reconnects with the new
+permission; you do not need to register again.</p>
+<p>The app also remembers up to eight addresses at which each PC answered, together with the network the
+phone was on. When connecting, it asks only the addresses used before on the current network, all at once.
+On a network it has not used with that PC it says so at once instead of waiting; scan the PC’s QR there.
+Scanning the QR of a saved PC does not add a registration, only the address (it registers again only if the
+PC no longer has this phone registered). You can remove remembered addresses one by one on the connection’s
+edit page. The name the PC lists for this phone is set with <strong>This device’s name</strong> in the connection list;
+it starts as the phone’s device name from its settings.</p>
 <p>Saved PC credentials
 are protected by Android Keystore and excluded from backups; normal reconnection
 does not ask for biometric authentication. Losing or erasing saved registrations

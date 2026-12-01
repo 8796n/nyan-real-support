@@ -1,10 +1,10 @@
 # Privacy Notice — nyan Real / Spatial Wall (standalone app)
 
-**Last updated: 2026-11-23**
+**Last updated: 2026-11-26**
 
 This is the privacy notice for the **standalone nyan Real / Spatial Wall
 application** (`spatial-wall.exe` on Windows, `spatial-wall` on Linux and
-macOS), with an additional section for the glasses bridge's RDP client.
+macOS), the iPhone app, and the Android glasses bridge and its RDP client.
 Unless stated otherwise, "the app" below means the desktop application. The
 browser extension has its own
 [privacy notice](https://support.nyanreal.jp/spatial-wall/legal/PRIVACY-chrome-extension.md).
@@ -38,7 +38,7 @@ machine, your local network, or the direct device link to the glasses:
 | Feature | Destination | What travels |
 |---|---|---|
 | Phone remote | a browser on a device on your local network | the remote-control page and the app's control state |
-| Glasses bridge | the companion app on your Android device, on your local network | video frames, audio, head-tracking and control messages |
+| Glasses bridge | the companion app on your Android device or iPhone, on your local network | video frames, audio, head-tracking and control messages |
 | Browser extension (tab audio) | loopback on the same PC (`ws://127.0.0.1`) | tab audio and window position |
 | Local control (Stream Deck or scripts) | loopback on the same PC (`ws://127.0.0.1`) | control commands and app state |
 | XREAL One-family device link | the glasses over TCP/IP through USB Ethernet | head-tracking and device-control messages |
@@ -112,7 +112,7 @@ registrations are separate from the RDP credential store described below.
 
 To draw the wall the app captures your screens and the audio of playing apps,
 and reads head tracking from the glasses. This data is processed in memory and
-sent to the glasses over USB/DisplayPort, or to your own Android device over the
+sent to the glasses over USB/DisplayPort, or to your own Android device or iPhone over the
 local network when the bridge is in use. **It is not written to disk and not
 transmitted anywhere else.** No camera is used.
 
@@ -181,6 +181,20 @@ the profiles again. Connection credentials are not put into diagnostic logs or
 the remote-control WebView. Delete individual profiles from RDP connections, or
 use Reset saved connections to erase all profiles and their key.
 
+### iPhone app
+
+Spatial Wall connects your iPhone to the computers you choose. It has no developer-operated account or relay service, advertising or analytics SDK. The developer does not receive your screen, audio, input, credentials or tracking data through these connections.
+
+When you pair with Spatial Wall on a PC, the iPhone connects to that PC on your local network. Your controls, including keyboard and pointer input, go to the PC. It can send desktop images and playback audio back. When you use glasses or the phone as a VR controller, the app can also send device status and tracking data to that PC. With an optional XREAL Eye, the app processes images of your surroundings on the iPhone to estimate head position.
+
+When you use Remote Desktop, the selected Windows PC and any RD Gateway you configure receive the credentials for their respective logins. The remote PC receives your input and sends back its desktop and playback audio. A gateway can be on the internet. This client does not forward your microphone, camera, files or clipboard to the remote desktop.
+
+The iPhone stores paired PC identities and access credentials in its device-only Keychain. Saved RDP connections, gateways, certificate fingerprints and any passwords you choose to save use a separate device-only Keychain item protected by Face ID, Touch ID or the device passcode. The app receives the authentication result. Saved addresses awaiting pairing, display and input preferences, wall layouts and glasses calibration are stored locally. Remove connections from their lists on the phone. You can also revoke the iPhone on the Spatial Wall PC and erase saved RDP connections in the app.
+
+Diagnostics can include device and software versions, connection details and recent events. Choosing Copy puts a report on the clipboard for you to review and share. During beta testing, Apple’s TestFlight service shares installation, device, usage and crash information with the developer. If you submit feedback, Apple also shares the comments and screenshots you provide. With an email invitation the developer can see the email address used for the invitation. Apple explains what it collects in [TestFlight & Privacy](https://www.apple.com/legal/privacy/data/en/test-flight/).
+
+For questions or requests about your data, contact the developer at info@8796.jp.
+
 ### Changes to this notice
 
 If this notice is updated, the "Last updated" date above will be revised.
@@ -219,7 +233,7 @@ https://github.com/8796n/nyan-real-support/issues
 | 機能 | 通信先 | 流れるもの |
 |---|---|---|
 | スマホリモコン | 同じネットワーク上の端末のブラウザ | リモコン画面と、アプリの操作状態 |
-| メガネブリッジ | 同じネットワーク上の Android 端末のアプリ | 映像フレーム、音声、頭の動き、操作メッセージ |
+| メガネブリッジ | 同じネットワーク上の Android 端末または iPhone のアプリ | 映像フレーム、音声、頭の動き、操作メッセージ |
 | ブラウザ拡張（タブ音声） | 同じ PC 内のループバック（`ws://127.0.0.1`） | タブの音声とウィンドウ位置 |
 | ローカル操作（Stream Deck / スクリプト） | 同じ PC 内のループバック（`ws://127.0.0.1`） | 操作コマンドとアプリの状態 |
 | XREAL One 系との接続 | USB Ethernet 経由の TCP/IP で直接接続したメガネ | 頭の動きと機器制御のメッセージ |
@@ -282,7 +296,7 @@ AndroidのSpatial Wall用PC登録は、アプリ専用のAndroid Keystore鍵で�
 
 ウォールを描くために、本アプリは画面と再生中アプリの音声を取り込み、
 メガネから頭の動きを読み取ります。これらはメモリ上で処理され、
-USB / DisplayPort でメガネへ、またはブリッジ使用時はご自身の Android 端末へ
+USB / DisplayPort でメガネへ、またはブリッジ使用時はご自身の Android 端末または iPhone へ
 ローカルネットワーク経由で送られます。**ディスクには書き出されず、
 それ以外のどこにも送信されません。** カメラは使用しません。
 
@@ -344,6 +358,20 @@ RD Gateway に接続する場合のみです。** Spatial Wall 本体の外部�
 登録情報はバックアップ・端末移行されません。アプリの削除、登録情報の初期化、暗号鍵の
 喪失後は再登録が必要です。資格情報は診断ログやリモコンの WebView へ渡しません。
 接続先ごとの削除、または「保存済み接続先を初期化」で全登録情報と暗号鍵を削除できます。
+
+### iPhoneアプリ
+
+Spatial Wallは、利用者が選んだコンピューターにiPhoneを接続します。開発者が運営するアカウントや中継サービスはなく、広告・解析用のSDKも使用しません。画面、音声、入力、認証情報、頭や端末の動きは、これらの接続を通じて開発者に送られることはありません。
+
+Spatial WallのPCを登録すると、iPhoneはローカルネットワークでそのPCに接続します。キーボードやポインターなどの操作をPCに送り、PCから画面や再生音声を受け取ります。メガネを使う場合やiPhoneをVRコントローラーにする場合は、機器の状態や姿勢をPCに送ることもあります。別売のXREAL Eyeを使うと、頭の位置を求めるため、周囲の映像をiPhone内で処理します。
+
+リモートデスクトップ（RDP）では、選んだWindows PCと、設定した場合はRD Gatewayに、それぞれのログインに必要な認証情報を送ります。接続先のPCには操作が届き、画面と再生音声が返ります。Gatewayはインターネット上にある場合があります。iPhoneのマイク、カメラ、ファイル、クリップボードをリモートデスクトップに転送する機能はありません。
+
+登録済みPCの識別情報とアクセス資格は、このiPhone専用のキーチェーンに保存します。RDPの接続先、Gateway、証明書の指紋、保存を選んだパスワードには別の端末専用キーチェーン項目を使い、Face ID、Touch IDまたは端末のパスコードで保護します。アプリが受け取るのは認証結果です。登録前に保存したアドレス、表示・入力設定、ウォール配置、メガネの較正値は端末内に保存します。不要な接続先はiPhoneの各一覧から削除できます。Spatial WallのPC側でもiPhoneの登録を取り消せます。保存したRDP接続をアプリ内でまとめて消去することもできます。
+
+診断情報には端末・ソフトウェアの版、接続情報、最近の動作が含まれることがあります。「コピー」を選ぶとレポートをクリップボードに置きます。内容を確認し、共有するかを選べます。ベータテスト中は、AppleのTestFlightから開発者にインストール状況、機種、利用状況、クラッシュ情報が共有されます。フィードバックを送ると、入力したコメントや添付したスクリーンショットも開発者に届きます。メール招待では、招待先のメールアドレスが開発者に表示されます。詳しくはAppleの[TestFlightとプライバシー](https://www.apple.com/jp/legal/privacy/data/ja/test-flight/)をご覧ください。
+
+データに関するお問い合わせやご依頼は、開発者の info@8796.jp へお送りください。
 
 ### 本通知の変更
 

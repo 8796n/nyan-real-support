@@ -8,7 +8,8 @@ namespace nyan {
 class remote_snapshot {
 public:
     static constexpr size_t max_key_bytes = 256;
-    static constexpr size_t max_bytes = 11 + max_key_bytes + remote_devices::capacity * (50 + 96);
+    static constexpr size_t record_header_bytes = 58; // id16, verifier32, grants1, last_connected8, label size1.
+    static constexpr size_t max_bytes = 11 + max_key_bytes + remote_devices::capacity * (record_header_bytes + 96);
     using writer = std::function<bool(const uint8_t *, size_t)>;
     remote_snapshot() = default;
     ~remote_snapshot();

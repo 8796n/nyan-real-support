@@ -1,25 +1,31 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 8796n <info@8796.jp>
 import { parsePairingLink, androidIntent, lanServer, encodeBase64url } from './connection-data.mjs';
-import { DEVICE_STORE_KEY, loadDevices, saveDevice, forgetDevice, forgetAllDevices } from './device-store.mjs';
+import { DEVICE_STORE_KEY, loadDevices, saveDevice, editDevice, withAddress, forgetDevice, forgetAllDevices } from './device-store.mjs';
+import { chooseAddress, validDeviceName } from './device-connection.mjs';
 import { enrollWithInvite, pairWithCode } from './pairing-client.mjs';
 import { mountDeviceFrame } from './device-frame.mjs';
 import { importProductKey } from './verify-ui.mjs';
 import { isIOS, supportsSecureRemote, localNetworkPermission } from './browser-support.mjs';
 import { watchOffline } from './offline.mjs';
 const SELECTED = 'spatial-wall.selected-pc.v2';
+// This phone's name in every PC's device list. Not a credential.
+const PHONE_NAME = 'spatial-wall.phone-name.v1';
 const WORDS = {
   en: {
     intro:'Scan the QR on your PC, or register with a six-digit code.',
     'invite-title':'Register with this PC', 'saved-title':'Saved PCs',
-    'pair-title':'Register with a code', 'label-title':'Name shown on the PC', 'host-title':'PC address', 'port-title':'Port', 'code-title':'Six-digit code',
+    'pair-title':'Register with a code', 'label-title':'This device’s name on the PC', 'host-title':'PC address', 'port-title':'Port', 'code-title':'Six-digit code',
     register:'Register and connect', 'browser-pair':'Register and connect', 'open-app':'Open in Android app',
     iosOpen:'Open in iPhone app', iosIntro:'Open the Spatial Wall app and enter the six-digit code shown on your PC.',
+    'ios-testflight':'Try the iPhone beta in TestFlight',
+    'ios-testflight-note':'After installing, display a new QR code on your PC and scan it with your iPhone camera.',
     iosInviteIntro:'Copy the invitation, then open Spatial Wall to register this PC.',
     iosOpening:'Opening Spatial Wall…', iosCopy:'Copy one-use invitation', iosCopied:'Open the iPhone app, then choose Paste under PC invitation.',
     iosCopyFailed:'Could not copy the invitation. Use the six-digit code in the app.',
     'app-note':'If the Android app is installed, you can register it instead.',
-    glassesMissing:'This registration covers remote control only. To use glasses connected to Android, turn on “Allow glasses bridge” under Remote on the PC, then register the app with a new QR or six-digit code.',
+    glassesMissing:'This registration covers remote control only. To use glasses connected to Android, turn on “Glasses bridge” for this device in the PC’s list of registered devices under Remote.',
+    lastConnected:'last connected {0}',
     'android-title':'Android app', 'android-menu-button':'Android app', 'download-app':'Get app from PC', 'save-apk':'Save APK',
     'download-note':'To install or update the app, connect to your PC and open the Android app menu. Android 11 or later, 64-bit ARM.',
     apkLoading:'Getting the app from your PC and checking its signature…',
@@ -52,14 +58,17 @@ const WORDS = {
   ja: {
     intro:'PCに表示されたQRを読み取るか、6桁コードで登録します。',
     'invite-title':'このPCに登録', 'saved-title':'登録済みのPC',
-    'pair-title':'コードで登録', 'label-title':'PCに表示する名前', 'host-title':'PCのアドレス', 'port-title':'ポート', 'code-title':'6桁コード',
+    'pair-title':'コードで登録', 'label-title':'PCの一覧に出すこの端末の名前', 'host-title':'PCのアドレス', 'port-title':'ポート', 'code-title':'6桁コード',
     register:'登録して接続', 'browser-pair':'登録して接続', 'open-app':'Androidアプリで開く',
     iosOpen:'iPhoneアプリで開く', iosIntro:'Spatial Wallアプリを開き、PCに表示されている6桁コードで登録します。',
+    'ios-testflight':'TestFlightでiPhone版を試す',
+    'ios-testflight-note':'インストールしたら、PCに新しいQRコードを表示し、iPhoneのカメラで読み取ってください。',
     iosInviteIntro:'招待リンクをコピーしてからSpatial Wallアプリを開くと、このPCを登録できます。',
     iosOpening:'Spatial Wallを開いています…', iosCopy:'使い切りの招待リンクをコピー', iosCopied:'iPhoneアプリを開き、「PCからの招待」の「ペースト」を選んでください。',
     iosCopyFailed:'招待リンクをコピーできませんでした。アプリでPCの6桁コードを入力してください。',
     'app-note':'Androidアプリを入れている場合は、アプリで登録することもできます。',
-    glassesMissing:'この登録で使えるのはリモコン操作だけです。Androidにつないだメガネも使うには、PCの「リモコン操作」で「メガネブリッジを許可」をオンにして、新しいQRか6桁コードでアプリを登録してください。',
+    glassesMissing:'この登録で使えるのはリモコン操作だけです。Androidにつないだメガネも使うには、PCの「リモコン操作」の登録済み端末の一覧で、この端末の「メガネブリッジ」をオンにしてください。',
+    lastConnected:'最後に接続 {0}',
     'android-title':'Androidアプリ', 'android-menu-button':'Androidアプリ', 'download-app':'PCからアプリを取得', 'save-apk':'APKを保存',
     'download-note':'アプリのインストールと更新は、PCに接続してから「Androidアプリ」メニューで行います。Android 11以降・64ビットARM。',
     apkLoading:'PCからアプリを取得し、署名を確認しています…',
@@ -90,8 +99,9 @@ const WORDS = {
     remote:'リモコン', glasses:'メガネブリッジ', embedded:'接続するには、このページを直接開いてください。',
   },
 };
-const defaults = { loadDevices, saveDevice, forgetDevice, forgetAllDevices, parsePairingLink, watchOffline,
+const defaults = { loadDevices, saveDevice, editDevice, forgetDevice, forgetAllDevices, parsePairingLink, watchOffline, chooseAddress,
   enrollWithInvite, pairWithCode, mountDeviceFrame,
+  testFlightPublicLink: '', // Set to the external group's public link when enrollment opens.
   async loadKey() {
     const response = await fetch(new URL('./product-key.pem', import.meta.url), { credentials:'omit', redirect:'error', referrerPolicy:'no-referrer' });
     if (!response.ok) throw Error('Product key unavailable');
@@ -126,19 +136,31 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   function status(key) { if (!disposed) { message = key; $('status').textContent = text(key); } }
   function current(op) { return !disposed && active === op && !op.abort.signal.aborted; }
   function clearInvitation() { invitation?.invite.fill(0); invitation = null; }
+  const sameKey = (a, b) => encodeBase64url(a) === encodeBase64url(b);
+  const knownPc = () => invitation ? devices.find(d => sameKey(d.spki, invitation.spki)) : null;
+  const when = ms => new Date(ms).toLocaleString(language === 'ja' ? 'ja-JP' : 'en-US',
+    { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  function savedPhoneName() {
+    try { const name = win.localStorage.getItem(PHONE_NAME); return validDeviceName(name) ? name : ''; } catch { return ''; }
+  }
+  // One edit at a time: each reads the saved record again, so a second concurrent edit would be refused.
+  let edits = Promise.resolve();
+  const queueEdit = run => (edits = edits.then(run).then(() => refresh(), () => {}));
+  const phoneName = () => { const name = $('label').value.trim(); return validDeviceName(name) ? name : ''; };
   function render() {
     if (disposed) return;
     doc.documentElement.lang = language; $('language').value = language;
     for (const key of ['intro','invite-title','saved-title','pair-title','label-title','host-title','port-title','code-title',
       'register','browser-pair','open-app','local-note','remove-all','cancel','disconnect','change-pc',
-      'android-title','android-menu-button','download-app','download-note','entry-source','entry-license']) $(key).textContent = text(key);
+      'android-title','android-menu-button','download-app','download-note','entry-source','entry-license',
+      'ios-testflight','ios-testflight-note']) $(key).textContent = text(key);
     $('ios-app').hidden = !ios;
     if (ios) {
       const canCopy = !!iosInvite && typeof win.navigator.clipboard?.writeText === 'function';
       $('intro').textContent = text(canCopy || message === 'iosCopied' ? 'iosInviteIntro' : 'iosIntro');
       $('ios-open').textContent = text('iosOpen'); $('ios-copy').textContent = text('iosCopy'); $('ios-copy').hidden = !canCopy;
       $('ios-pc').hidden = !iosEndpoint; $('ios-pc').textContent = iosEndpoint ? iosEndpoint.host + ':' + iosEndpoint.port : '';
-      $('pair-box').hidden = $('local-note').hidden = $('remove-all').hidden = true;
+      $('pair-box').hidden = $('phone-name').hidden = $('local-note').hidden = $('remove-all').hidden = true;
     }
     $('status').textContent = text(message);
     // Offline caching is silent unless the user has to act on it: an update, or a cache that failed.
@@ -150,6 +172,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       $('invite-grants').textContent = [[1,'remote'],[2,'glasses']].filter(([bit]) => invitation.grants & bit).map(([,key]) => text(key)).join(' / ');
       $('app-note').textContent = text(invitation.grants & 2 ? 'app-note' : 'glassesMissing');
     }
+    $('browser-pair').textContent = text(knownPc() ? 'connect' : 'browser-pair');
     $('browser-pair').disabled = !!active || blocked || !supported || !productKey || !invitation || !(invitation.grants & 1);
     $('open-app').hidden = $('app-note').hidden = $('android-app').hidden = !android;
     $('open-app').disabled = !android || !!active || !invitation;
@@ -180,13 +203,23 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     $('saved-section').hidden = devices.length === 0; $('saved').replaceChildren();
     for (const device of devices) {
       const row = doc.createElement('div'), name = doc.createElement('span'), connect = doc.createElement('button'), remove = doc.createElement('button');
-      row.className = 'saved-pc'; name.textContent = device.host + ':' + device.port;
+      const first = device.addresses[0];
+      row.className = 'saved-pc'; name.textContent = device.name || first.host + ':' + first.port;
       connect.type = remove.type = 'button'; connect.textContent = text('connect'); remove.textContent = text('forget');
       connect.className = 'primary'; remove.className = 'text danger';
       connect.disabled = !!active || blocked || !supported || !productKey; remove.disabled = !!active;
       connect.addEventListener('click', () => select(device));
       remove.addEventListener('click', () => { void removeSaved(device); });
       row.append(name, connect, remove); $('saved').append(row);
+      // Addresses that worked, newest first. The last one stays; removing the PC is the way to drop it.
+      for (const address of device.addresses) {
+        const line = doc.createElement('div'), where = doc.createElement('span'), drop = doc.createElement('button');
+        line.className = 'saved-address'; drop.type = 'button'; drop.className = 'text danger';
+        where.textContent = address.host + ':' + address.port + ' · ' + text('lastConnected').replace('{0}', when(address.last));
+        drop.textContent = text('forget'); drop.hidden = device.addresses.length === 1; drop.disabled = !!active;
+        drop.addEventListener('click', () => { void removeAddress(device, address); });
+        line.append(where, drop); $('saved').append(line);
+      }
     }
   }
   async function refresh() {
@@ -211,26 +244,48 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     catch { status('selectionError'); return; }
     cancel(); clearInvitation(); win.location.reload();
   }
-  function constrain(host, port) {
-    const server = lanServer(host, port);
-    if (constrained) return constrained === server;
-    const http = new URL(server), https = new URL(server); https.protocol = 'https:'; https.port = String(port);
+  function constrain(addresses) {
+    const servers = addresses.map(a => lanServer(a.host, a.port));
+    if (constrained) return servers.every(server => constrained.has(server));
+    const origins = addresses.flatMap(({ host, port }) => {
+      const http = new URL(lanServer(host, port)), https = new URL(http); https.protocol = 'https:'; https.port = String(port);
+      return [http.origin, https.origin];
+    });
     const policy = doc.createElement('meta'); policy.httpEquiv = 'Content-Security-Policy';
-    policy.content = `connect-src 'self' ${http.origin} ${https.origin} 'unsafe-webtransport-hashes'`;
-    doc.head.append(policy); constrained = server; $('host').value = host; $('port').value = String(port); render(); return true;
+    policy.content = `connect-src 'self' ${[...new Set(origins)].join(' ')} 'unsafe-webtransport-hashes'`;
+    doc.head.append(policy); constrained = new Set(servers);
+    $('host').value = addresses[0].host; $('port').value = String(addresses[0].port); render(); return true;
   }
   function begin(key) {
     if (disposed || active || blocked || !supported || !productKey) return null;
     const op = { abort:new AbortController(), ready:false }; active = op; status(key); render(); return op;
   }
-  async function connect(op, device) {
+  // extra: an address not saved yet (a QR for a saved PC); it is saved once it worked.
+  async function connect(op, device, extra = []) {
     if (!current(op)) return;
-    op.label = device.host + ':' + device.port; status('connecting');
-    const mounted = await api.mountDeviceFrame({ device, container:$('viewport'), storage:settingsStorage, productKey, signal:op.abort.signal,
-      onReady() { if (current(op)) { op.ready = true; status('connected'); render(); } },
-      onControlChange(open) { if (current(op)) { op.controlOpen = open; render(); } },
-      onClose() { if (current(op)) cancel(op.ready ? 'disconnected' : 'failed'); },
-    });
+    status('connecting');
+    const spki = new Uint8Array(device.spki);
+    const address = await api.chooseAddress({ ...device, addresses: [...extra, ...device.addresses] }, { signal: op.abort.signal });
+    if (!current(op)) return;
+    op.reached = true; op.label = device.name || address.host + ':' + address.port;
+    let grants = device.grants, name = device.name;
+    const edit = change => queueEdit(() => api.editDevice(win.localStorage, spki, change));
+    op.mounting = true;
+    let mounted;
+    try {
+      mounted = await api.mountDeviceFrame({ device:{ ...device, ...address }, phoneName:phoneName(),
+        container:$('viewport'), storage:settingsStorage, productKey, signal:op.abort.signal,
+        onReady() { if (current(op)) { op.ready = true; status('connected'); render(); } },
+        onControlChange(open) {
+          if (current(op)) { op.controlOpen = open; render(); }
+          if (open) void edit(d => { d.addresses = withAddress(d.addresses, address.host, address.port, Date.now()); });
+        },
+        onRegistration(value) { if (value !== grants) { grants = value; void edit(d => { d.grants = value; }); } },
+        onPcName(value) { if (value && value !== name) { name = value; void edit(d => { d.name = value; }); } },
+        // A failed mount is reported by the throw below, so the caller can still register again.
+        onClose() { if (current(op) && !op.mounting) cancel(op.ready ? 'disconnected' : 'failed'); },
+      });
+    } finally { op.mounting = false; }
     if (!current(op)) { mounted.close(); return; }
     frame = mounted; render();
   }
@@ -271,7 +326,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   }
   function select(device) {
     if (active) return;
-    if (!constrain(device.host, device.port)) { reload(encodeBase64url(device.spki)); return; }
+    if (!constrain(device.addresses)) { reload(encodeBase64url(device.spki)); return; }
     const op = begin('connecting'); if (!op) return;
     void connect(op, device).catch(() => { if (current(op)) cancel('failed'); });
   }
@@ -286,9 +341,17 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
         if (value.length !== 6 || !/^[0-9]{6}$/.test(value) || !module) throw Error();
         password = new TextEncoder().encode(value);
       }
-      if (!constrain(host, endpoint.port)) { reload('choose'); return; }
-      op = begin('registering'); if (!op) return;
-      const options = { server:lanServer(host,endpoint.port), label:$('label').value, signal:op.abort.signal };
+      const known = qr ? knownPc() : null;
+      if (!constrain(known ? [endpoint, ...known.addresses] : [endpoint])) { reload('choose'); return; }
+      if (known) {
+        // The same PC at a new address: no new registration while the saved one still works.
+        // Only when the PC was reached but refused it (removed on the PC) register again.
+        op = begin('connecting'); if (!op) return;
+        try { await connect(op, known, [{ ...endpoint, last:0 }]); clearInvitation(); render(); return; }
+        catch { if (!current(op)) return; if (!op.reached) { cancel('failed'); return; } }
+        status('registering');
+      } else { op = begin('registering'); if (!op) return; }
+      const options = { server:lanServer(host,endpoint.port), label:phoneName() || text('label'), signal:op.abort.signal };
       result = qr ? await api.enrollWithInvite({ ...options, ...invitation }) : await api.pairWithCode({ ...options, module, code:password });
       if (!current(op)) return;
       if (!(result.grants & 1)) throw Error();
@@ -296,9 +359,21 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       try { await api.saveDevice(win.localStorage, { ...endpoint, ...result }); }
       catch { if (current(op)) cancel('saveError'); return; }
       if (!await refresh()) { if (current(op)) cancel('storeError'); return; }
-      if (current(op)) await connect(op, { ...endpoint, ...result });
+      const saved = devices.find(d => sameKey(d.spki, result.spki));
+      if (current(op)) await connect(op, saved);
     } catch { if (op ? current(op) : !disposed) { if (op) cancel('failed'); else status('invalidInput'); } }
     finally { password?.fill(0); result?.secret.fill(0); render(); }
+  }
+  async function removeAddress(device, address) {
+    if (active) return;
+    await edits; // A connection's last edits finish first.
+    try {
+      await api.editDevice(win.localStorage, device.spki, d => {
+        if (d.addresses.length > 1) d.addresses = d.addresses.filter(a => a.host !== address.host || a.port !== address.port);
+      });
+      if (await refresh()) status('removed');
+    } catch { blocked = true; status('storeError'); }
+    render();
   }
   async function removeSaved(device) {
     if (active) return;
@@ -313,7 +388,20 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     for (const remove of listeners) remove();
   }
   if (win.top !== win) { win.SpatialRemoteEntryLink?.(); status('embedded'); return { dispose }; }
-  listen($('language'),'change',() => { language = $('language').value === 'ja' ? 'ja' : 'en'; render(); });
+  const showTestFlight = /\biPhone\b/i.test(win.navigator.userAgent) && !!api.testFlightPublicLink;
+  $('ios-beta').hidden = !showTestFlight;
+  if (showTestFlight) $('ios-testflight').href = api.testFlightPublicLink;
+  listen($('language'),'change',() => {
+    language = $('language').value === 'ja' ? 'ja' : 'en';
+    if (!savedPhoneName()) $('label').value = text('label');
+    render();
+  });
+  listen($('label'),'change',() => {
+    const name = $('label').value.trim();
+    if (!validDeviceName(name)) { $('label').value = savedPhoneName() || text('label'); return; }
+    $('label').value = name;
+    try { win.localStorage.setItem(PHONE_NAME, name); } catch {}
+  });
   listen($('pair-form'),'submit',event => { event.preventDefault(); if (!$('register').disabled) void register(false); });
   listen($('browser-pair'),'click',() => { if (!$('browser-pair').disabled) void register(true); });
   listen($('cancel'),'click',() => cancel()); listen($('disconnect'),'click',() => cancel('disconnected'));
@@ -349,7 +437,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   listen(win,'pagehide',dispose);
   // A BFCache document must not revive its already closed credential owner.
   win.addEventListener('pageshow', event => { if (event.persisted) win.location.reload(); });
-  $('label').value = text('label'); render();
+  $('label').value = savedPhoneName() || text('label'); render();
   let hadLink = false, selection = null;
   try {
     const value = win.SpatialRemoteEntryLink(); hadLink = value !== null;

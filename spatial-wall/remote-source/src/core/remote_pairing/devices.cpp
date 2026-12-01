@@ -3,6 +3,7 @@
 #include "devices.h"
 #include "encoding.h"
 #include <algorithm>
+#include <utility>
 #include <openssl/crypto.h>
 #include <openssl/rand.h>
 #include <openssl/sha.h>
@@ -45,23 +46,18 @@ std::string remote_devices::credential::authorization() const
     return value;
 }
 
-bool remote_devices::load(records saved, bool restore_retired_grant)
+bool remote_devices::load(records saved)
 {
     ready_ = false;
     records_.clear();
     if (saved.size() > capacity) return false;
-    // Older protected snapshots used bit 4 for a SteamVR hand controller.
-    const unsigned allowed = NYAN_PAIRING_GRANT_MASK | (restore_retired_grant ? 4 : 0);
     for (size_t i = 0; i < saved.size(); ++i) {
-        auto &item = saved[i];
+        const auto &item = saved[i];
         if (!nonzero(item.device) || !nonzero(item.verifier) ||
-            !item.grants || (item.grants & ~allowed) || !remote_device_label_valid(item.label)) return false;
+            !nyan_pairing_grants_valid(item.grants) || !remote_device_label_valid(item.label)) return false;
         for (size_t j = 0; j < i; ++j)
             if (item.device == saved[j].device || item.verifier == saved[j].verifier) return false;
-        item.grants &= NYAN_PAIRING_GRANT_MASK;
     }
-    saved.erase(std::remove_if(saved.begin(), saved.end(),
-        [](const record &item) { return item.grants == 0; }), saved.end());
     records_ = std::move(saved);
     ready_ = true;
     return true;
@@ -134,5 +130,32 @@ bool remote_devices::revoke(const id &device, const persist &save)
 bool remote_devices::revoke_all(const persist &save)
 {
     return ready_ && commit({}, save);
+}
+bool remote_devices::update(const id &device, const std::function<bool(record &)> &change, const persist &save)
+{
+    if (!ready_) return false;
+    records next = records_;
+    const auto found = std::find_if(next.begin(), next.end(), [&](const record &item) { return item.device == device; });
+    if (found == next.end()) return false;
+    if (!change(*found)) return true;
+    return commit(std::move(next), save);
+}
+bool remote_devices::set_grants(const id &device, uint8_t grants, const persist &save)
+{
+    return nyan_pairing_grants_valid(grants) && update(device, [&](record &item) {
+        return std::exchange(item.grants, grants) != grants;
+    }, save);
+}
+bool remote_devices::set_label(const id &device, std::string label, const persist &save)
+{
+    return remote_device_label_valid(label) && update(device, [&](record &item) {
+        if (item.label == label) return false;
+        item.label = std::move(label);
+        return true;
+    }, save);
+}
+bool remote_devices::mark_connected(const id &device, uint64_t seconds, const persist &save)
+{
+    return update(device, [&](record &item) { return std::exchange(item.last_connected, seconds) != seconds; }, save);
 }
 } // namespace nyan

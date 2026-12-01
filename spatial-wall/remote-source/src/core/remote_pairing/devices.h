@@ -21,6 +21,7 @@ public:
         bytes32 verifier;
         uint8_t grants;
         std::string label;
+        uint64_t last_connected = 0; // Wall-clock seconds of the last authenticated open; 0 = never.
     };
     struct credential {
         id device{};
@@ -39,7 +40,7 @@ public:
     using persist = std::function<bool(const records &)>;
     static constexpr size_t capacity = 64;
 
-    bool load(records saved, bool restore_retired_grant = false);
+    bool load(records saved);
     bool ready() const { return ready_; }
     const records &saved() const { return records_; }
     bool can_enroll(uint8_t grants, std::string_view label) const;
@@ -47,9 +48,15 @@ public:
     std::optional<record> authenticate(std::string_view authorization, uint8_t required_grants) const;
     bool revoke(const id &device, const persist &save);
     bool revoke_all(const persist &save);
+    // Metadata of an existing device. The credential (id, verifier) never changes.
+    // An unchanged value succeeds without saving.
+    bool set_grants(const id &device, uint8_t grants, const persist &save);
+    bool set_label(const id &device, std::string label, const persist &save);
+    bool mark_connected(const id &device, uint64_t seconds, const persist &save);
 
 private:
     bool commit(records next, const persist &save);
+    bool update(const id &device, const std::function<bool(record &)> &change, const persist &save);
     records records_;
     bool ready_ = false;
 };

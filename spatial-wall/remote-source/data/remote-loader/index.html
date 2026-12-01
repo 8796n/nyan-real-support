@@ -19,18 +19,22 @@
   <section id="ios-app" class="plain" hidden><p id="ios-pc" hidden></p>
     <button id="ios-copy" type="button" hidden>Copy one-use invitation</button>
     <button id="ios-open" class="primary" type="button">Open in iPhone app</button>
+    <div id="ios-beta" hidden>
+      <p><a id="ios-testflight" class="button" rel="noreferrer"></a></p>
+      <p id="ios-testflight-note" class="hint"></p>
+    </div>
   </section>
   <section id="invite" hidden><h2 id="invite-title"></h2><p id="invite-host"></p><p id="invite-grants" class="hint"></p>
     <div class="actions"><button id="browser-pair" class="primary" type="button" disabled>Register and connect</button><button id="open-app" type="button" hidden disabled>Open in Android app</button></div>
     <p id="app-note" class="hint" hidden></p>
   </section>
+  <section id="phone-name" class="plain"><label for="label" id="label-title">This device’s name on the PC</label><input id="label" maxlength="96" autocomplete="nickname"></section>
   <section id="saved-section" hidden><h2 id="saved-title">Saved PCs</h2><div id="saved"></div></section>
   <details id="pair-box"><summary id="pair-title">Register with a code</summary>
     <form id="pair-form">
       <div class="endpoint"><label><span id="host-title">PC address</span><input id="host" inputmode="decimal" placeholder="192.168.1.7" required autocomplete="off"></label>
       <label><span id="port-title">Port</span><input id="port" inputmode="numeric" value="8797" required autocomplete="off"></label></div>
       <label for="code" id="code-title">Six-digit code</label><input id="code" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="one-time-code">
-      <label for="label" id="label-title">Name shown on the PC</label><input id="label" maxlength="96" autocomplete="nickname">
       <div class="actions"><button id="register" class="primary" type="submit" disabled>Register and connect</button><button id="change-pc" type="button" hidden></button></div>
     </form>
   </details>
