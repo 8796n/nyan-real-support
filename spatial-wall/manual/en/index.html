@@ -694,7 +694,9 @@ use <strong>Android app</strong>, <strong>Hand off to app</strong> as before.</p
 permission; you do not need to register again.</p>
 <p>The app also remembers up to eight addresses at which each PC answered, together with the network the
 phone was on. When connecting, it asks only the addresses used before on the current network, all at once.
-On a network it has not used with that PC it says so at once instead of waiting; scan the PC’s QR there.
+If the status at the bottom of the remote says “Waiting for a network connection…”, leave the app open.
+It checks the saved addresses automatically once the network is available. If it says “No address is saved
+for this PC on this network”, scan the PC’s QR code.
 Scanning the QR of a saved PC does not add a registration, only the address (it registers again only if the
 PC no longer has this phone registered). You can remove remembered addresses one by one on the connection’s
 edit page. The name the PC lists for this phone is set with <strong>This device’s name</strong> in the connection list;
@@ -775,8 +777,6 @@ the icon can reopen it at any time.</p>
   Duty setting. The glasses bridge also supports Full-SBS at 60 Hz,
   including IPD parallax with 6DoF tracking. If switching back to SBS fails,
   wait briefly, then turn the master off and on again.</li>
-<li><strong>Glasses Fullscreen Exclusive (Windows, "Advanced")</strong> — normally unnecessary. Try it only where scanout
-  falls below the panel's nominal Hz (some NVIDIA hybrid setups).</li>
 </ul>
 <h3 id="appearance-appearance">Appearance ("Appearance")</h3>
 <p>Display language defaults to "Auto (follow OS)". You can explicitly choose
@@ -814,8 +814,8 @@ appears on every display with the same icon, so it cannot point the right way on
 <ul>
 <li>Lower "Wall capture rate".</li>
 <li>Turning frame skip off can smooth out the moment motion resumes.</li>
-<li>Only in the normal desktop path, if you suspect scanout has dropped to 60 Hz,
-  try Fullscreen Exclusive.</li>
+<li>On Windows, if the glasses are set to 90 or 120 Hz but the wall stays at 60 fps,
+  close any windows or overlays covering the glasses display.</li>
 </ul>
 <h3 id="no-sound-or-sound-from-the-wrong-direction">No sound, or sound from the wrong direction</h3>
 <ul>
@@ -931,13 +931,6 @@ contain no private or secret information.</p>
 <td>—</td>
 <td>—</td>
 <td>✅</td>
-</tr>
-<tr>
-<td>Flat-wall screenshot</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-<td>— not needed: macOS screenshots do not freeze the glasses, so the Capture button is not shown</td>
 </tr>
 </tbody>
 </table>
