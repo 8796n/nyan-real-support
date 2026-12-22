@@ -80,6 +80,7 @@ footer { color: var(--muted); font-size: 0.85rem; margin-top: 3rem; }
 <li><a href="#linux-gnome">Linux (GNOME)</a></li>
 <li><a href="#linux-raspberry-pi-labwc">Linux (Raspberry Pi / labwc)</a></li>
 <li><a href="#macos">macOS</a></li>
+<li><a href="#first-launch-on-any-pc">First launch on any PC</a></li>
 </ul>
 </li>
 <li><a href="#connecting-the-glasses">Connecting the glasses</a><ul>
@@ -115,6 +116,7 @@ footer { color: var(--muted); font-size: 0.85rem; margin-top: 3rem; }
 <li><a href="#shortcut-keys-remote-shortcut-keys">Shortcut keys ("Remote" &gt; "Shortcut keys")</a></li>
 <li><a href="#phone-remote-remote">Phone remote ("Remote")</a></li>
 <li><a href="#glasses-bridge-remote">Glasses bridge ("Remote")</a></li>
+<li><a href="#enabling-standalone-rdp-on-android-or-iphone">Enabling standalone RDP on Android or iPhone</a></li>
 <li><a href="#connecting-to-rdp-from-android">Connecting to RDP from Android</a></li>
 <li><a href="#stream-deck-remote-stream-deck">Stream Deck ("Remote" &gt; "Stream Deck")</a></li>
 <li><a href="#start-at-login-advanced">Start at login ("Advanced")</a></li>
@@ -249,11 +251,28 @@ package adds the udev rules that let the app reach the glasses over USB.</p>
 <p><strong>Experimental.</strong> Use the current package supplied through your purchase or
 distribution channel. It is a Developer ID–signed app notarized by Apple, with
 separate packages for Apple silicon and Intel Macs.</p>
-<p>From here on, using the app is the same everywhere.</p>
+<h3 id="first-launch-on-any-pc">First launch on any PC</h3>
+<p>Choose <strong>Start 14-day trial</strong> to use all PC features for 336 consecutive hours,
+or <strong>Register a purchased license</strong> if you already have one. You can close the
+window and decide later. The trial starts only when you choose to start it.
+Both options work offline.</p>
+<p>During the trial, <strong>About</strong> shows the end date and time in your local time zone.
+Restarting Spatial Wall or resetting its settings keeps that deadline. When the
+trial ends, register your license to resume with your saved wall layout, calibration,
+and paired phones. On Windows, VR Bridge uses the same trial or purchase when you
+start SteamVR directly. Start the trial or register the license in Spatial Wall.
+If the trial ends during a VR session, register your license and restart SteamVR.</p>
+<p>Windows and macOS keep the trial for the current OS user. On Linux (GNOME and
+Raspberry Pi), all users on the same system share a protected trial record.
+The package keeps this record after both removal and purge, so reinstalling
+keeps the original deadline.</p>
+<p>A phone connected to a PC's wall uses that PC's trial or purchase. For standalone RDP
+on Android or iPhone, pair the phone with Spatial Wall on your LAN to transfer the
+trial deadline or purchased license.</p>
 <p>The app shows a resident icon: in the notification area on Windows and Linux,
 and in the menu bar on macOS. Closing its window does not quit it. Use the icon
 to reopen the window or choose "Quit" from its menu.</p>
-<p>What you see first is the operation panel across the top and the category list
+<p>The main window has the operation panel across the top and the category list
 down the left.</p>
 <ul>
 <li><strong>Enabled</strong> — the master switch. Turning it off stops glasses output, the sensor
@@ -533,6 +552,10 @@ its executable name to the exclusion list (for example <code>discord.exe</code>)
 <p>Direction is per app. An app spread across several screens collapses to a
 single direction.</p>
 </blockquote>
+<p>On Raspberry Pi, sound comes from the center of the screen the window is on.
+Moving a window left or right within the same screen does not change its
+direction. For some apps the screen cannot be determined, and the direction may
+not match the window.</p>
 <h3 id="browser-tabs">Browser tabs</h3>
 <p>On Chrome or Edge 116 or later, install the "nyan Real Audio
 Wall connector" extension to place each tab's audio individually. It works on
@@ -694,7 +717,9 @@ use <strong>Android app</strong>, <strong>Hand off to app</strong> as before.</p
 permission; you do not need to register again.</p>
 <p>The app also remembers up to eight addresses at which each PC answered, together with the network the
 phone was on. When connecting, it asks only the addresses used before on the current network, all at once.
-On a network it has not used with that PC it says so at once instead of waiting; scan the PC’s QR there.
+If the status at the bottom of the remote says “Waiting for a network connection…”, leave the app open.
+It checks the saved addresses automatically once the network is available. If it says “No address is saved
+for this PC on this network”, scan the PC’s QR code.
 Scanning the QR of a saved PC does not add a registration, only the address (it registers again only if the
 PC no longer has this phone registered). You can remove remembered addresses one by one on the connection’s
 edit page. The name the PC lists for this phone is set with <strong>This device’s name</strong> in the connection list;
@@ -712,6 +737,16 @@ glasses are plugged straight into the PC.</p>
 If your glasses have a supported magnetometer, calibrate it and turn on <strong>Use magnetic sensor</strong>
 in the compass widget to show magnetic north in both 2D and SBS wall modes. On the PC,
 the <strong>MAG</strong> row in the status details shows the correction status.</p>
+<h3 id="enabling-standalone-rdp-on-android-or-iphone">Enabling standalone RDP on Android or iPhone</h3>
+<p>First pair the phone app with a PC running Spatial Wall on the same LAN. The
+first trial deadline the phone receives also ends its standalone RDP trial.
+Adding, switching or removing PCs keeps that deadline. If the trial ends during
+an RDP session, the app disconnects and keeps your saved destinations and layout.</p>
+<p>To continue after the trial, register a purchased license in Spatial Wall on any
+paired PC, then connect the phone app to that PC once. The phone verifies and
+saves the signed license. You can then turn that PC off and use RDP with another
+destination. Keep the PC that supplied the license in the phone's paired PC list.</p>
+<p>On iPhone, choose <strong>RDP</strong> on the home screen, then <strong>Add a connection</strong> to save your RDP server.</p>
 <h3 id="connecting-to-rdp-from-android">Connecting to RDP from Android</h3>
 <p>Choose "RDP" on the Android home screen, or open "RDP ▾" at the top of the remote.
 Register the PC's hostname, username and optional domain. For access outside the
@@ -743,9 +778,15 @@ are available from the destination screen's settings.</p>
 <p>Turning on "Accept control from this PC" opens a loopback-only (127.0.0.1)
 control port, so the Stream Deck plugin can trigger the same actions as the
 global hotkeys. It is unreachable from other machines, so there is no token.</p>
-<p>Plugin 0.1.36 and later includes "Toggle view pointer" for supported configurations
-with glasses connected to the PC. Add it to a key to toggle the mode and see its current setting,
-including changes made through settings or hotkeys.</p>
+<p>In the Stream Deck action list, open "nyan Real" and drag an action onto a key.</p>
+<ul>
+<li><strong>Toggle view pointer</strong> (plugin 0.1.36 or later) turns the view pointer on or off.
+  The key also shows changes made in settings or with a shortcut.</li>
+<li><strong>Toggle privacy mode</strong> (Windows, plugin 0.1.39 or later) hides the desktop on physical monitors.
+  Register a privacy mode shortcut (Ctrl+Alt+H by default), then press the key once the wall
+  is visible in your glasses. A crossed-out eye means the desktop is hidden. Press the key
+  again or use the shortcut to reveal it, even after disconnecting the glasses.</li>
+</ul>
 <h3 id="start-at-login-advanced">Start at login ("Advanced")</h3>
 <p>Windows, packaged Linux builds and the macOS app bundle can start with the
 desktop session. macOS may open System Settings &gt; General &gt; Login Items for
@@ -775,8 +816,6 @@ the icon can reopen it at any time.</p>
   Duty setting. The glasses bridge also supports Full-SBS at 60 Hz,
   including IPD parallax with 6DoF tracking. If switching back to SBS fails,
   wait briefly, then turn the master off and on again.</li>
-<li><strong>Glasses Fullscreen Exclusive (Windows, "Advanced")</strong> — normally unnecessary. Try it only where scanout
-  falls below the panel's nominal Hz (some NVIDIA hybrid setups).</li>
 </ul>
 <h3 id="appearance-appearance">Appearance ("Appearance")</h3>
 <p>Display language defaults to "Auto (follow OS)". You can explicitly choose
@@ -814,8 +853,8 @@ appears on every display with the same icon, so it cannot point the right way on
 <ul>
 <li>Lower "Wall capture rate".</li>
 <li>Turning frame skip off can smooth out the moment motion resumes.</li>
-<li>Only in the normal desktop path, if you suspect scanout has dropped to 60 Hz,
-  try Fullscreen Exclusive.</li>
+<li>On Windows, if the glasses are set to 90 or 120 Hz but the wall stays at 60 fps,
+  close any windows or overlays covering the glasses display.</li>
 </ul>
 <h3 id="no-sound-or-sound-from-the-wrong-direction">No sound, or sound from the wrong direction</h3>
 <ul>
@@ -863,10 +902,17 @@ contain no private or secret information.</p>
 </thead>
 <tbody>
 <tr>
-<td>Display Wall / Audio Wall</td>
+<td>Display Wall</td>
 <td>✅</td>
 <td>✅</td>
 <td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Audio Wall</td>
+<td>✅ individual apps require Windows 11 or later</td>
+<td>✅</td>
+<td>🟡 sound comes from the center of the screen the window is on</td>
 <td>✅</td>
 </tr>
 <tr>
@@ -931,13 +977,6 @@ contain no private or secret information.</p>
 <td>—</td>
 <td>—</td>
 <td>✅</td>
-</tr>
-<tr>
-<td>Flat-wall screenshot</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-<td>— not needed: macOS screenshots do not freeze the glasses, so the Capture button is not shown</td>
 </tr>
 </tbody>
 </table>
@@ -1019,6 +1058,16 @@ from the phone remote's device list or use <strong>Forget all devices</strong>.<
 <p>"About" shows the version and build time. Right-clicking <code>spatial-wall.exe</code> and
 opening <strong>Properties</strong> &gt; <strong>Details</strong> shows it too.</p>
 <h3 id="licenses">Licenses</h3>
+<p>Select <strong>Register a purchased license</strong> in the first-launch or expired-trial
+window. During the trial, the same button is in <strong>About</strong>. Paste the license
+string from your purchase message, or save the attached QR image (PNG) and drop
+it into the dialog. Select <strong>Register</strong>. Spatial Wall verifies the signature
+offline and shows the registered serial number in <strong>About</strong>.</p>
+<p>After an update, the app checks saved licenses against its built-in revocation list. Revocation applies to one serial number, so other valid licenses from the same order still work. On Android and iPhone, one valid purchase saved from a paired PC is enough to keep using standalone RDP. If an update rejects that purchase, a trial already started on the phone still runs until its original deadline while the PC remains paired.</p>
+<p>If Spatial Wall asks you to check the computer clock, correct the date and time
+and select <strong>Try again</strong>. If the trial record is unavailable, restore access to
+its storage (for example, unlock the login keychain on macOS) and select
+<strong>Try again</strong>. You can also register a purchased license from either screen.</p>
 <p>"About" &gt; "View the license agreement" opens the terms this app is licensed
 under — the same text the installer shows before it copies anything. It also
 sits next to the app as <code>EULA.ja.txt</code> / <code>EULA.en.txt</code>; the Japanese text is the
