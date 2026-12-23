@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; media-src blob:; connect-src 'self' https: 'unsafe-webtransport-hashes'">
+  <script src="./entry.js"></script>
+  <title>Register your PC license · Spatial Wall</title>
+  <link rel="stylesheet" href="./license.css">
+  <script type="module" src="./license.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <strong>Spatial Wall</strong>
+    <select id="language" aria-label="Language / 言語">
+      <option lang="en" value="en">English</option>
+      <option lang="ja" value="ja">日本語</option>
+    </select>
+  </header>
+  <h1 data-text="title">Register your PC license</h1>
+  <div id="target" hidden>
+    <div class="destination">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>
+      <div><span data-text="target"></span><b id="host"></b></div>
+    </div>
+    <p class="hint" id="verify" data-text="verify"></p>
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="choose" hidden>
+    <h2 data-text="source"></h2>
+    <input id="file" type="file" accept=".png,image/png" hidden>
+    <button id="pick" class="primary" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 19 5-5 2 2 5-6 5 6"/></svg>
+      <span data-text="pick"></span>
+    </button>
+    <button id="scan" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span data-text="scan"></span>
+    </button>
+    <button id="enter" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 12h8m-8 5h5"/></svg>
+      <span data-text="enter"></span>
+    </button>
+  </div>
+  <div id="camera" hidden>
+    <h2 data-text="aim"></h2>
+    <video id="preview" muted playsinline></video>
+  </div>
+  <div id="paste" hidden>
+    <label for="license" data-text="paste"></label>
+    <textarea id="license" maxlength="1024" rows="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  </div>
+  <button id="send" class="primary" type="button" data-text="send" hidden></button>
+  <button id="back" type="button" data-text="back" hidden></button>
+  <noscript>Enable JavaScript to register your license. / 登録にはJavaScriptを有効にしてください。</noscript>
+  <footer><a href="./qr-LICENSE.txt" target="_blank" rel="noopener noreferrer" data-text="notice">QR reader license</a></footer>
+</main>
+</body>
+</html>
