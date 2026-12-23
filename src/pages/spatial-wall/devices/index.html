@@ -5,9 +5,9 @@ alt: #english
   <main class="article">
     <a class="back" href="../">← サポートトップへ</a>
     <p class="eyebrow">Compatibility</p><h1>対応メガネ</h1>
-    <p class="lead">同じシリーズでもファームウェアや接続経路により利用できる表示モード・明るさ・ボタン操作が異なります。画面に表示される項目が、その接続で利用できる機能です。</p>
+    <p class="lead">PCに直接つないだときにSpatial Wallが認識するメガネです。利用できる表示モードや明るさの調整、ボタン操作は、機種、ファームウェア、スマホ経由などの接続方法によって変わります。</p>
     <table><thead><tr><th>メーカー / 系統</th><th>認識する機種</th></tr></thead><tbody>
-      <tr><td>XREAL / ROG</td><td>XREAL One Pro、One、1S、Air 2 Pro、Air 2、Air、ROG XREAL R1</td></tr>
+      <tr><td>XREAL / ROG</td><td>XREAL One Pro、XREAL 1 Pro+、One、1S、Air 2 Pro、Air 2、Air、ROG XREAL R1</td></tr>
       <tr><td>xbx</td><td>a01、a01+</td></tr>
       <tr><td>RayNeo</td><td>RayNeo Air系（Air 4 Proで確認）</td></tr>
       <tr><td>Rokid</td><td>Rokid Max、Rokid Air</td></tr>
@@ -15,13 +15,38 @@ alt: #english
       <tr><td>EPSON</td><td>MOVERIO BT-40、BT-30C</td></tr>
       <tr><td>その他</td><td>Nreal Light、MAD Gaze Glow</td></tr>
     </tbody></table>
-    <div class="callout warning"><p><strong>確認状況:</strong> ROG XREAL R1、VITURE Pro / One Liteは認識定義を含みますが実機確認が未完了です。XREAL Ultraは現在対象外です。</p></div>
+    <div class="callout warning"><p>ROG XREAL R1、VITURE Pro、VITURE One Liteは認識対象ですが、実機での動作は未確認です。XREAL Ultraは対応していません。</p></div>
+    <p>XREAL 1 Pro+は実機で動作を確認しています。One Proと同じ表示モードと操作が使えます。</p>
+    <p>XREAL One、One Pro、1 Pro+、1S、ROG XREAL R1をPCに直接つなぐ場合、「有効」がオンの間はSpatial Wallが2Dと3D SBS（左右分割）のどちらでも60 Hzのモードを使います。</p>
     <h2>検出されない場合</h2>
-    <ul><li>充電専用ではなく、映像とデータの両方を通すUSBケーブルを使います。</li><li>One系はメガネ側のUSB Ethernet / TCP-IPを有効にします。</li><li>DPオーディオモードでセンサーが読めない機種はUSBオーディオへ切り替えます。</li><li>解決しない場合は、機種名と「問い合わせ用情報」を添えて<a href="https://github.com/8796n/nyan-real-support/issues/new?template=spatial-wall.yml">問い合わせ</a>てください。</li></ul>
+    <ul>
+      <li>映像とデータの両方を通すUSBケーブルを使います。充電専用のケーブルでは検出できません。</li>
+      <li>XREAL One系で頭の動きに追従しないときは、メガネ側のUSB Ethernet（TCP/IP）を有効にします。</li>
+      <li>XREAL Air系とxbx a01系は、DPオーディオモードではセンサーに接続できません。メガネをUSBオーディオに切り替えます。</li>
+    </ul>
+    <p>解決しないときは、<a href="../#support">問い合わせ方法</a>を確認してください。</p>
 
     <section id="english" lang="en">
       <h2>Supported glasses (English)</h2>
-      <p>Spatial Wall recognises XREAL One Pro / One / 1S / Air 2 Pro / Air 2 / Air, ROG XREAL R1, xbx a01 / a01+, RayNeo Air-family glasses, Rokid Max / Air, VITURE Pro / One / One Lite, EPSON MOVERIO BT-40 / BT-30C, Nreal Light and MAD Gaze Glow.</p>
-      <p>Available display modes and device controls vary by model, firmware and connection. The controls shown by the app are authoritative for the current connection. ROG XREAL R1 and VITURE Pro / One Lite have recognition profiles but are not yet hardware-verified. XREAL Ultra is not currently supported.</p>
+      <p>Spatial Wall recognizes the glasses below when connected directly to a computer. Display modes, brightness controls and button functions vary by model, firmware and connection, including whether you use a phone.</p>
+      <table><thead><tr><th>Brand or family</th><th>Recognized models</th></tr></thead><tbody>
+        <tr><td>XREAL / ROG</td><td>XREAL One Pro, XREAL 1 Pro+, One, 1S, Air 2 Pro, Air 2, Air, ROG XREAL R1</td></tr>
+        <tr><td>xbx</td><td>a01, a01+</td></tr>
+        <tr><td>RayNeo</td><td>RayNeo Air family (tested on Air 4 Pro)</td></tr>
+        <tr><td>Rokid</td><td>Rokid Max, Rokid Air</td></tr>
+        <tr><td>VITURE</td><td>VITURE Pro, One, One Lite</td></tr>
+        <tr><td>EPSON</td><td>MOVERIO BT-40, BT-30C</td></tr>
+        <tr><td>Other</td><td>Nreal Light, MAD Gaze Glow</td></tr>
+      </tbody></table>
+      <div class="callout warning"><p>Spatial Wall recognizes ROG XREAL R1, VITURE Pro and VITURE One Lite, but we have not verified them on hardware. XREAL Ultra is unsupported.</p></div>
+      <p>We have tested XREAL 1 Pro+. It supports the same display modes and controls as One Pro.</p>
+      <p>When you connect XREAL One, One Pro, 1 Pro+, 1S or ROG XREAL R1 directly to a computer, Spatial Wall uses 60 Hz for both 2D and 3D SBS (side-by-side) while <strong>Enabled</strong> is on.</p>
+      <h3>If the glasses are not detected</h3>
+      <ul>
+        <li>Use a USB cable that carries both video and data. A charging-only cable will not work.</li>
+        <li>If head tracking does not work on XREAL One-series glasses, enable USB Ethernet (TCP/IP) on the glasses.</li>
+        <li>On XREAL Air and xbx a01 series glasses, DP audio mode disables the sensor connection. Switch the glasses to USB audio.</li>
+      </ul>
+      <p>If the problem persists, <a href="../en/#support">see how to get support</a>.</p>
     </section>
   </main>

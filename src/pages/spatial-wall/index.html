@@ -11,8 +11,12 @@ body_class: support-home
       <div class="support-intro">
         <p class="eyebrow">nyan Real</p>
         <h1 id="support-title">Spatial Wall<br> <span>サポート</span></h1>
-        <p>使い方、対応メガネ、困ったときの確認手順をまとめています。</p>
+        <p>メガネをつないで、目の前に複数の画面を並べる。まずは手元の機種と、使いたい機能を確認しましょう。</p>
         <p class="support-platforms">Windows · macOS · GNOME · Raspberry Pi</p>
+        <div class="actions">
+          <a class="button primary" href="manual/ja/#trial-and-registration">14日間の試用と購入登録</a>
+          <a class="button" href="manual/ja/#phone-remote">スマホ用QRコードの出し方</a>
+        </div>
       </div>
     </section>
 
@@ -20,7 +24,7 @@ body_class: support-home
       <a class="card" href="manual/ja/"><span class="tag">Manual</span><h2>マニュアル</h2><p>接続・ウォール構成・操作方法。</p></a>
       <a class="card" href="guide/"><span class="tag">Setup</span><h2>OS別ガイド</h2><p>インストールと環境ごとの注意点。</p></a>
       <a class="card" href="devices/"><span class="tag">Glasses</span><h2>対応メガネ</h2><p>使える機種と機能を確認。</p></a>
-      <a class="card" href="https://github.com/8796n/nyan-real-support/issues/new?template=spatial-wall.yml"><span class="tag">Support</span><h2>問い合わせ</h2><p>解決しない問題を相談。</p></a>
+      <a class="card" href="#support"><span class="tag">Support</span><h2>問い合わせ</h2><p>購入前の質問やトラブルの相談。</p></a>
     </nav>
 
     <section class="section" id="platforms">
@@ -29,18 +33,22 @@ body_class: support-home
         <p class="section-intro">導入手順と動作要件はこちら。</p>
         <div class="grid four">
           <a class="card" href="guide/#windows"><h3>Windows</h3><p>Windows 10 build 19041以降、64bit。</p></a>
-          <a class="card" href="guide/#macos"><h3>macOS</h3><p>macOS 14.4以降。現在は実験的対応です。</p></a>
+          <a class="card" href="guide/#macos"><h3>macOS</h3><p>macOS 14.4以降。Apple Silicon / Intel。</p></a>
           <a class="card" href="guide/#gnome"><h3>GNOME</h3><p>GNOME 46以降のWaylandセッション。</p></a>
           <a class="card" href="guide/#pi"><h3>Raspberry Pi / labwc</h3><p>Raspberry Pi OS trixie以降。</p></a>
         </div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="support">
       <div class="shell">
         <div class="callout">
-          <h2>問い合わせる前に</h2>
-          <p>Spatial Wallの「バージョン情報」を開き、「問い合わせ用情報をコピー」を押してください。バージョン、ビルド時刻、接続中のメガネがまとまり、問い合わせフォームへそのまま貼り付けられます。</p>
+          <h2>Spatial Wallについて問い合わせる</h2>
+          <p><strong>購入前・起動できないとき・スマホだけのとき</strong>　質問や症状と、分かる範囲で機種・OSをお知らせください。PC版の情報はなくても相談できます。</p>
+          <p><strong>PC版が開くとき</strong>　「バージョン情報」→［問い合わせ用情報をコピー］で、バージョンや接続中のメガネなどをまとめられます。内容を確認してフォームに貼り付けてください。</p>
+          <p><strong>ライセンスの未着・再送</strong>　購入先のショップに個別メッセージでご連絡ください。</p>
+          <p>GitHubへの投稿にはアカウントが必要です。本文も添付ファイルも公開されます。個人情報、注文情報、ライセンス文字列、QRコード、招待リンクは載せないでください。</p>
+          <div class="actions"><a class="button" href="https://github.com/8796n/nyan-real-support/issues/new?template=spatial-wall.yml">GitHubで公開の質問をする</a></div>
         </div>
       </div>
     </section>

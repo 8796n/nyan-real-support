@@ -13,15 +13,15 @@
         ["マニュアル", "spatial-wall/manual/ja/"],
         ["OS別ガイド", "spatial-wall/guide/"],
         ["対応メガネ", "spatial-wall/devices/"],
-        ["問い合わせ", "https://github.com/8796n/nyan-real-support/issues/new?template=spatial-wall.yml"],
+        ["問い合わせ", "spatial-wall/#support"],
         ["プライバシー", "spatial-wall/legal/PRIVACY.md"],
         ["使用許諾契約", "spatial-wall/legal/EULA.ja.txt"]
       ],
       "en": [
         ["Manual", "spatial-wall/manual/en/"],
         ["Platform guide", "spatial-wall/en/guide/"],
-        ["Glasses", "spatial-wall/devices/"],
-        ["Get support", "https://github.com/8796n/nyan-real-support/issues/new?template=spatial-wall.yml"],
+        ["Glasses", "spatial-wall/devices/#english"],
+        ["Get support", "spatial-wall/en/#support"],
         ["Privacy", "spatial-wall/legal/PRIVACY.md"],
         ["EULA", "spatial-wall/legal/EULA.en.txt"]
       ]
@@ -63,10 +63,10 @@
     "key": "vr-bridge",
     "nav": "VR Bridge",
     "title": "VR Bridge",
-    "tag": {"ja": "Windows · 開発中", "en": "Windows · In development"},
+    "tag": {"ja": "Spatial Wall Windows版", "en": "Spatial Wall for Windows"},
     "summary": {
-      "ja": "対応メガネをSteamVR用のヘッドセットとして使うソフトウェア。",
-      "en": "Use supported glasses as a SteamVR headset."
+      "ja": "対応メガネをSteamVRのヘッドセットとして使う機能。スマホを左右のコントローラーにできます。",
+      "en": "Use supported glasses as a SteamVR headset and phones as left and right controllers."
     }
   },
   {

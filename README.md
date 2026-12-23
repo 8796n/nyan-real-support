@@ -7,7 +7,7 @@ nyan Real製品の公式サポートサイトです。
 - [Media Player](https://support.nyanreal.jp/media-player/)
 - [Virtual Display Driver](https://support.nyanreal.jp/vdd/)
 - [Firmware Kit](https://support.nyanreal.jp/firmware-kit/)
-- [VR Bridge](https://support.nyanreal.jp/vr-bridge/)（開発中）
+- [VR Bridge](https://support.nyanreal.jp/vr-bridge/)（Spatial Wall Windows版の機能）
 - [Key Studio](https://support.nyanreal.jp/key-studio/)（ブラウザー用設定ツール）
 
 ## Key Studio
@@ -20,20 +20,18 @@ nyan Real製品の公式サポートサイトです。
 
 ## VR Bridge
 
-**nyan Real / VR Bridge** は、対応メガネをSteamVR用のヘッドセットとして使うWindows向けソフトウェアです。現在開発中で、無料の試験版を準備しています。
+**VR Bridge** はSpatial Wall Windows版に含まれます。対応メガネをSteamVRで使うには、Spatial Wallで14日間の試用を始めるか、購入済みライセンスを登録してください。別途購入する必要はありません。
 
-- [日本語の製品情報](https://support.nyanreal.jp/vr-bridge/)
-- [English product information](https://support.nyanreal.jp/vr-bridge/en/)
-
-ダウンロード、導入手順、利用条件、問い合わせ窓口は試験版の公開時に案内します。
+- [SteamVRの接続条件と使い方](https://support.nyanreal.jp/vr-bridge/)
+- [Using SteamVR with Spatial Wall](https://support.nyanreal.jp/vr-bridge/en/)
 
 ## Spatial Wall
 
+- [14日間の試用と購入登録](https://support.nyanreal.jp/spatial-wall/manual/ja/#trial-and-registration)
 - [日本語マニュアル](https://support.nyanreal.jp/spatial-wall/manual/ja/)
-- [English manual](https://support.nyanreal.jp/spatial-wall/manual/en/)
-- [不具合・問い合わせ](https://github.com/8796n/nyan-real-support/issues/new?template=spatial-wall.yml)
+- [問い合わせの案内](https://support.nyanreal.jp/spatial-wall/#support)
 
-問い合わせの前に、アプリの「バージョン情報」→「問い合わせ用情報をコピー」を実行し、結果をフォームへ編集せず貼り付けてください。
+購入前や起動できない場合も質問できます。PC版が開く場合は「バージョン情報」→「問い合わせ用情報をコピー」で取得した情報を、確認してからフォームに貼り付けられます。GitHubへの投稿と添付ファイルは公開されます。注文情報、ライセンス、QRコードや個人情報は投稿しないでください。未着・再送は購入先へ個別にご連絡ください。
 
 このリポジトリはサポート資料を公開するためのもので、製品本体のソースコードは含みません。Spatial Wallは有償のクローズドソースソフトウェアです。使用条件は[使用許諾契約書（日本語・正文）](spatial-wall/legal/EULA.ja.txt)および[英語版](spatial-wall/legal/EULA.en.txt)を参照してください。
 
@@ -54,6 +52,8 @@ Key Studioの画像は、既存の製品写真・ロゴを使ったメインビ�
 
 This repository hosts the official support site for nyan Real products. It contains support material, not the product source code.
 
-**nyan Real / VR Bridge** is Windows software for using supported glasses as a SteamVR headset. It is currently in development, with a free test release being prepared. See the [English product page](https://support.nyanreal.jp/vr-bridge/en/) for its scope and limitations.
+[VR Bridge](https://support.nyanreal.jp/vr-bridge/en/) is included in Spatial Wall for Windows. To use supported glasses with SteamVR, [start the 14-day trial or register your license](https://support.nyanreal.jp/spatial-wall/manual/en/#trial-and-registration) in Spatial Wall. No separate purchase is required.
 
-Before opening a Spatial Wall issue, choose About → Copy support information and paste the unchanged block into the [support form](https://github.com/8796n/nyan-real-support/issues/new?template=spatial-wall.yml). Spatial Wall is paid, closed-source software; see the [English EULA](spatial-wall/legal/EULA.en.txt) and the authoritative [Japanese EULA](spatial-wall/legal/EULA.ja.txt).
+See the [English manual](https://support.nyanreal.jp/spatial-wall/manual/en/) or [contact support](https://support.nyanreal.jp/spatial-wall/en/#support). You can ask questions before buying or if the app won’t open. If available, choose About → Copy support information and review the text before posting. GitHub posts and attachments are public. Keep order details, licenses, QR codes and personal information private. For a missing license or a resend, message the seller privately.
+
+Spatial Wall is paid, closed-source software. See the [English EULA](spatial-wall/legal/EULA.en.txt) and the authoritative [Japanese EULA](spatial-wall/legal/EULA.ja.txt).
