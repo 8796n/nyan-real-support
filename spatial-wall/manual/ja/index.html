@@ -1,158 +1,137 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nyan Real / Spatial Wall</title>
-<!-- 生成物: tools/gen_manual.py が docs/manual.ja.md から生成する。直接編集しないこと。 -->
-<style>:root {
-	color-scheme: light dark;
-	--fg: #1c1f23; --bg: #ffffff; --muted: #5b6570; --line: #d8dee4;
-	--accent: #2d6cdf; --code-bg: #f4f6f8; --note-bg: #f0f5ff;
-}
-@media (prefers-color-scheme: dark) {
-	:root {
-		--fg: #e6e9ee; --bg: #16191d; --muted: #9aa4b0; --line: #2c3238;
-		--accent: #7aa7ff; --code-bg: #1e2329; --note-bg: #1b2434;
-	}
-}
-* { box-sizing: border-box; }
-body {
-	margin: 0; background: var(--bg); color: var(--fg);
-	font-family: "Segoe UI", "Yu Gothic UI", "Hiragino Sans", system-ui, sans-serif;
-	font-size: 16px; line-height: 1.75;
-}
-.wrap { display: flex; align-items: flex-start; max-width: 1180px; margin: 0 auto; }
-nav {
-	position: sticky; top: 0; flex: 0 0 260px; max-height: 100vh; overflow-y: auto;
-	padding: 2rem 1rem 3rem; border-right: 1px solid var(--line); font-size: 0.9rem;
-}
-nav h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-nav ul { list-style: none; padding-left: 0.9rem; margin: 0.3rem 0; }
-nav > ul { padding-left: 0; }
-nav a { color: inherit; text-decoration: none; display: block; padding: 0.15rem 0; }
-nav a:hover { color: var(--accent); text-decoration: underline; }
-main { flex: 1 1 auto; min-width: 0; padding: 2rem 2.5rem 6rem; }
-h1 { font-size: 1.9rem; margin: 0 0 0.4rem; }
-h2 { font-size: 1.4rem; margin: 2.6rem 0 0.8rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
-h3 { font-size: 1.12rem; margin: 1.8rem 0 0.5rem; }
-h2:first-of-type { border-top: 0; }
-p, li { overflow-wrap: anywhere; }
-a { color: var(--accent); }
-code {
-	background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px;
-	font-family: "Cascadia Mono", Consolas, monospace; font-size: 0.9em;
-}
-pre { background: var(--code-bg); padding: 0.9rem 1rem; border-radius: 8px; overflow-x: auto; }
-pre code { background: none; padding: 0; }
-table { border-collapse: collapse; width: 100%; margin: 1rem 0; display: block; overflow-x: auto; }
-th, td { border: 1px solid var(--line); padding: 0.45rem 0.7rem; text-align: left; vertical-align: top; }
-th { background: var(--code-bg); }
-blockquote {
-	margin: 1.2rem 0; padding: 0.7rem 1rem; background: var(--note-bg);
-	border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0;
-}
-blockquote p { margin: 0.3rem 0; }
-img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
-figcaption, .caption { color: var(--muted); font-size: 0.88rem; }
-hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
-footer { color: var(--muted); font-size: 0.85rem; margin-top: 3rem; }
-@media (max-width: 860px) {
-	.wrap { display: block; }
-	nav { position: static; max-height: none; width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-	main { padding: 1.5rem 1.2rem 4rem; }
-}
-@media print {
-	nav { display: none; }
-	main { padding: 0; }
-	body { font-size: 11pt; }
-	h2 { break-before: page; }
-	h2:first-of-type { break-before: avoid; }
-}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="nyan Real / Spatial Wall ユーザーマニュアル · Spatial Wall。対応環境、セットアップ、試用と購入登録、困ったときの解決方法。">
+  <link rel="canonical" href="https://support.nyanreal.jp/spatial-wall/manual/ja/">
+  <link rel="alternate" hreflang="en" href="https://support.nyanreal.jp/spatial-wall/manual/en/">
+  <meta property="og:title" content="nyan Real / Spatial Wall ユーザーマニュアル · Spatial Wall">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://support.nyanreal.jp/spatial-wall/manual/ja/">
+  <meta property="og:image" content="https://support.nyanreal.jp/assets/og.png">
+  <meta name="referrer" content="no-referrer">
+  <title>nyan Real / Spatial Wall ユーザーマニュアル · Spatial Wall · nyan Real Support</title>
+  <link rel="icon" href="/assets/app-icon.png">
+  <link rel="stylesheet" href="/assets/spatial-wall.css?v=ed3c6c9d11">
+  <script src="/assets/spatial-wall-search-ja.js?v=afef443c47" defer></script>
+  <script src="/assets/spatial-wall.js?v=4315ce3949" defer></script>
 </head>
 <body>
-<div class="wrap">
-<nav><h2>目次</h2>
-<ul>
-<li><a href="#_1">このアプリについて</a></li>
-<li><a href="#_2">インストールと最初の起動</a><ul>
+  <a href="#main" class="skip">本文へ移動</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/">
+        <img src="/assets/app-icon.png" width="40" height="40" alt="">
+        <span>nyan Real <b>Support</b></span>
+      </a>
+      <details class="products">
+        <summary>製品一覧 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <nav aria-label="製品一覧"><a href="/">すべての製品</a><a href="/spatial-wall/">Spatial Wall</a><a href="/media-player/">Media Player</a><a href="/vdd/">Virtual Display Driver</a><a href="/firmware-kit/">Firmware Kit</a><a href="/key-studio/">Key Studio</a></nav>
+      </details>
+      <nav class="actions" aria-label="サポートメニュー">
+        <a class="manual" href="/spatial-wall/manual/ja/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C8 3 5 4 2 4v15q6-1 10 1 4-2 10-1V4q-6-1-10 2Zm0 0v14"/></svg> マニュアル</a>
+        <a class="language" href="/spatial-wall/manual/en/" lang="en" hreflang="en"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-5 5-5 15 0 20 5-5 5-15 0-20Z"/></svg> English</a>
+        <button id="theme" type="button" hidden aria-label="ダークモード" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM2 12h2m16 0h2M12 2v2m0 16v2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+        <a href="/spatial-wall/download/" class="download"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg> ダウンロード案内</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main"><div class="wrap article-head">
+          <nav aria-label="現在地"><a href="/spatial-wall/">Spatial Wall サポート</a>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span aria-current="page">nyan Real / Spatial Wall ユーザーマニュアル</span></nav>
+          <div class="search" role="search" hidden>
+          <div class="field"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg>
+            <input type="search" placeholder="症状・機種名・設定名で検索" aria-label="サポートを検索" autocomplete="off"
+                   spellcheck="false" aria-controls="matches" aria-keyshortcuts="/">
+            <kbd aria-hidden="true">/</kbd>
+          </div>
+          <div id="matches" hidden>
+            <div role="status" data-empty="該当する記事がありません。別の言葉で検索するか、目的から探してください。"></div>
+            <div class="hits"><a href="/spatial-wall/devices/" data-topic="devices" data-terms="対応メガネ 対応機種 型番 検証状況 60 Hz glasses model compatibility XREAL One XREAL One Pro XREAL 1 Pro+ XREAL 1S ROG XREAL R1 XREAL Air XREAL Air 2 XREAL Air 2 Pro xbx a01 xbx a01+ RayNeo Air EPSON MOVERIO BT-40 EPSON MOVERIO BT-30C Rokid Max Rokid Air VITURE One VITURE One Lite VITURE Pro Nreal Light MAD Gaze Glow RayNeo Air 4 Pro MAD Gaze GLOW Plus XREAL Ultra">対応メガネ<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/no-picture/" data-topic="no-picture" data-terms="真っ黒 黒い 画面が映らない 画面が出ない 映像が出ない 何も見えない メガネが検出されない 表示する画面なし 未接続 デスクトップが消えた メガネだけ 画面が真っ暗 black screen blank screen no picture no image only display glasses not detected">メガネに何も映らない<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/virtual-display/" data-topic="virtual-display" data-terms="仮想画面 画面を増やしたい 仮想ディスプレイ 画面の追加 モニターを増やす ドライバー VDD ParsecVDisplay virtual display monitor">仮想画面を追加する<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/qr/" data-topic="qr" data-terms="QRコードが使えない 招待 読めない 表示されない 接続できない スマホからの操作を受け付ける スマホリモコン 登録 ペアリング QR code pairing phone remote Accept remote control from a phone iPhone Android TestFlight">どの QR コードを使う？<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/troubleshoot/#tracking" data-topic="troubleshoot#tracking" data-terms="追従しない 頭の動き 3DoF センサー 固定される センターに移動 motion head tracking recenter">映像は出るのに頭の動きに追従しない<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/troubleshoot/#audio" data-topic="troubleshoot#audio" data-terms="音が出ない 音が二重 音声の出力先 無音 no sound no audio echo mute">音が出ない・二重に聞こえる<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/troubleshoot/#cursor" data-topic="troubleshoot#cursor" data-terms="マウス カーソルが消えた 見えない mouse cursor lost missing">カーソルが見つからない<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/troubleshoot/#startup" data-topic="troubleshoot#startup" data-terms="起動できない アプリが開かない 起動しない can&#x27;t start won&#x27;t open cannot launch">アプリが起動しない・ウィンドウが見つからない<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/compatibility/" data-topic="compatibility" data-terms="動作環境 対応環境 USB-C HDMI Windows macOS Mac Intel Apple Silicon GNOME Wayland Linux Raspberry Pi labwc supported glasses">対応環境を調べる<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/guide/" data-topic="setup" data-terms="インストール 初回起動 設定 許可 画面収録 初めて Windows macOS Linux Raspberry Pi install setup permissions screen recording">最初の画面を映す<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/trial/" data-topic="trial" data-terms="試用 開始 14日 購入済みライセンスを登録する 購入登録 QR 画像 PNG 買い切り BOOTH register a purchased license">試用・購入・登録<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/features/#displays" data-topic="features#displays" data-terms="配置 画面 並べ替え 距離 Display Wall layout arrange screens">画面を増やす・並べる<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/features/#audio" data-topic="features#audio" data-terms="音声 音の方向 拡張機能 Chrome Edge Audio Wall extension">音を画面の位置に合わせる<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/features/#phone" data-topic="features#phone" data-terms="スマホ リモートデスクトップ メガネブリッジ RDP Android iPhone glasses bridge phone">スマホで操作する・メガネをつなぐ<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/features/#controls" data-topic="features#controls" data-terms="ボタン 操作 ショートカット 視点ポインタ VR Bridge SteamVR Stream Deck pointer">操作方法を変える・SteamVRを使う<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/features/" data-topic="features" data-terms="使い方 機能 how to">使い方を調べる<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/download/" data-topic="download" data-terms="ファイル ダウンロード 更新 版 入手 インストーラー 配布 ZIP deb release installer update download">ダウンロードと更新<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/contact/" data-topic="contact" data-terms="問い合わせ用情報をコピー バージョン情報 不具合 質問 購入前 報告 copy support information help GitHub Issues">問い合わせる<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/contact/#orders" data-topic="contact#orders" data-terms="注文 再送 ライセンスが届かない 未着 shop order BOOTH resend">注文・ライセンスについて個別に相談する<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/troubleshoot/" data-topic="troubleshoot" data-terms="">困ったとき<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/manual/ja/" data-topic="manual" data-terms="">nyan Real / Spatial Wall ユーザーマニュアル<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/manual/ja/#about-this-app" data-topic="manual#about-this-app" data-terms="">このアプリについて<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/manual/ja/#installing-and-first-run" data-topic="manual#installing-and-first-run" data-terms="">インストールと最初の起動<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/manual/ja/#connecting-the-glasses" data-topic="manual#connecting-the-glasses" data-terms="">メガネをつなぐ<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/manual/ja/#building-the-wall" data-topic="manual#building-the-wall" data-terms="">ウォールを組む<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/manual/ja/#virtual-displays" data-topic="manual#virtual-displays" data-terms="">仮想ディスプレイ<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/manual/ja/#sound" data-topic="manual#sound" data-terms="">音<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/manual/ja/#controlling-it" data-topic="manual#controlling-it" data-terms="">操作する<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/manual/ja/#tuning-the-picture-and-the-load" data-topic="manual#tuning-the-picture-and-the-load" data-terms="">見え方と負荷の調整<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/manual/ja/#when-something-is-wrong" data-topic="manual#when-something-is-wrong" data-terms="">困ったとき<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a><a href="/spatial-wall/manual/ja/#appendix" data-topic="manual#appendix" data-terms="">付録<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></div>
+          </div>
+        </div>
+        </div>
+        <div class="wrap columns">
+          <nav class="sidenav" aria-label="目的から探す"><h2>目的から探す</h2><a href="/spatial-wall/compatibility/" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12C5 11 9 11 10 13v2a4 4 0 0 1-8 0Zm20 0c-3-1-7-1-8 1v2a4 4 0 0 0 8 0Zm-12 1q2-2 4 0M2 12l2-6q.5-1 2-1m16 7-2-6q-.5-1-2-1"/></svg>対応環境を調べる</a><a href="/spatial-wall/guide/" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2Zm8 13v4m-4 0h8m-6-8V8l5 2.5Z"/></svg>最初の画面を映す</a><a href="/spatial-wall/trial/" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14a6.2 6.2 0 1 0-4-4l-8 8v4h4l1-3 3-1ZM18 7h.01"/></svg>試用・購入・登録</a><a href="/spatial-wall/features/" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5q4-2 9 1 5-3 9-1v14q-5-2-9 1-4-3-9-1ZM12 6v14M6 9h2.5M6 13h2.5M15.5 9H18m-2.5 4H18"/></svg>使い方を調べる</a><a href="/spatial-wall/troubleshoot/" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM8.8 9a3.3 3.3 0 1 1 5.3 2.6Q12 13 12 14.5M12 18h.01"/></svg>困ったとき</a><a href="/spatial-wall/contact/" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12q0 4-4 4h-6l-6 4 1-5q-3-2-3-6 0-6 9-6t9 9ZM7 9.5h.1m3.9 0h.1m3.9 0h.1M22 15q0 2-2 3l1 4-5-3h-3"/></svg>問い合わせる</a></nav>
+          <article class="manual-body"><h1 id="nyan-real-spatial-wall">nyan Real / Spatial Wall ユーザーマニュアル</h1><details class="contents"><summary>目次</summary><ul>
+<li><a href="#about-this-app">このアプリについて</a></li>
+<li><a href="#installing-and-first-run">インストールと最初の起動</a><ul>
 <li><a href="#windows">Windows</a></li>
-<li><a href="#linuxgnome">Linux（GNOME）</a></li>
-<li><a href="#linuxraspberry-pi-labwc">Linux（Raspberry Pi / labwc）</a></li>
+<li><a href="#linux-gnome">Linux（GNOME）</a></li>
+<li><a href="#linux-raspberry-pi-labwc">Linux（Raspberry Pi / labwc）</a></li>
 <li><a href="#macos">macOS</a></li>
 <li><a href="#trial-and-registration">初回起動・14日間の試用と購入登録</a></li>
 </ul>
 </li>
-<li><a href="#_3">メガネをつなぐ</a><ul>
-<li><a href="#_4">初めて磁気補正を使うとき</a></li>
-<li><a href="#_5">タップ操作（対応機種のみ）</a></li>
-<li><a href="#_6">居眠り対策</a></li>
-<li><a href="#hmdmacos">HMD専用出力（macOS、「詳細」）</a></li>
+<li><a href="#connecting-the-glasses">メガネをつなぐ</a><ul>
+<li><a href="#first-time-magnetic-calibration">初めて磁気補正を使うとき</a></li>
+<li><a href="#tap-controls-supported-models">タップ操作（対応機種のみ）</a></li>
+<li><a href="#idle-sleep">居眠り対策</a></li>
+<li><a href="#dedicated-hmd-output-macos-advanced">HMD専用出力（macOS、「詳細」）</a></li>
 <li><a href="#steamvr">SteamVRで使う（Windows版のVR Bridge）</a></li>
 </ul>
 </li>
-<li><a href="#_7">ウォールを組む</a><ul>
-<li><a href="#2">配置図の2つの状態</a></li>
-<li><a href="#_8">並べるディスプレイを選ぶ</a></li>
-<li><a href="#_9">並べ方を決める</a></li>
-<li><a href="#_10">見る位置を決める</a></li>
-<li><a href="#_11">ウィジェット</a></li>
+<li><a href="#building-the-wall">ウォールを組む</a><ul>
+<li><a href="#the-diagrams-two-states">配置図の2つの状態</a></li>
+<li><a href="#choosing-displays">並べるディスプレイを選ぶ</a></li>
+<li><a href="#arranging-them">並べ方を決める</a></li>
+<li><a href="#setting-your-viewpoint">見る位置を決める</a></li>
+<li><a href="#widgets">ウィジェット</a></li>
 </ul>
 </li>
-<li><a href="#_12">仮想ディスプレイ</a><ul>
-<li><a href="#_13">接続構成ごとの動き</a></li>
-<li><a href="#_14">待機と再開</a></li>
-<li><a href="#_15">配置図のライブ表示</a></li>
-<li><a href="#_16">カーソルが迷子にならないように</a></li>
+<li><a href="#virtual-displays">仮想ディスプレイ</a><ul>
+<li><a href="#what-each-display-combination-does">接続構成ごとの動き</a></li>
+<li><a href="#going-idle-and-resuming">待機と再開</a></li>
+<li><a href="#the-diagrams-live-view">配置図のライブ表示</a></li>
+<li><a href="#keeping-the-cursor-out-of-trouble">カーソルが迷子にならないように</a></li>
 </ul>
 </li>
-<li><a href="#_17">音</a><ul>
-<li><a href="#_18">出力先</a></li>
+<li><a href="#sound">音</a><ul>
+<li><a href="#output">出力先</a></li>
 <li><a href="#audio-wall">Audio Wall</a></li>
-<li><a href="#_19">ブラウザのタブ</a></li>
+<li><a href="#browser-tabs">ブラウザのタブ</a></li>
 </ul>
 </li>
-<li><a href="#_20">操作する</a><ul>
-<li><a href="#_21">物理画面を目隠しする（プライバシーモード）</a></li>
-<li><a href="#_22">視点ポインタ</a></li>
-<li><a href="#_23">ショートカットキー（「リモコン操作」→「ショートカットキー」）</a></li>
-<li><a href="#_24">スマホリモコン（「リモコン操作」）</a></li>
-<li><a href="#_25">メガネブリッジ（「リモコン操作」）</a></li>
-<li><a href="#androidiphone-rdp">Android・iPhone の単独 RDP を有効にする</a></li>
-<li><a href="#android-rdp">Android から RDP に接続する</a></li>
-<li><a href="#stream-deckstream-deck">Stream Deck（「リモコン操作」→「Stream Deck」）</a></li>
-<li><a href="#_26">ログイン時に起動（「詳細」）</a></li>
+<li><a href="#controlling-it">操作する</a><ul>
+<li><a href="#cover-the-physical-screens-privacy-mode">物理画面を目隠しする（プライバシーモード）</a></li>
+<li><a href="#view-pointer">視点ポインタ</a></li>
+<li><a href="#shortcut-keys-remote-shortcut-keys">ショートカットキー（「リモコン操作」→「ショートカットキー」）</a></li>
+<li><a href="#phone-remote-remote">スマホリモコン（「リモコン操作」）</a></li>
+<li><a href="#glasses-bridge-remote">メガネブリッジ（「リモコン操作」）</a></li>
+<li><a href="#enabling-standalone-rdp-on-android-or-iphone">Android・iPhone の単独 RDP を有効にする</a></li>
+<li><a href="#connecting-to-rdp-from-android">Android から RDP に接続する</a></li>
+<li><a href="#stream-deck-remote-stream-deck">Stream Deck（「リモコン操作」→「Stream Deck」）</a></li>
+<li><a href="#start-at-login-advanced">ログイン時に起動（「詳細」）</a></li>
 </ul>
 </li>
-<li><a href="#_27">見え方と負荷の調整</a><ul>
-<li><a href="#_28">滑らかさ（「省電力」）</a></li>
-<li><a href="#_29">画質（「映像エフェクト」）</a></li>
-<li><a href="#_30">残像とちらつき（メガネ）</a></li>
-<li><a href="#_31">外観（「外観」）</a></li>
+<li><a href="#tuning-the-picture-and-the-load">見え方と負荷の調整</a><ul>
+<li><a href="#smoothness-power-saving">滑らかさ（「省電力」）</a></li>
+<li><a href="#picture-video-effects">画質（「映像エフェクト」）</a></li>
+<li><a href="#blur-and-flicker-glasses">残像とちらつき（メガネ）</a></li>
+<li><a href="#appearance-appearance">外観（「外観」）</a></li>
 </ul>
 </li>
-<li><a href="#_32">困ったとき</a><ul>
-<li><a href="#_33">メガネが検出されない</a></li>
-<li><a href="#_34">メガネに何も映らない / デスクトップが消えた</a></li>
-<li><a href="#_35">カクつく・コマ落ちする</a></li>
-<li><a href="#_36">音が出ない / 音の向きがおかしい</a></li>
-<li><a href="#_37">カーソルが行方不明になる</a></li>
-<li><a href="#_38">それでも解決しないとき</a></li>
+<li><a href="#when-something-is-wrong">困ったとき</a><ul>
+<li><a href="#the-glasses-are-not-detected">メガネが検出されない</a></li>
+<li><a href="#nothing-shows-in-the-glasses-or-the-desktop-vanished">メガネに何も映らない / デスクトップが消えた</a></li>
+<li><a href="#stutter-or-dropped-frames">カクつく・コマ落ちする</a></li>
+<li><a href="#no-sound-or-sound-from-the-wrong-direction">音が出ない / 音の向きがおかしい</a></li>
+<li><a href="#the-cursor-gets-lost">カーソルが行方不明になる</a></li>
+<li><a href="#still-stuck">それでも解決しないとき</a></li>
 </ul>
 </li>
-<li><a href="#_39">付録</a><ul>
-<li><a href="#os">OS による機能差</a></li>
-<li><a href="#_40">検証済み構成と既知の制限</a></li>
-<li><a href="#_41">設定の保存場所</a></li>
-<li><a href="#_42">設定を初期化する</a></li>
-<li><a href="#_43">バージョンの確認</a></li>
-<li><a href="#_44">ライセンス</a></li>
+<li><a href="#appendix">付録</a><ul>
+<li><a href="#what-differs-per-os">OS による機能差</a></li>
+<li><a href="#tested-configurations-and-known-limitations">検証済み構成と既知の制限</a></li>
+<li><a href="#where-settings-live">設定の保存場所</a></li>
+<li><a href="#resetting">設定を初期化する</a></li>
+<li><a href="#checking-the-version">バージョンの確認</a></li>
+<li><a href="#licenses">ライセンス</a></li>
 </ul>
 </li>
-</ul>
-</nav>
-<main>
-<h1 id="nyan-real-spatial-wall">nyan Real / Spatial Wall ユーザーマニュアル</h1>
+</ul></details>
 <p>メガネをかけると、目の前の空間に複数のディスプレイが並びます。
 頭を動かすと視点が移動しますが、ディスプレイはその場に留まります。
 このマニュアルでは、接続から基本設定、使い方、トラブル対処までを説明します。</p>
@@ -161,7 +140,8 @@ footer { color: var(--muted); font-size: 0.85rem; margin-top: 3rem; }
 ここではその手前にある「何のために、どういう順番で使うか」を扱います。</p>
 <p>画像は Windows 版 0.9.0 の開発版に XREAL 1S を接続し、マスタースイッチをオンにした例です。
 表示される項目は OS、メガネの機種、接続方法によって変わります。機能の違いと実機で確認した構成は付録にまとめています。</p>
-<h2 id="_1">このアプリについて</h2>
+<p><a id="_1"></a></p>
+<h2 id="about-this-app">このアプリについて</h2>
 <p>対応するメガネを USB でつなぐと、PC のディスプレイを<strong>ウォール</strong>として
 空間に並べ、頭の動きに合わせて描き直します。ディスプレイは物理・仮想を
 問わず並べられ、音も画面の位置から聞こえるようになります。</p>
@@ -194,7 +174,7 @@ ROG XREAL R1、xbx a01 / a01+、RayNeo Air、Rokid（Max / Air）、
 VITURE（Pro / One / One Lite）、EPSON MOVERIO（BT-40 / BT-30C）、Nreal Light、
 MAD Gaze Glow。ROG XREAL R1、VITURE Pro / One Lite は実機確認が済んでいません。
 接続方法によって使える機種や機能が異なります。購入前に
-<a href="https://support.nyanreal.jp/spatial-wall/devices/">対応メガネ一覧</a>
+<a href="/spatial-wall/devices/">対応メガネ一覧</a>
 を見てください。</p>
 <p><strong>動作環境</strong>：Windows のほか、Linux と macOS でも同じアプリが動きます。</p>
 <table>
@@ -227,7 +207,8 @@ MAD Gaze Glow。ROG XREAL R1、VITURE Pro / One Lite は実機確認が済んで
 映像出力に対応する USB-C 端子とケーブル、または USB データも接続できる HDMI 変換アダプターを使います。
 スマホリモコンやメガネブリッジを使う場合は、スマホと PC を同じ LAN につないでください。
 PC 本体の利用にインターネット接続は必須ではありません。</p>
-<h2 id="_2">インストールと最初の起動</h2>
+<p><a id="_2"></a></p>
+<h2 id="installing-and-first-run">インストールと最初の起動</h2>
 <h3 id="windows">Windows</h3>
 <p>インストーラー（<code>nyan-real-spatial-wall-*-installer.exe</code>）とポータブル ZIP の
 どちらでも動きます。ポータブル版は展開して <code>spatial-wall.exe</code> を実行するだけで、
@@ -236,13 +217,15 @@ PC 本体の利用にインターネット接続は必須ではありません�
 <p><strong>SmartScreen の警告が出たら</strong>　公式の配布案内で入手元、ファイル名、署名の有無を確認してください。
 入手元を確認できないファイルや、案内と異なるファイルは実行しないでください。</p>
 </blockquote>
-<h3 id="linuxgnome">Linux（GNOME）</h3>
+<p><a id="linuxgnome"></a></p>
+<h3 id="linux-gnome">Linux（GNOME）</h3>
 <p><code>.deb</code> パッケージを <code>apt install</code> で導入します。仮想ディスプレイは GNOME の
 画面共有機能（Mutter ScreenCast）を使うので、追加のドライバーは要りません。
 導入・更新後は一度ログアウトして再ログインし、同梱の GNOME Shell 連携を有効にしてください。
 連携が無効という警告が出ている間は、集中モードや、通常ディスプレイなしでメガネと
 仮想ディスプレイだけを使う構成など、一部の機能が制限されます。</p>
-<h3 id="linuxraspberry-pi-labwc">Linux（Raspberry Pi / labwc）</h3>
+<p><a id="linuxraspberry-pi-labwc"></a></p>
+<h3 id="linux-raspberry-pi-labwc">Linux（Raspberry Pi / labwc）</h3>
 <p>専用の <code>.deb</code> を導入します。仮想ディスプレイは labwc の機能を使います。
 インストール時に udev ルールが入り、メガネへ USB でアクセスできるようになります。</p>
 <h3 id="macos">macOS</h3>
@@ -326,7 +309,8 @@ macOS 版ではメニューバーに常駐します。ウィンドウを閉じ�
 アプリを終了するまではカテゴリを切り替えても開閉状態を保ちます。畳んでも設定値は変わりません。
 配置や湾曲、音声の有効化・出力先などの基本操作と、タップ操作・リモコン操作・省電力・映像エフェクトの項目は常に表示します。</p>
 <p><a id="first-display"></a></p>
-<h2 id="_3">メガネをつなぐ</h2>
+<p><a id="_3"></a></p>
+<h2 id="connecting-the-glasses">メガネをつなぐ</h2>
 <p>マスタースイッチをオンにして USB でつなぐと自動で検出されます。上部の<strong>状態表示</strong>
 （「動作中」など）を押すと、検出した機種、IMU の経路、メガネ画面を確認できます。
 <strong>メガネ</strong>のカテゴリでは、表示モードや SBS 出力、FoV などを設定します。</p>
@@ -354,7 +338,8 @@ Windows では先に仮想ディスプレイ用ドライバーを別途インス
    メガネ内蔵アンプの音量と PC 側の音量は掛け算になるので、PC 側が 100% でも
    小さいときはメガネ側を上げてください。</li>
 </ol>
-<h3 id="_4">初めて磁気補正を使うとき</h3>
+<p><a id="_4"></a></p>
+<h3 id="first-time-magnetic-calibration">初めて磁気補正を使うとき</h3>
 <p>Mac や PC に直接つないだ対応メガネでは、「詳細」の <strong>MAG yaw 補正</strong> をオンにできます。
 ジャイロの再較正を求められたら、メガネを安定した場所に置き、完了するまで動かさずに待ちます。</p>
 <p>磁気の較正は、磁石や金属製の机から離れ、普段メガネを掛ける位置の近くで行います。
@@ -364,16 +349,19 @@ XREAL 1 Pro+ では、右ツル内側の装着センサーに指が触れない�
 個体を識別できる機種では、アプリが検証した較正値を保存し、同じメガネを次につないだときも使います。
 状態詳細の <strong>MAG</strong> 欄には、機種既定の値と、このメガネの個体較正値のどちらを使用しているか表示されます。
 「外乱で保留」は、その場所・向きで磁気による補正を一時的に止めたという意味で、保存済みの個体値は消えません。</p>
-<h3 id="_5">タップ操作（対応機種のみ）</h3>
+<p><a id="_5"></a></p>
+<h3 id="tap-controls-supported-models">タップ操作（対応機種のみ）</h3>
 <p>メガネのツルを 2 回 / 3 回叩くと、再生・一時停止や
 音量、センターに移動などを実行できます。反応が悪いときは「タップ操作」の
 カテゴリから較正してください。メガネに指示が表示されます。</p>
-<h3 id="_6">居眠り対策</h3>
+<p><a id="_6"></a></p>
+<h3 id="idle-sleep">居眠り対策</h3>
 <p>しばらく動かないとスリープに入り、画面を消します。
 動かせば戻ります。時間と感度は「省電力」で変えられます。
 放置スリープのオン・オフ、時間、感度は同じ枠にまとまっています。
 フレームスキップと壁キャプチャ更新頻度は、スリープから独立した設定として別の枠に表示します。</p>
-<h3 id="hmdmacos">HMD専用出力（macOS、「詳細」）</h3>
+<p><a id="hmdmacos"></a></p>
+<h3 id="dedicated-hmd-output-macos-advanced">HMD専用出力（macOS、「詳細」）</h3>
 <p>macOS は、デスクトップの取り込みを始めると、メガネの画面にも画面収録中を示すドットなどを重ねます。
 その処理のために、頭の動きへの追従が遅れることがあります。<strong>HMD専用出力</strong>は、メガネを通常の
 デスクトップから外し、Spatial Wall だけが使う画面にして、この遅れを避ける設定です。
@@ -411,11 +399,13 @@ SteamVRから起動するときも、Spatial Wallで開始した<a href="#trial-
 <p><a href="#phone-remote">登録済みのスマホ</a>を左右の手のコントローラーとして1台ずつ使えます。メガネをPCに直結していても使えます。
 <a href="https://support.nyanreal.jp/vr-bridge/">対応機種と接続条件</a>も確認してください。</p>
 <p><strong>XREAL 1SのPC直結時</strong>は、ミュート表示中でもマイクが声を拾う場合があります。通話アプリやゲーム側で音声送信をオフにしてください。</p>
-<h2 id="_7">ウォールを組む</h2>
+<p><a id="_7"></a></p>
+<h2 id="building-the-wall">ウォールを組む</h2>
 <p><strong>Display Wall</strong> のカテゴリで、どのディスプレイを並べるかと、どう並べるかを
 決めます。</p>
 <p><img alt="Display Wall の配置図と仮想ディスプレイ設定" src="manual-images/display-wall-ja.png" /></p>
-<h3 id="2">配置図の2つの状態</h3>
+<p><a id="2"></a></p>
+<h3 id="the-diagrams-two-states">配置図の2つの状態</h3>
 <p>配置図は、ふだんはウォールを<strong>見る</strong>ための図です。ウォールに載っているディスプレイと
 ウィジェットだけを表示し、タイルをクリックするとその画面に集中します（後述）。
 ホイールで拡大縮小、拡大中はドラッグで移動、余白のダブルクリックで全体表示に戻ります。</p>
@@ -424,14 +414,16 @@ SteamVRから起動するときも、Spatial Wallで開始した<a href="#trial-
 ウォールから外したディスプレイも、この間だけ図に表示されます。終わったら
 <strong>配置を終了</strong>を押します。うっかりクリックしてディスプレイがウォールから外れる、
 ということが起きないようにするための区別です。</p>
-<h3 id="_8">並べるディスプレイを選ぶ</h3>
+<p><a id="_8"></a></p>
+<h3 id="choosing-displays">並べるディスプレイを選ぶ</h3>
 <p>図には OS 側の現在のディスプレイ配置が表示されます。<strong>配置</strong>を押してからタイルを
 クリックすると、そのディスプレイをウォールに含めるかどうかが切り替わります。除外したタイルは
 薄く表示され、ウォールを空にしないよう最後の 1 枚は除外できません。また、Spatial
 Wall が追加した仮想ディスプレイがメイン画面になっている間は、そのタイルも除外
 できません。先に別の画面をメインにしてから除外してください。メガネ自身の
 ディスプレイはウォールには含まれません。</p>
-<h3 id="_9">並べ方を決める</h3>
+<p><a id="_9"></a></p>
+<h3 id="arranging-them">並べ方を決める</h3>
 <p>Spatial Wall にはレイアウト方式の選択はなく、<strong>OS のディスプレイ配置がそのまま
 ウォールになります</strong>。<strong>配置</strong>を押してから図のタイルをドラッグすると配置を編集できます。表示された
 <strong>適用</strong>を押すと OS 側のディスプレイ配置も変更され、<strong>キャンセル</strong>を押すと編集前の
@@ -439,7 +431,8 @@ Wall が追加した仮想ディスプレイがメイン画面になっている
 OS のディスプレイ設定で配置を変えた場合も、ウォールに反映されます。</p>
 <p>「ディスプレイの枠を表示」をオンにすると、隣り合うディスプレイの間に細い黒線が
 入ります。ディスプレイ間の隙間や外側の余白を数値で設定する項目はありません。</p>
-<h3 id="_10">見る位置を決める</h3>
+<p><a id="_10"></a></p>
+<h3 id="setting-your-viewpoint">見る位置を決める</h3>
 <p>「センターの基準」は「Display Wall」の配置図のすぐ下に表示され、その下に湾曲と屏風モードが並びます。
 枠の表示、スクリーン距離・サイズ係数、ライブ表示のカーソルの大きさは <strong>詳細調整</strong>を開いて変更します。</p>
 <ul>
@@ -458,14 +451,16 @@ OS のディスプレイ設定で配置を変えた場合も、ウォールに�
   オンにすると、なめらかな曲面ではなくディスプレイの継ぎ目で折れ、屏風のように
   なります（1 枚のディスプレイの途中で折れることはありません）。</li>
 </ul>
-<h3 id="_11">ウィジェット</h3>
+<p><a id="_11"></a></p>
+<h3 id="widgets">ウィジェット</h3>
 <p>配置図の<strong>配置</strong>を押すと出る「ウィジェットを追加」から、時計などの小さなパネルを
 ウォールの縁に貼り付けられます。配置中は、タイルのクリックで表示 / 非表示、ドラッグで移動、
 右下の角をドラッグしてリサイズ、右クリックで設定を開きます。</p>
 <p>「ねこの目」は、マウスカーソルの方を見る2つの目です。カーソルが遠いと瞳は細く、近づくと
 丸くなります。カーソルが30秒動かないと目を閉じて居眠りし、動かすと目を開けます。居眠りは
 設定の「居眠りする」でオフにできます。カーソルがウォールに映っていないときは、正面を見ます。</p>
-<h2 id="_12">仮想ディスプレイ</h2>
+<p><a id="_12"></a></p>
+<h2 id="virtual-displays">仮想ディスプレイ</h2>
 <p>物理的なディスプレイが足りなくても、<strong>仮想ディスプレイ</strong>を追加すればウォールを
 広げられます。「Display Wall」の「仮想ディスプレイ」で解像度を選び、
 「追加」を押します。配置図の<strong>配置</strong>を押してから、空いているところを右クリックして追加することもできます。
@@ -483,7 +478,8 @@ Linux / macOS では OS 組み込みの機能を使うため、追加のドラ�
 <p>仮想ディスプレイの追加・削除は、その1枚だけを増減します。複数あるうちの1枚を
 削除しても残りは動作を続け、0枚にした後で追加すれば自動的に動作を再開します。
 この増減で全体が「待機」になることはありません。</p>
-<h3 id="_13">接続構成ごとの動き</h3>
+<p><a id="_13"></a></p>
+<h3 id="what-each-display-combination-does">接続構成ごとの動き</h3>
 <p>以下では、<code>G</code> は認識されたメガネ画面、<code>V</code> は Spatial Wall が追加した仮想ディスプレイ、
 <code>N</code> はそれ以外の通常ディスプレイを表します。<code>N</code> と <code>V</code> は複数でも同じ扱いです。</p>
 <table>
@@ -529,7 +525,8 @@ Gへ表示できたことを確認した場合だけです。Nがある構成や
 表示できる必要があります。スリープ中や1画面への集中中は選べません。GNOME では、V の
 選択は現在の起動中だけ有効で、マスターオフやメガネ切断、アプリの再起動後は選び直します。
 アイドルスリープからの復帰では選択を維持します。Pi には OS のメイン画面の概念がありません。</p>
-<h3 id="_14">待機と再開</h3>
+<p><a id="_14"></a></p>
+<h3 id="going-idle-and-resuming">待機と再開</h3>
 <p>仮想ディスプレイはメガネ越しでしか見えないので、メガネを外している間は
 そこに置いたウィンドウが行方不明になります。<strong>待機にして窓を回収</strong>を押すと、仮想ディスプレイを
 一時的に取り外します。OS は、そこに表示されていたウィンドウを残ったディスプレイへ
@@ -541,7 +538,8 @@ Gへ表示できたことを確認した場合だけです。Nがある構成や
 Vを待機させません。見えない画面は配置図のライブ表示から操作できます。例外は、G + Vのように
 安全な退避先がなくなる場合とPi版です。また、PC本体がスリープするときは、画面構成を壊さない
 ためにVを一時的に待機させ、復帰後に物理ディスプレイが安定してから再開することがあります。</p>
-<h3 id="_15">配置図のライブ表示</h3>
+<p><a id="_15"></a></p>
+<h3 id="the-diagrams-live-view">配置図のライブ表示</h3>
 <p>配置図の右上の <strong>▶ ライブ表示</strong>を押すと、ウォールに載っている各タイルに、その画面の
 いまの表示とマウスカーソルが映ります。別のウィンドウを開かずに、メガネを外したまま
 見えない仮想ディスプレイの窓を操作できます。タイルをクリックして集中すると、
@@ -561,7 +559,8 @@ Vを待機させません。見えない画面は配置図のライブ表示か�
   <strong>待機にして窓を回収</strong> / <strong>再開して窓を戻す</strong>を使います。</li>
 </ul>
 <p>Raspberry Pi 版は、実機での確認がまだです。</p>
-<h3 id="_16">カーソルが迷子にならないように</h3>
+<p><a id="_16"></a></p>
+<h3 id="keeping-the-cursor-out-of-trouble">カーソルが迷子にならないように</h3>
 <p>Windows 版 / macOS 版では、メガネ画面と仮想ディスプレイにそれぞれ「カーソルを入れない」設定があります。
 オンにすると、カーソルはその画面を通り抜けて反対側のディスプレイへ移動します。
 仮想ディスプレイ側の「メガネで見えない間はカーソルを入れない」は、スリープ中やメガネ未接続時など、
@@ -576,8 +575,10 @@ macOS では初回に「入力監視」の許可が必要です。GNOME 版と R
 「ディスプレイ間でカーソルを簡単に移動できるようにする」をオフにしてください。
 Windows 側の斜め移動補正と干渉しています。</p>
 </blockquote>
-<h2 id="_17">音</h2>
-<h3 id="_18">出力先</h3>
+<p><a id="_17"></a></p>
+<h2 id="sound">音</h2>
+<p><a id="_18"></a></p>
+<h3 id="output">出力先</h3>
 <p>「Audio Wall」の「音声の出力先」で、Spatial Wall の音を再生するデバイスを選びます。
 「メガネに自動」にすると、メガネの USB オーディオを検出したときに 1 回だけ
 切り替えます。特定のデバイスを選んだ場合は、そのデバイスが未接続の間も選択を
@@ -598,19 +599,23 @@ Windows 側の斜め移動補正と干渉しています。</p>
 <p>Raspberry Pi 版では、音はウィンドウがある画面の中央から鳴ります。同じ画面の中で
 ウィンドウを左右に動かしても、方向は変わりません。アプリによってはウィンドウがある
 画面を判別できず、音の方向が合わないことがあります。</p>
-<h3 id="_19">ブラウザのタブ</h3>
+<p><a id="_19"></a></p>
+<h3 id="browser-tabs">ブラウザのタブ</h3>
 <p>Chrome / Edge 116 以降に拡張機能「nyan Real Audio Wall
 connector」を入れると、タブごとの音も空間に配置できます。Windows、Linux、macOS に
 対応しています。DRM メディアと CORS 許可のない別オリジンのメディアは、通常どおり
 ブラウザから再生され、空間化されません。Web Audio で直接生成された音声も取り込めない
 場合があります。</p>
-<h2 id="_20">操作する</h2>
-<h3 id="_21">物理画面を目隠しする（プライバシーモード）</h3>
+<p><a id="_20"></a></p>
+<h2 id="controlling-it">操作する</h2>
+<p><a id="_21"></a></p>
+<h3 id="cover-the-physical-screens-privacy-mode">物理画面を目隠しする（プライバシーモード）</h3>
 <p>MacとWindowsでは、メガネにウォールが映ったら、上部の操作パネルで「プライバシーモード」をオンにすると、物理モニターを暗い幕で覆えます。初期配置では「3DoF」と「視点ポインタ」の間にあります。メガネには幕の下のデスクトップが映り、マウスでクリック・ドラッグ・スクロールできます。仮想画面とメガネの出力は覆いません。ミラーリングなどで独立して覆えない場合は開始できません。</p>
 <p>画面やウィジェットに集中している間は、目隠しをした物理画面の上端にマウスを寄せると、いつもの集中切り替えが幕の手前に現れます。<strong>「全体」</strong> でウォール全体に戻り、画面番号やウィジェット名で別の対象に切り替えられます。目隠しは続き、マウスを離すと切り替えは隠れます。</p>
 <p>幕に表示されたキーで解除できます。初期値はMacで <strong>Control + Shift + H</strong>、Windowsで <strong>Ctrl + Alt + H</strong> です。集中先を切り替えたときも、メガネを抜いたときも、目隠しは続きます。抜線中はマーカーが消え、幕に表示されたキーでデスクトップに戻れます。アプリを終了した場合や解除キーが使えなくなった場合は、幕が外れます。One系＋EyeまたはNreal Lightでカメラの6DoFを有効にしたときだけ、幕に暗いマーカーが出ます。点灯位置を順に休ませ、解除案内の位置も変えて、同じ画素を照らし続けないようにします。これは周囲から物理画面を見えにくくする機能です。他のアプリによる録画・画面共有の内容はそのアプリのキャプチャ方法に依存します。</p>
 <p>One系＋Eyeの内蔵6DoFでは、「メガネ」→「メガネ画面・出力」にある「目隠しのマーカーで静止を補正（試験）」で、物理モニター1台に出した模様を静止判定に使えます。初期値はオフです。模様は表示したまま、チェックを切り替えて揺れを比較できます。マーカーが1個しか見えない場面では、識別できた場合に横方向の揺れを抑え、そのマーカーへ近づく動きは通します。6DoFデバッグウィジェットでは、通常の特徴点は丸、目隠しのマーカーと照合できた場所はピンクの四角で表示します。マーカーによる静止補正が働くと四角がミント色に変わります。認識数と補正状態は文字でも確認できます。補正設定がオフでも、ウィジェットでは認識できたマーカーを確認できます。</p>
-<h3 id="_22">視点ポインタ</h3>
+<p><a id="_22"></a></p>
+<h3 id="view-pointer">視点ポインタ</h3>
 <p>Windows・GNOME Wayland・Raspberry Pi（labwc）・macOSの直結メガネで、頭の向きに合わせてOSカーソルを動かせます。
 上部の操作パネルで「視点ポインタ」をオンにしてください。初期状態はオフです。
 メガネが接続・較正済みで、頭の動きに追従する表示が有効なときに使えます。
@@ -630,7 +635,8 @@ Piでは、ログインユーザーにマウスなどの入力機器を読み取
 メガネブリッジでも利用できます。Android 経由では、Windows と SC-52D でカーソルの追従・クリック・ドラッグを、
 macOS でカーソルの追従を確認しています。GNOME と Android の組み合わせでは装着しての確認がまだです。
 AndroidのRDP単独接続でも視点ボタンで利用でき、見ている画面のPCへポインター入力を送ります。</p>
-<h3 id="_23">ショートカットキー（「リモコン操作」→「ショートカットキー」）</h3>
+<p><a id="_23"></a></p>
+<h3 id="shortcut-keys-remote-shortcut-keys">ショートカットキー（「リモコン操作」→「ショートカットキー」）</h3>
 <p>センターに移動、集中の切り替え（次 / 前 / 解除）、3DoF とマスタースイッチのオン・オフを
 Windows、GNOME、Raspberry Pi（labwc）、macOS でグローバルホットキーに割り当てられ、
 他のアプリを使っている間でも効きます。GNOMEとmacOSのマスタースイッチ用ショートカットは既定で
@@ -644,7 +650,8 @@ GNOMEではSpatial Wallの起動中、標準のカスタムショートカット
 初期キーはWindows・GNOME・Piが<code>Ctrl</code> + <code>Alt</code> + <code>P</code>、macOSが<code>Control</code> + <code>Shift</code> + <code>P</code>です。
 切替時はメガネ内にオン／オフを表示します。</p>
 <p><a id="phone-remote"></a></p>
-<h3 id="_24">スマホリモコン（「リモコン操作」）</h3>
+<p><a id="_24"></a></p>
+<h3 id="phone-remote-remote">スマホリモコン（「リモコン操作」）</h3>
 <ol>
 <li>スマホと PC を同じネットワークにつなぎます。PC が有線 LAN、スマホが Wi-Fi でも使えます。</li>
 <li>PC の「リモコン操作」で <strong>スマホからの操作を受け付ける</strong> をオンにします。初期状態はオフです。
@@ -718,7 +725,8 @@ AndroidアプリはTCPを使います。ゲストWi-Fiや端末間通信を禁�
 操作・映像・音声・アプリ取得は認証付きで暗号化されます。QRの招待やコードは他人に渡さず、
 使わないときはリモコンをオフにしてください。</p>
 </blockquote>
-<h3 id="_25">メガネブリッジ（「リモコン操作」）</h3>
+<p><a id="_25"></a></p>
+<h3 id="glasses-bridge-remote">メガネブリッジ（「リモコン操作」）</h3>
 <p>メガネをスマホにつないで PC のウォールを見られます。スマホのアプリが PC から映像と音声を受け取り、
 メガネのセンサーから求めた頭の向きを PC に送ります。送信側は Windows・GNOME・macOS に対応します。
 macOS では画面収録と音声収録の許可が必要です。外部 Video Input は Windows 専用です。</p>
@@ -772,7 +780,8 @@ PC に直接つないだときと同じように扱われます。</p>
 <p>メガネの磁北方位と詳しい磁気測定値はスマホ内で扱います。磁気センサーに対応するメガネでは、
 較正後にコンパスの「磁気センサーを使用」をオンにすると、2D・SBS のどちらでも磁北を表示できます。
 PC の状態詳細にある <strong>MAG</strong> 欄には補正状態が表示されます。</p>
-<h3 id="androidiphone-rdp">Android・iPhone の単独 RDP を有効にする</h3>
+<p><a id="androidiphone-rdp"></a></p>
+<h3 id="enabling-standalone-rdp-on-android-or-iphone">Android・iPhone の単独 RDP を有効にする</h3>
 <p>初めに、スマホアプリを同じLANのSpatial Wallとペアリングしてください。単独RDPの試用期限は、
 スマホが最初に受け取ったPCの終了日時です。PCの追加・切り替え・登録解除をしても期限は変わりません。
 試用期限に達するとRDPセッションは切断されます。保存済みの接続先とウォール配置はそのまま使えます。</p>
@@ -780,7 +789,8 @@ PC の状態詳細にある <strong>MAG</strong> 欄には補正状態が表示�
 スマホが署名を検証してライセンスを保存したら、そのPCの電源を切っても別の接続先でRDPを使えます。
 ライセンスを渡したPCは、スマホの登録済みPC一覧に残してください。</p>
 <p>iPhoneでは、ホームで「RDP」を選び、「接続先を追加」からRDPサーバーを登録します。</p>
-<h3 id="android-rdp">Android から RDP に接続する</h3>
+<p><a id="android-rdp"></a></p>
+<h3 id="connecting-to-rdp-from-android">Android から RDP に接続する</h3>
 <p>Android アプリのホームで「RDP」を選ぶか、上部の「RDP ▾」から、PCのホスト名、
 ユーザー名、必要ならドメインを登録します。LAN外へ接続するときは「設定」→「RD Gateway一覧」で
 Gatewayを登録し、PCの編集画面で選びます。Gatewayの認証情報は共通・PCと同じ・PC専用から選べます。
@@ -803,7 +813,8 @@ PCまたはGatewayのSHA-256指紋を信頼できる経路で照合し、「信�
 SC-52Dでは端末認証・暗号化保存、Gateway経由の表示・入力・メガネ音声、複数PC、4K×3画面の配置操作を確認しています。
 長時間の安定性と他端末・Gateway構成の確認は継続中です。
 第三者ライセンスは Android アプリの接続先画面で「診断・アプリ情報」→「オープンソースライセンス」を開くと確認できます。</p>
-<h3 id="stream-deckstream-deck">Stream Deck（「リモコン操作」→「Stream Deck」）</h3>
+<p><a id="stream-deckstream-deck"></a></p>
+<h3 id="stream-deck-remote-stream-deck">Stream Deck（「リモコン操作」→「Stream Deck」）</h3>
 <p>「この PC からの操作を受け付ける」をオンにすると、ループバック専用
 （127.0.0.1）の制御ポートが開き、Stream Deck 用のプラグインからホットキーと
 同じ操作ができます。他の PC からは届かないので、トークンはありません。</p>
@@ -817,25 +828,30 @@ Mac ではプラグイン0.1.40以降を使います。</p>
   メガネにウォールが表示されたらキーを押します。
   斜線入りの目が表示されている間は目隠し中です。メガネを外した後も、同じキーかショートカットで解除できます。</li>
 </ul>
-<h3 id="_26">ログイン時に起動（「詳細」）</h3>
+<p><a id="_26"></a></p>
+<h3 id="start-at-login-advanced">ログイン時に起動（「詳細」）</h3>
 <p>Windows 版、パッケージ導入した Linux 版、macOS の <code>.app</code> では、ログイン時に自動起動できます。
 macOS では承認のため「システム設定」→「一般」→「ログイン項目」が開くことがあります。
 コントロールウィンドウの表示・非表示は前回の状態を引き継ぎます。ログイン時に常駐アイコンだけに
 したい場合は、ウィンドウを閉じておきます。常駐アイコンからいつでも再表示できます。</p>
-<h2 id="_27">見え方と負荷の調整</h2>
-<h3 id="_28">滑らかさ（「省電力」）</h3>
+<p><a id="_27"></a></p>
+<h2 id="tuning-the-picture-and-the-load">見え方と負荷の調整</h2>
+<p><a id="_28"></a></p>
+<h3 id="smoothness-power-saving">滑らかさ（「省電力」）</h3>
 <ul>
 <li><strong>壁キャプチャ更新頻度</strong> — キャプチャの上限です。「自動」で足りますが、
   負荷を下げたいときは 45 Hz や Eco（30 Hz）にできます。</li>
 <li><strong>フレームスキップ</strong> — 何も動いていない間の描画を省いて電力を節約します。
   PC に余裕があるなら、オフにしたほうが動き出しが滑らかです。</li>
 </ul>
-<h3 id="_29">画質（「映像エフェクト」）</h3>
+<p><a id="_29"></a></p>
+<h3 id="picture-video-effects">画質（「映像エフェクト」）</h3>
 <ul>
 <li><strong>バンディング低減（デバンド）</strong> — 暗いグラデーションに出る縞を減らします。</li>
 <li><strong>輪郭スムージング</strong> — 文字や線のちらつきを抑えます。</li>
 </ul>
-<h3 id="_30">残像とちらつき（メガネ）</h3>
+<p><a id="_30"></a></p>
+<h3 id="blur-and-flicker-glasses">残像とちらつき（メガネ）</h3>
 <ul>
 <li><strong>低残像の自動切り替え</strong> — XREAL Air系とa01系は、3DoFが有効な間は機器の低残像用の
   輝度カーブを使い、無効にすると工場既定のカーブへ戻します。Dutyの調整は不要です。</li>
@@ -844,7 +860,8 @@ macOS では承認のため「システム設定」→「一般」→「ログ�
   メガネブリッジでもFull-SBS 60Hzに対応し、IPD視差と6DoFの併用を確認しています。
   モード復帰に失敗する場合は、少し待ってマスターOFF→ONをやり直してください。</li>
 </ul>
-<h3 id="_31">外観（「外観」）</h3>
+<p><a id="_31"></a></p>
+<h3 id="appearance-appearance">外観（「外観」）</h3>
 <p>表示言語は「自動（OSに合わせる）」が既定です。日本語または英語を明示的に
 選ぶこともできます。変更時に案内が出るので、Spatial Wall を再起動すると
 新しい言語が反映されます。</p>
@@ -858,8 +875,10 @@ Raspberry Pi など、GNOME 以外の Wayland のデスクトップでは、カ�
 macOS でも、コンパスは表示されず、この項目もありません。メニューバーがすべてのディスプレイに
 表示され、同じアイコンが並ぶため、ディスプレイごとに正しい方向を示せないからです。</p>
 <p><img alt="外観設定の表示言語とテーマ" src="manual-images/appearance-language-ja.png" /></p>
-<h2 id="_32">困ったとき</h2>
-<h3 id="_33">メガネが検出されない</h3>
+<p><a id="_32"></a></p>
+<h2 id="when-something-is-wrong">困ったとき</h2>
+<p><a id="_33"></a></p>
+<h3 id="the-glasses-are-not-detected">メガネが検出されない</h3>
 <ul>
 <li>USB ケーブルが映像とデータの両方を通すものか確認してください。充電専用の
   ケーブルでは検出できません。</li>
@@ -868,7 +887,8 @@ macOS でも、コンパスは表示されず、この項目もありません�
 <li>XREAL Air 系 / xbx a01 系では、DP オーディオモードになると USB のセンサー接続が
   消え、センサーデータを取得できません。メガネを USB オーディオへ切り替えてください。</li>
 </ul>
-<h3 id="_34">メガネに何も映らない / デスクトップが消えた</h3>
+<p><a id="_34"></a></p>
+<h3 id="nothing-shows-in-the-glasses-or-the-desktop-vanished">メガネに何も映らない / デスクトップが消えた</h3>
 <ul>
 <li>PC に直結したら、上部の <strong>有効</strong> をオンにします。通常表示ではメガネが自動で拡張ディスプレイになります。
   Windows で「複製」や「セカンドスクリーンのみ」のままなら、ディスプレイ設定で「拡張」を選びます。</li>
@@ -876,14 +896,16 @@ macOS でも、コンパスは表示されず、この項目もありません�
   Windows では仮想ディスプレイ用ドライバーが必要です。</li>
 <li>Mac で HMD 専用出力に切り替えた後なら、「詳細」の <strong>通常ディスプレイに戻す…</strong> を選びます。</li>
 </ul>
-<h3 id="_35">カクつく・コマ落ちする</h3>
+<p><a id="_35"></a></p>
+<h3 id="stutter-or-dropped-frames">カクつく・コマ落ちする</h3>
 <ul>
 <li>「壁キャプチャ更新頻度」を下げてみてください。</li>
 <li>フレームスキップをオフにすると、動き出しが滑らかになることがあります。</li>
 <li>Windows でメガネを 90 Hz や 120 Hz にしても表示が 60 fps にとどまる場合は、
   メガネの画面に重なっているウィンドウやオーバーレイを閉じてください。</li>
 </ul>
-<h3 id="_36">音が出ない / 音の向きがおかしい</h3>
+<p><a id="_36"></a></p>
+<h3 id="no-sound-or-sound-from-the-wrong-direction">音が出ない / 音の向きがおかしい</h3>
 <ul>
 <li>「音声の出力先」がメガネになっているか確認してください。</li>
 <li>Audio Wall の音はアプリ単位です。ウィンドウを目的のディスプレイへ移動すると
@@ -892,7 +914,8 @@ macOS でも、コンパスは表示されず、この項目もありません�
   使わないデバイスへ設定してください。既定の出力と Spatial Wall の出力が重なると、
   音が二重に聞こえます。</li>
 </ul>
-<h3 id="_37">カーソルが行方不明になる</h3>
+<p><a id="_37"></a></p>
+<h3 id="the-cursor-gets-lost">カーソルが行方不明になる</h3>
 <p>Windows 版と macOS 版では「カーソルを入れない」設定をオンにしてください。macOS では初回に
 「入力監視」の許可が必要です。GNOME 版、Raspberry Pi 版、またはカーソルがすでに
 見えない画面へ移動した場合は、配置図のライブ表示から操作できます。</p>
@@ -900,7 +923,8 @@ macOS でも、コンパスは表示されず、この項目もありません�
 メガネ上の Spatial Wall の表示が消えます。Spatial Wall が管理する仮想ディスプレイが
 メインディスプレイになっている場合は、表示を消す前に、メインディスプレイを
 表示を確認できる物理ディスプレイへ戻します。</p>
-<h3 id="_38">それでも解決しないとき</h3>
+<p><a id="_38"></a></p>
+<h3 id="still-stuck">それでも解決しないとき</h3>
 <p>「バージョン情報」の「問い合わせ用情報をコピー」を押すと、製品名・バージョン・
 OS、実際に使用中のGPUと取得可能なドライバーバージョン、接続中のメガネと実行状態、
 画面構成、仮想ディスプレイの方式・状態、問い合わせへの
@@ -912,8 +936,10 @@ OS、実際に使用中のGPUと取得可能なドライバーバージョン、
 購入前、起動できないとき、スマホだけのときは、機種やOSが分かる範囲で構いません。</p>
 <p>GitHubアカウントが必要です。本文と添付ファイルは公開されます。個人情報・注文情報・ライセンス文字列・QRコード・招待リンクは載せないでください。
 ライセンスの未着や再送は購入先へ個別にご連絡ください。</p>
-<h2 id="_39">付録</h2>
-<h3 id="os">OS による機能差</h3>
+<p><a id="_39"></a></p>
+<h2 id="appendix">付録</h2>
+<p><a id="os"></a></p>
+<h3 id="what-differs-per-os">OS による機能差</h3>
 <p>✅：対応　🟡：条件付き対応　—：非対応</p>
 <table>
 <thead>
@@ -1031,14 +1057,15 @@ OS、実際に使用中のGPUと取得可能なドライバーバージョン、
 BT-30CのmacOS実機動作は未確認です。MAD Gaze Glowも直接接続に対応し、GLOW Plusで自然な頭部追従・輝度変更・2D／Full-SBS切替・消灯と復帰・アプリからの再接続を確認しています。
 MAD GazeのmacOSでの3D装着、物理的な抜き差し、sleep/wake、長時間と他型番は未確認です。
 Androidでは頭部追従・明るさ調整・3D表示に対応し、BT-40は自動調光と輻輳連動も使えます。
-機種別の実機確認状況は<a href="https://support.nyanreal.jp/spatial-wall/devices/">対応メガネ一覧</a>を参照してください。</p>
+機種別の実機確認状況は<a href="/spatial-wall/devices/">対応メガネ一覧</a>を参照してください。</p>
 <p>GNOME のメガネブリッジ出力は2026年10月4日から通常ビルドに含まれます。
 実画面・仮想画面、ウィジェット映像、3DoF、Audio Wallに対応します。
 GNOMEのロック画面は配信できないため、ログイン・ロック解除に使えるPCの物理画面を用意してください。
 カーソルは映像の更新とは別に描画します。ただし取得方法によってはカーソルを映像に含めて送るため、映像の更新と同じ間隔で動きます。
 HEVC/HW・AVC/HWを優先し、使えない場合はAVC/SWへ戻ります。複数画面ではGPU・CPU負荷と遅延が増えます。
 これまでの実機確認はGNOME 50.1とSC-52Dで行っており、他の組み合わせは未確認です。</p>
-<h3 id="_40">検証済み構成と既知の制限</h3>
+<p><a id="_40"></a></p>
+<h3 id="tested-configurations-and-known-limitations">検証済み構成と既知の制限</h3>
 <p>以下はSpatial Wall 0.9.0系の構成別の結果です。macOSの行は2026年12月22日まで、ほかの行は2026年10月29日までの記録です。</p>
 <table>
 <thead>
@@ -1086,7 +1113,8 @@ HEVC/HW・AVC/HWを優先し、使えない場合はAVC/SWへ戻ります。複�
 </tr>
 </tbody>
 </table>
-<h3 id="_41">設定の保存場所</h3>
+<p><a id="_41"></a></p>
+<h3 id="where-settings-live">設定の保存場所</h3>
 <p>設定とログは <code>%APPDATA%\nyan-real\</code>（Linux / macOS では各 OS のユーザー設定
 ディレクトリ）の下に保存されます。ログの保存先フォルダーはアプリ内から開けます。</p>
 <p>設定の保存中に失敗しても、保存済みのファイルは残ります。内容が変わる保存では、
@@ -1100,14 +1128,17 @@ HEVC/HW・AVC/HWを優先し、使えない場合はAVC/SWへ戻ります。複�
 含まれるため、問い合わせへそのまま添付しないでください。
 スマホの登録情報は別の保護領域に保存し、このバックアップからは復元しません。
 登録情報を保存できない場合は、リモコンの接続を停止します。</p>
-<h3 id="_42">設定を初期化する</h3>
+<p><a id="_42"></a></p>
+<h3 id="resetting">設定を初期化する</h3>
 <p>「詳細」の「設定を既定値に戻す」で、アプリの設定が初期状態に戻ります。
 元には戻せません。スマホの端末登録は残ります。解除する場合はスマホリモコンの登録一覧、
 または「すべての端末の登録を解除」を使ってください。</p>
-<h3 id="_43">バージョンの確認</h3>
+<p><a id="_43"></a></p>
+<h3 id="checking-the-version">バージョンの確認</h3>
 <p>「バージョン情報」にバージョンとビルド時刻が出ます。<code>spatial-wall.exe</code> を右クリックして
 ［プロパティ］→［詳細］でも確認できます。</p>
-<h3 id="_44">ライセンス</h3>
+<p><a id="_44"></a></p>
+<h3 id="licenses">ライセンス</h3>
 <p>登録の手順は<a href="#trial-and-registration">初回起動・14日間の試用と購入登録</a>をご覧ください。</p>
 <p>アプリを更新すると、保存済みのライセンスも端末内の失効リストと照合します。失効の対象は発行番号ごとです。複数本を同じ注文で購入した場合も、ほかの有効な番号は引き続き使えます。Android・iPhone の単独 RDP は、ペアリング済みの PC から受け取った有効な購入ライセンスが1本あれば使えます。更新でそのライセンスが無効になっても、PC のペアリングが残っていれば、スマホで開始済みの試用は元の期限まで使えます。</p>
 <p>時計の確認を求められた場合は、PCの日付と時刻を直して［再確認］を押してください。
@@ -1118,7 +1149,14 @@ HEVC/HW・AVC/HWを優先し、使えない場合はAVC/SWへ戻ります。複�
 <code>EULA.ja.txt</code> / <code>EULA.en.txt</code> としても置いてあります。正文は日本語版です。</p>
 <p>同梱物のライセンスは「サードパーティ ライセンスを表示」から読めます。全文を
 添付する必要があるものについては、アプリと同じ場所の <code>licenses/</code> に入っています。</p>
-</main>
-</div>
+            <a class="back" href="/spatial-wall/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Spatial Wall サポート</a>
+          </article>
+        </div></main>
+  <footer>
+    <div class="wrap">
+      <nav aria-label="関連情報"><a href="/spatial-wall/manual/ja/">マニュアル</a><a href="/spatial-wall/devices/">対応メガネ</a><a href="/spatial-wall/download/#updates">更新履歴</a><a href="/spatial-wall/manual/ja/#tested-configurations-and-known-limitations">既知の問題</a><a href="/spatial-wall/contact/">お問い合わせ</a><a href="/spatial-wall/legal/PRIVACY.md">プライバシー</a><a href="/spatial-wall/legal/EULA.ja.txt">使用許諾契約</a><a href="/spatial-wall/legal/THIRD_PARTY_LICENSES.txt">第三者ライセンス</a></nav>
+      <div class="credit">© 2026 nyan Real <span>文書の対象版 0.9.0</span></div>
+    </div>
+  </footer>
 </body>
 </html>

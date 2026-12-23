@@ -185,7 +185,7 @@ class Site:
         return f"""<div class="hero">
           <div class="wrap">
             <div class="intro">
-              <h1>Spatial Wall</h1>
+              <h1 id="support-title">Spatial Wall</h1>
               <p>{t("何をお手伝いしましょうか？", "How can we help?")}</p>
               {self.search()}
             </div>
@@ -193,7 +193,7 @@ class Site:
           </div>
         </div>
         <div class="wrap home">
-          <section><h2>{self.browse}</h2><div class="tasks">{cards}</div></section>
+          <section id="platforms"><h2>{self.browse}</h2><div class="tasks">{cards}</div></section>
           <section><h2>{t("よくある質問", "Frequently asked questions")}</h2><div class="faq">{faq}</div></section>
         </div>"""
 

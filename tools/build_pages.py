@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""src/pages/ の本文と共通の枠（src/layout.html）から公開HTMLを生成する。
+"""src/pages/ と Spatial Wall の同期原稿から公開 HTML を生成する。
 
     python tools/build_pages.py          # 生成する
     python tools/build_pages.py --check  # 生成物と、公開するリモコン入口が現行版だけかを確認する
@@ -22,6 +22,8 @@ import sys
 from html import escape
 from pathlib import Path
 from string import Template
+
+import wall_pages
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
@@ -130,6 +132,7 @@ def main() -> int:
 	sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 	parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	parser.add_argument("--check", action="store_true", help="差分を報告するだけで書き込まない")
+	parser.add_argument("--spatial-wall-only", action="store_true", help="本体から同期した記事と検索索引だけを処理する")
 	args = parser.parse_args()
 
 	layout = Template((SRC / "layout.html").read_text(encoding="utf-8").replace("\r\n", "\n"))
@@ -137,10 +140,21 @@ def main() -> int:
 	css = (ROOT / "assets/site.css").read_bytes().replace(b"\r\n", b"\n")
 	css_version = hashlib.sha256(css).hexdigest()[:10]
 
+	# The fixed set of Wall URLs and search indexes belongs exclusively to wall_pages.
+	output = wall_pages.generated(products)
+	if (SRC / "pages/spatial-wall").exists() and any((SRC / "pages/spatial-wall").rglob("*.html")):
+		raise SystemExit("Spatial Wall の記事は src/spatial-wall/ から生成します。旧原稿が残っています。")
+	if not args.spatial_wall_only:
+		for source in sorted((SRC / "pages").rglob("*.html")):
+			path = source.relative_to(SRC / "pages").as_posix()
+			if path in output or not path.endswith("index.html"):
+				raise SystemExit(f"出力先が不正です: {path}")
+			output[path] = render(source, layout, products, css_version)
 	stale = []
-	for source in sorted((SRC / "pages").rglob("*.html")):
-		target = ROOT / source.relative_to(SRC / "pages")
-		html = render(source, layout, products, css_version)
+	for path, html in output.items():
+		target = ROOT / path
+		if target.resolve() != target:
+			raise SystemExit(f"リンクを経由した書き込み先です: {path}")
 		current = target.read_text(encoding="utf-8").replace("\r\n", "\n") if target.is_file() else None
 		if current == html:
 			continue
@@ -155,6 +169,9 @@ def main() -> int:
 			print(f"NG: {target.relative_to(ROOT).as_posix()} が src/ と一致しません。python tools/build_pages.py を実行してください。")
 		if stale:
 			return 1
+		if args.spatial_wall_only:
+			print("OK: Spatial Wall の生成物は最新です。")
+			return 0
 		remote = ROOT / "spatial-wall/remote"
 		release = json.loads((remote / "loader-manifest.json").read_text(encoding="utf-8"))["release"]
 		assets = list((remote / "assets").iterdir())
