@@ -15,7 +15,7 @@
   <title>最初の画面を映す · Spatial Wall · nyan Real Support</title>
   <link rel="icon" href="/assets/app-icon.png">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=ed3c6c9d11">
-  <script src="/assets/spatial-wall-search-ja.js?v=afef443c47" defer></script>
+  <script src="/assets/spatial-wall-search-ja.js?v=b2845d4846" defer></script>
   <script src="/assets/spatial-wall.js?v=4315ce3949" defer></script>
 </head>
 <body>
@@ -67,14 +67,17 @@
 <h2 id="macos">macOS</h2>
 <p>Apple メニューの「この Mac について」で Apple Silicon 用か Intel 用かを確認します。対応する ZIP を展開し、<code>Spatial Wall.app</code> を「アプリケーション」に移して開きます。</p>
 <p>「画面収録」の案内が出たら［許可する］を押し、一覧で Spatial Wall をオンにします。MacBook でアクセサリの接続を尋ねられたら、接続を許可してください。</p>
+<p>Audio Wall ではシステムオーディオ録音、Nreal Light の位置追跡ではカメラの許可も使います。<a href="/spatial-wall/manual/ja/#macos">機能ごとに必要な権限</a>を確認できます。</p>
 </section>
 <section data-os="gnome">
 <h2 id="gnome">Linux（GNOME）</h2>
 <p>GNOME 用の <code>.deb</code> を保存したフォルダーで、実際のファイル名に置き換えて <code>sudo apt install ./ファイル名.deb</code> を実行します。ログアウトして入り直し、Wayland セッションのアプリ一覧から Spatial Wall を開きます。</p>
+<p>Breezy Desktop とその XR ドライバーを使っている場合は、初回起動の案内に従って両方を無効にします。GNOME の拡張機能が全体でオフの場合は、オンにしてから Spatial Wall を開き直します。以前有効にしたほかの拡張機能も起動することがあります。</p>
 </section>
 <section data-os="pi">
 <h2 id="pi">Raspberry Pi（labwc）</h2>
 <p>Pi 専用の <code>.deb</code> を保存したフォルダーで、実際のファイル名に置き換えて <code>sudo apt install ./ファイル名.deb</code> を実行します。Pi を再起動して USB の設定を反映し、Spatial Wall を開きます。</p>
+<p>Pi 版をインストールすると、XREAL の映像出力が復帰しないときに USB ポートの電源を入れ直すサービスが有効になります。Spatial Wall を終了してもこのサービスは動作します。</p>
 </section>
 <h2 id="connect">メガネをつなぐ</h2>
 <ol>

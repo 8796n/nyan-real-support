@@ -15,7 +15,7 @@
   <title>Set up your first screen · Spatial Wall · nyan Real Support</title>
   <link rel="icon" href="/assets/app-icon.png">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=ed3c6c9d11">
-  <script src="/assets/spatial-wall-search-en.js?v=9908468630" defer></script>
+  <script src="/assets/spatial-wall-search-en.js?v=8842a613cb" defer></script>
   <script src="/assets/spatial-wall.js?v=4315ce3949" defer></script>
 </head>
 <body>
@@ -67,14 +67,17 @@
 <h2 id="macos">macOS</h2>
 <p>Choose <strong>About This Mac</strong> from the Apple menu to check whether you need the Apple silicon or Intel ZIP. Extract it, move <code>Spatial Wall.app</code> to Applications and open it.</p>
 <p>If prompted for Screen Recording, click <strong>Allow</strong> and turn on Spatial Wall in the list. On a MacBook, allow the accessory to connect if macOS asks.</p>
+<p>Audio Wall uses system audio recording. Position tracking with Nreal Light uses the camera. See <a href="/spatial-wall/manual/en/#macos">which permissions each feature needs</a>.</p>
 </section>
 <section data-os="gnome">
 <h2 id="gnome">Linux (GNOME)</h2>
 <p>In the folder containing the GNOME package, run <code>sudo apt install ./filename.deb</code> using the actual file name. Log out and back in, then open Spatial Wall from the app list in your Wayland session.</p>
+<p>If you use Breezy Desktop and its XR driver, follow the first launch prompt to disable both. If GNOME extensions are turned off globally, turn them on and reopen Spatial Wall. Other extensions you previously enabled may also start.</p>
 </section>
 <section data-os="pi">
 <h2 id="pi">Raspberry Pi (labwc)</h2>
 <p>In the folder containing the Pi-specific package, run <code>sudo apt install ./filename.deb</code> using the actual file name. Restart the Pi to apply the USB settings, then open Spatial Wall.</p>
+<p>The Pi package enables a service that cycles power to the USB port if your XREAL glasses fail to resume video output. This service keeps running when you quit Spatial Wall.</p>
 </section>
 <h2 id="connect">Connect the glasses</h2>
 <ol>
