@@ -80,13 +80,15 @@ footer { color: var(--muted); font-size: 0.85rem; margin-top: 3rem; }
 <li><a href="#linux-gnome">Linux (GNOME)</a></li>
 <li><a href="#linux-raspberry-pi-labwc">Linux (Raspberry Pi / labwc)</a></li>
 <li><a href="#macos">macOS</a></li>
-<li><a href="#first-launch-on-any-pc">First launch on any PC</a></li>
+<li><a href="#trial-and-registration">First launch, 14-day trial and registration</a></li>
 </ul>
 </li>
 <li><a href="#connecting-the-glasses">Connecting the glasses</a><ul>
 <li><a href="#first-time-magnetic-calibration">First-time magnetic calibration</a></li>
 <li><a href="#tap-controls-supported-models">Tap controls (supported models)</a></li>
 <li><a href="#idle-sleep">Idle sleep</a></li>
+<li><a href="#dedicated-hmd-output-macos-advanced">Dedicated HMD output (macOS, "Advanced")</a></li>
+<li><a href="#steamvr">Using SteamVR with VR Bridge on Windows</a></li>
 </ul>
 </li>
 <li><a href="#building-the-wall">Building the wall</a><ul>
@@ -154,12 +156,13 @@ footer { color: var(--muted); font-size: 0.85rem; margin-top: 3rem; }
 <p>Put on the glasses and multiple displays appear in the space in front of you.
 As you turn your head, your viewpoint moves while the displays stay in place.
 This manual covers connection, basic setup, everyday use, and troubleshooting.</p>
+<p><a href="#trial-and-registration">14-day trial and registration</a> · <a href="#phone-remote">Pair a phone</a> · <a href="#steamvr">Use SteamVR</a></p>
 <p>Individual settings explain themselves — hover any control in the app for its
 tooltip. This manual covers what comes before that: what each part is for, and
 in what order to use it.</p>
-<p>Support information reflects implementation and test records through November 5,
-2026. Screenshots show the September 10 development build on Windows with XREAL 1S connected and the master
-switch on. Available settings and controls vary by OS and glasses model.</p>
+<p>Screenshots show a Windows development build of Spatial Wall 0.9.0 with XREAL 1S connected
+and the master switch on. Available controls vary by OS, glasses model and connection.
+The appendix lists feature differences and tested configurations.</p>
 <h2 id="about-this-app">About this app</h2>
 <p>Connect a supported pair of glasses over USB and your PC's displays are arranged
 in space as a <strong>wall</strong>, redrawn as you move your head. Physical and virtual displays
@@ -183,20 +186,19 @@ local paths:</p>
 <li><strong>Tab audio from the Chrome extension</strong> — loopback on the same PC (<code>127.0.0.1</code>)</li>
 <li><strong>Local control from Stream Deck and similar tools</strong> — loopback on the same PC (<code>127.0.0.1</code>)</li>
 </ul>
-<p>The Android app's RDP client contacts an internet server only when you connect
+<p>The RDP client on Android or iPhone contacts an internet server only when you connect
 through an RD Gateway you specify. Direct RDP connections are limited to the LAN.</p>
 <p>The phone's browser separately loads the official remote entry and checks its
 updates from the support website. After offline preparation, the remote can run
 without internet access. When you choose to download the Android app, the browser
 gets the signed APK directly from your registered PC on the LAN.</p>
-<p>Support is not automated either. To report a problem you copy the details from
-"About" and paste them into a GitHub Issue by hand.</p>
-<p><strong>Supported glasses</strong>: XREAL (One Pro / 1 Pro+ / One / 1S / Air 2 Pro / Air 2 / Air),
+<p>Spatial Wall never sends support information automatically. Anything you post to GitHub Issues is public.</p>
+<p><strong>Glasses recognized by the desktop app</strong> include XREAL (One Pro / 1 Pro+ / One / 1S / Air 2 Pro / Air 2 / Air),
 ROG XREAL R1, xbx a01 / a01+, RayNeo Air, Rokid (Max / Air),
 VITURE (Pro / One / One Lite), EPSON MOVERIO (BT-40 / BT-30C), Nreal Light and
-MAD Gaze Glow. What each model can do differs — see
-<a href="https://support.nyanreal.jp/spatial-wall/devices/">supported-glasses page</a>
-for the details.</p>
+MAD Gaze Glow. ROG XREAL R1, VITURE Pro and VITURE One Lite have yet to be verified on hardware.
+Available models and features depend on how you connect. Check the
+<a href="https://support.nyanreal.jp/spatial-wall/devices/#english">supported glasses</a> before you buy.</p>
 <p><strong>Where it runs</strong>: the same app runs on Windows, Linux and macOS.</p>
 <table>
 <thead>
@@ -220,22 +222,23 @@ for the details.</p>
 </tr>
 <tr>
 <td>macOS</td>
-<td>macOS 14.4 or later (<strong>experimental</strong>; some features are missing)</td>
+<td>macOS 14.4 or later, on Apple silicon or Intel</td>
 </tr>
 </tbody>
 </table>
-<p>On any of them you also need a USB-C port that carries video (or an HDMI
-adapter) and the glasses themselves. The desktop app needs no internet connection. The
-phone remote and glasses bridge require the phone and PC to be on the
-same LAN. The appendix has a table of what differs per OS.</p>
+<p>For a direct connection to a PC, the glasses need both video and USB data.
+Use a USB-C port and cable that carry both, or an HDMI adapter with a USB data connection.
+For the phone remote or glasses bridge, put the phone and PC on the same LAN.
+The desktop app needs no internet connection.</p>
 <h2 id="installing-and-first-run">Installing and first run</h2>
 <h3 id="windows">Windows</h3>
 <p>Both the installer (<code>nyan-real-spatial-wall-*-installer.exe</code>) and the portable
 ZIP work. The portable build just needs extracting; run <code>spatial-wall.exe</code> and
 nothing is installed.</p>
 <blockquote>
-<p><strong>About code signing</strong>: the current builds are unsigned, so Windows SmartScreen
-may warn on first run. Choose "More info" then "Run anyway".</p>
+<p><strong>If SmartScreen shows a warning</strong>, check the download source, file name and signing
+status against the official release information. Stop if you cannot verify the source
+or the file does not match.</p>
 </blockquote>
 <h3 id="linux-gnome">Linux (GNOME)</h3>
 <p>Install the <code>.deb</code> with <code>apt install</code>. Virtual displays go through GNOME's own
@@ -248,20 +251,63 @@ virtual displays without a normal monitor.</p>
 <p>Install the Pi-specific <code>.deb</code>. Virtual displays use labwc's own support, and the
 package adds the udev rules that let the app reach the glasses over USB.</p>
 <h3 id="macos">macOS</h3>
-<p><strong>Experimental.</strong> Use the current package supplied through your purchase or
-distribution channel. It is a Developer ID–signed app notarized by Apple, with
-separate packages for Apple silicon and Intel Macs.</p>
-<h3 id="first-launch-on-any-pc">First launch on any PC</h3>
-<p>Choose <strong>Start 14-day trial</strong> to use all PC features for 336 consecutive hours,
-or <strong>Register a purchased license</strong> if you already have one. You can close the
-window and decide later. The trial starts only when you choose to start it.
-Both options work offline.</p>
-<p>During the trial, <strong>About</strong> shows the end date and time in your local time zone.
-Restarting Spatial Wall or resetting its settings keeps that deadline. When the
-trial ends, register your license to resume with your saved wall layout, calibration,
-and paired phones. On Windows, VR Bridge uses the same trial or purchase when you
-start SteamVR directly. Start the trial or register the license in Spatial Wall.
-If the trial ends during a VR session, register your license and restart SteamVR.</p>
+<p>Open the Apple menu and choose <strong>About This Mac</strong>. If you see an Apple chip, choose
+the Apple silicon ZIP. If you see an Intel processor, choose the Intel ZIP.
+Extract the Developer ID–signed, Apple-notarized app from the ZIP and move
+<code>Spatial Wall.app</code> to your Applications folder before opening it.</p>
+<p>Some features need permission from macOS. If one is missing, a prompt appears at the
+top of the main window. Press <strong>Allow</strong>, then turn on Spatial Wall in the list that
+opens. If turning it on changes nothing, restart Spatial Wall.</p>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Screen Recording</td>
+<td>Showing your desktop on the wall</td>
+</tr>
+<tr>
+<td>System Audio Recording</td>
+<td>Audio Wall. macOS asks when another app first plays sound</td>
+</tr>
+<tr>
+<td>Accessibility</td>
+<td>Phone remote, view pointer clicks, and tap controls</td>
+</tr>
+<tr>
+<td>Input Monitoring</td>
+<td>View pointer, and keeping the cursor out of hidden screens</td>
+</tr>
+<tr>
+<td>Camera</td>
+<td>Position tracking (6DoF) with Nreal Light. macOS asks the first time you use it</td>
+</tr>
+</tbody>
+</table>
+<p>On a MacBook, macOS may ask whether to allow the accessory to connect when you plug
+in the glasses. Allow it. Until you do, the glasses may show a picture that does not
+follow your head.</p>
+<p><a id="first-launch-on-any-pc"></a></p>
+<h3 id="trial-and-registration">First launch, 14-day trial and registration</h3>
+<p>Use the same PC app for the trial and your purchase. Both options work offline.
+You can close the first window to decide later. Your trial will wait until you start it.</p>
+<p><strong>Try Spatial Wall.</strong> Choose <strong>Start 14-day trial</strong> to use all PC features for 336 consecutive hours.
+<strong>About</strong> shows the end date and time in your time zone. Restarting the app or resetting its settings keeps that deadline.</p>
+<p><strong>Register a purchased license</strong></p>
+<ol>
+<li>Select <strong>Register a purchased license</strong> at first launch or after the trial ends. During the trial, find the same button in <strong>About</strong>.</li>
+<li>Paste the single line of license text from the seller’s private message. Alternatively, save the attached QR image (PNG) to your PC and drop it into the registration window.</li>
+<li>Select <strong>Register</strong>. Check that <strong>About</strong> shows your license serial number. You can resume with your saved layout, calibration and paired phones even after the trial ends.</li>
+</ol>
+<p>Use the purchased PNG on your PC. To <a href="#phone-remote">pair a phone</a>, scan the invitation QR code displayed on the PC with your phone.</p>
+<p><strong>Purchase and delivery.</strong> We plan to sell a one-time license through BOOTH. Once sales open, the shop will send your license by private message.
+For a missing license or a resend, message the seller privately. Keep license strings, QR images and order details private.</p>
+<p>After starting the trial or registering, turn on <strong>Enabled</strong> and <strong>3DoF</strong> at the top of the window and <a href="#first-display">connect your glasses</a>.
+Turn your head slowly and check that the screen stays in place.</p>
 <p>Windows and macOS keep the trial for the current OS user. On Linux (GNOME and
 Raspberry Pi), all users on the same system share a protected trial record.
 The package keeps this record after both removal and purge, so reinstalling
@@ -292,20 +338,20 @@ These groups start collapsed and keep their open or closed state when you switch
 categories until you quit the app. Collapsing a group does not change its settings.
 Basic controls such as layout, screen curve, and audio enable and output remain
 visible, as do all Tap controls, Remote control, Power saving, and Video effects settings.</p>
+<p><a id="first-display"></a></p>
 <h2 id="connecting-the-glasses">Connecting the glasses</h2>
 <p>Turn the master switch on and plug in over USB for automatic detection. Click
 the <strong>status indicator</strong> at the top (such as "Running") to check the detected
 model, IMU transport, and glasses display. The <strong>Glasses</strong> category contains
 display mode, SBS output, FoV, and related settings.</p>
-<p>In the normal display path, the glasses need to be a <strong>separate extended
-display</strong>. A clone, or "second screen only", would hide the very monitors the
-wall is supposed to capture. By default the app makes them an extended display
-and tucks them into a corner of the desktop — a corner that touches the rest at
-a single point, so neither the cursor nor a dragged window can bleed onto the
-glasses. While cloned, the glasses and the mirrored monitor share one desktop
-source, so wall output stays off until Windows finishes giving the glasses their
-own extended source. On Windows, Spatial Wall can also reactivate a disabled
-supported-glasses target.</p>
+<p>With the <strong>Enabled</strong> master switch on, Spatial Wall automatically makes directly
+connected glasses a <strong>separate extended display</strong> in normal display mode and moves
+them to a corner of the desktop. On Windows, it also reactivates a disabled display
+for supported glasses. If the displays are mirrored, the wall appears only after
+the switch to extended mode.</p>
+<p><strong>If the glasses are your only display</strong>, Spatial Wall waits because it has no desktop
+to show. Under <strong>Display Wall</strong> &gt; <strong>Virtual displays</strong>, choose a resolution and click
+<strong>Add</strong>. On Windows, install a virtual display driver first.</p>
 <p>Once connected, check these three.</p>
 <ol>
 <li><strong>Display mode</strong> — 2D or 3D SBS, and the refresh rate.
@@ -315,7 +361,7 @@ supported-glasses target.</p>
    mode; Nreal Light uses 3D SBS 60 Hz and the One series the last used mode.
    With the glasses unplugged you can still change it for the last glasses
    you connected.
-   When XREAL One / One Pro / 1S is connected directly to the PC, both 2D and
+   For XREAL One / One Pro / 1 Pro+ / 1S or ROG XREAL R1 connected directly to the PC, both 2D and
    3D SBS use 60 Hz modes while the master switch is on. Other refresh rates
    are unavailable during this time, and this startup mode selection takes
    priority.</li>
@@ -345,6 +391,44 @@ from the "Tap controls" category — the prompts appear inside the glasses.</p>
 screen; move to wake it. The timeout and sensitivity live under "Power saving".
 The idle-sleep switch, timeout, and sensitivity share one card. Frame skip and
 wall capture rate appear in a separate card and work independently of idle sleep.</p>
+<h3 id="dedicated-hmd-output-macos-advanced">Dedicated HMD output (macOS, "Advanced")</h3>
+<p>When desktop capture starts, macOS draws extra items, such as the screen-recording
+dot, over the glasses display. That extra work can make head tracking lag.
+<strong>Dedicated HMD output</strong> avoids this by taking the glasses out of the normal desktop
+and reserving them for Spatial Wall. It is optional, and normal output is the default.</p>
+<p>Before switching, check that:</p>
+<ul>
+<li>only one pair of supported glasses is connected, and the wall is visible through normal output;</li>
+<li>you have at least one virtual display;</li>
+<li>Screen Recording is allowed;</li>
+<li>a built-in display or another monitor is available, or the glasses are connected directly to the Mac with USB.</li>
+</ul>
+<ol>
+<li>Under "Advanced", find "Dedicated HMD output (macOS)", select <strong>Allow HMD settings…</strong>,
+   and approve it in System Settings. Administrator approval is needed only the first time.</li>
+<li>Select <strong>Review and enable HMD output…</strong>, read the explanation, and press <strong>Save HMD setting</strong>.
+   On supported Macs the glasses switch without reconnecting the cable. If you are asked to
+   reconnect, unplug the glasses, wait a moment, and plug them back in.</li>
+</ol>
+<p>Your choice is remembered per model. Turning off the master switch or quitting the app returns
+the glasses to normal output, and HMD output starts again the next time you use them. To stop
+using it, select <strong>Return to normal display…</strong> in the same place. Do this before uninstalling the app, too.</p>
+<p>This uses an undocumented macOS feature, so it is not guaranteed to work with every pair of glasses
+or every Mac, and a macOS update may break it. If the glasses stay black, unplug them, wait a moment,
+and plug them back in. If that does not help, use <strong>Restart Spatial Wall if output does not return</strong> under "Advanced".</p>
+<h3 id="steamvr">Using SteamVR with VR Bridge on Windows</h3>
+<p>Spatial Wall for Windows includes VR Bridge at no extra charge. Even if you start SteamVR directly,
+VR Bridge uses the same <a href="#trial-and-registration">trial deadline or license</a> as Spatial Wall.
+If the trial ends during a VR session, register your license in Spatial Wall and restart SteamVR.</p>
+<ol>
+<li>Install SteamVR, launch it once and exit.</li>
+<li>Connect one supported pair of glasses to your PC as an extended display, or connect them to a supported Android phone using the glasses bridge.</li>
+<li>Under <strong>VR Bridge</strong> in Spatial Wall, select <strong>Use with SteamVR</strong>. When you see <strong>In use by SteamVR</strong>, check that the view follows your head movements.</li>
+<li>Select <strong>Quit SteamVR</strong> and wait for the previous display mode to return before disconnecting the glasses.</li>
+</ol>
+<p>You can use <a href="#phone-remote">paired phones</a> as left and right controllers, one per hand, even with glasses plugged directly into your PC.
+See <a href="https://support.nyanreal.jp/vr-bridge/en/">supported models and connection requirements</a>.</p>
+<p><strong>With XREAL 1S connected directly to the PC</strong>, the microphone may still capture speech while shown as muted. Turn off voice transmission in the game or call app.</p>
 <h2 id="building-the-wall">Building the wall</h2>
 <p>The <strong>Display Wall</strong> category decides which displays join the wall and how they
 are arranged.</p>
@@ -418,9 +502,9 @@ first; scales are sorted smallest first. Choices depend on the display and OS.
 On macOS, scale selects the available standard/HiDPI modes for the pixel resolution.
 On labwc, enter a percentage because the compositor does not provide a scale list.
 Unavailable settings remain disabled with an explanation in the tooltip.</p>
-<p>On Windows this needs a driver — <strong>nyan Real / Virtual Display Driver</strong>
-(recommended) or <strong>ParsecVDisplay</strong>. <strong>Drivers are not bundled</strong>, so install one
-separately. Linux and macOS use the OS's own support and need nothing installed.</p>
+<p>To add virtual displays on Windows, install <a href="https://support.nyanreal.jp/vdd/en/">nyan Real / Virtual Display Driver</a>
+or <strong>ParsecVDisplay</strong> separately. The nyan Real driver requires Windows 11 24H2 or later.
+Linux and macOS have built-in support and need no extra driver.</p>
 <p>Virtual displays you add exist only while this app runs. Their previous
 configuration is restored the next time you start it.</p>
 <p>Adding or removing a virtual display changes only that one display. Removing
@@ -586,9 +670,10 @@ widget clicks, menus and moving widgets are unsupported. When looking at a widge
 or empty space, the cursor stays at its last desktop position, and <strong>clicks still
 go to that position</strong>. Detecting mouse movement and held buttons may be delayed;
 the OS handles left, right and middle clicks normally. Holding the right or middle
-button freezes gaze movement. The glasses bridge also supports view
-pointer; cursor tracking, clicks and dragging were checked on Windows with SC-52D.
-Equivalent worn-glasses checks with GNOME/macOS hosts remain pending.
+button freezes gaze movement. The view pointer also works over the glasses bridge.
+With glasses connected through Android, we verified cursor tracking, clicks and dragging on
+Windows with an SC-52D, and cursor tracking on macOS. We have yet to test the GNOME
+and Android combination while wearing the glasses.
 Standalone Android RDP also provides the view-pointer button and sends pointer
 input to the PC whose screen you are looking at.</p>
 <h3 id="shortcut-keys-remote-shortcut-keys">Shortcut keys ("Remote" &gt; "Shortcut keys")</h3>
@@ -602,17 +687,32 @@ defaults</strong> to restore all shortcuts. Combinations reserved by the desktop
 another app may not work. GNOME manages these as standard custom shortcuts
 while Spatial Wall is running; edit them in Spatial Wall. No logout is needed.</p>
 <p>"Toggle view pointer" defaults to Ctrl+Alt+P on Windows, GNOME and Pi, and
-Control+Shift+P on macOS. This experimental
-feature supports glasses connected to the PC and shows an in-glasses on/off confirmation.</p>
+Control+Shift+P on macOS. The glasses show whether the view pointer is on or off when you toggle it.</p>
+<p><a id="phone-remote"></a></p>
 <h3 id="phone-remote-remote">Phone remote ("Remote")</h3>
-<p>Turns a phone on the same network into a touchpad remote — a PC on wired Ethernet
-and a phone on Wi-Fi still reach each other, as long as it is the same network.
-Use Chrome / Chromium 156 or later on Android or desktop. iPhone and iPad browsers
-are not supported. Scan the PC's QR code to open the
-<a href="https://support.nyanreal.jp/spatial-wall/remote/">official remote entry</a>, then select
-<strong>Register and connect</strong>. No app installation or certificate-fingerprint comparison
-is needed. Allow the browser's local-network access request when it appears.
-The page offers
+<ol>
+<li>Connect the phone and PC to the same network. The PC can use Ethernet while the phone uses Wi-Fi.</li>
+<li>On the PC, open <strong>Remote</strong> and turn on <strong>Accept remote control from a phone</strong>. It is off by default.
+   The QR code that appears is a single-use invitation to register a device with this PC.</li>
+<li>Follow the steps below to register your browser or app. Allow local network access if prompted.
+   Try the phone's touchpad. If the pointer on the PC moves, you are connected.</li>
+</ol>
+<p><strong>Android.</strong> To use the remote without an app, scan the PC's QR code and choose <strong>Register and connect</strong>
+on the <a href="https://support.nyanreal.jp/spatial-wall/remote/">official remote page</a>.
+The browser remote supports Chrome / Chromium 156 or later on Android or desktop.
+To connect glasses to the phone, use the registered browser to get the Android app (see "Glasses bridge" below).
+If you already have the app, the QR code can open it directly for registration.</p>
+<p><strong>iPhone.</strong> Use the app on iOS 17 or later. The remote does not run in iPhone or iPad browsers.
+If you received a beta invitation by email, accept it in TestFlight and install Spatial Wall.
+Then use the iPhone camera to scan a fresh QR code on your PC. Check the PC and permissions in the app
+and tap <strong>Register and connect</strong>. If Safari opens, choose <strong>Copy one-use invitation</strong> and <strong>Open in iPhone app</strong>.
+Under <strong>PC invitation</strong> in the app, tap <strong>Paste</strong> and confirm the PC.</p>
+<p><strong>If you cannot scan the QR code</strong>, choose <strong>Pair with code</strong> on the PC.
+Enter the PC address, port and six-digit code on the official remote page or the app's screen for adding a PC.
+On iPhone, choose <strong>Spatial Wall</strong> &gt; <strong>Add a PC</strong> from the home screen.
+Invitations and codes are single-use and expire after 60 seconds. If one expires or the PC revokes your registration,
+use a fresh QR code or six-digit code to register.</p>
+<p>The remote offers
 mouse control, text input, centering, gyro bias recalibration, focus, and volume.
 Use the keyboard button to compose text on the phone and send it to the PC's
 input field. In the remote's settings, "Display Wall" groups the layout diagram,
@@ -639,10 +739,6 @@ that Chrome profile, so you can reconnect without scanning the QR again.</p>
 If several adapters are available, open <strong>Remote</strong> on the PC and use <strong>Address shown to phones</strong>
 to choose the adapter on your phone’s network. This updates both the QR code and the PC address
 shown for manual entry. Select <strong>Automatic</strong> to let the PC choose again.</p>
-<p>When the QR cannot be scanned (say the glasses are your only display), use
-<strong>Pair with code</strong> on the PC. Open the official entry, enter the PC address and port
-shown in Spatial Wall, and enter its six-digit code. QR invitations and codes expire
-after 60 seconds and are single-use after successful registration.</p>
 <p>A registered phone can control Spatial Wall. When using VR Bridge on Windows, it can also
 act as a left-hand or right-hand SteamVR controller. If you connect the glasses to your phone,
 turn on <strong>Glasses bridge</strong> for that device in the registered-device list under <strong>Remote</strong> on the PC.
@@ -669,21 +765,20 @@ device list to revoke access. Use a private browser profile on a device you cont
 network. The browser needs both TCP and UDP on the displayed port; the Android
 app uses TCP. Guest Wi-Fi or client isolation may prevent devices from connecting.
 Control, video, audio and app downloads use authenticated encryption. Keep QR
-invitations and codes private, and turn the remote off when it is not needed.
-If your app or pairing link predates device registration, install the current app
-and register it using the new QR code shown on the PC.</p>
+invitations and codes private, and turn the remote off when it is not needed.</p>
 </blockquote>
 <h3 id="glasses-bridge-remote">Glasses bridge ("Remote")</h3>
-<p>A way to connect the glasses to an <strong>Android phone</strong> instead of the PC. The app
-on the phone receives wall video from the PC, calculates head orientation using
-the glasses’ sensors, and sends that orientation to the PC. This is useful when you would rather not tie up a PC
-port or want to sit away from the machine. Windows, GNOME and macOS can send video and
-audio by treating the glasses as an Android external display (Presentation).
-On macOS this uses Screen Recording and Audio Recording permission. The appendix
-lists the tested configuration and known limitations. The external Video Input
-widget remains Windows-only.</p>
-<p>To install or update the Android app, use an Android 11 or later phone with a
-64-bit ARM processor. A regular Chrome tab works, as does the home screen remote.</p>
+<p>Connect the glasses to your phone to see your PC's wall. The phone app receives video and audio
+from the PC and uses the glasses' sensors to send your head orientation back to the PC.
+Windows, GNOME and macOS can send the wall. On macOS, allow Screen Recording and System Audio
+Recording. The external Video Input widget is available only on Windows.</p>
+<p><strong>iPhone.</strong> On the PC, open <strong>Remote</strong> and turn on <strong>Glasses bridge</strong> for the registered iPhone.
+Select the PC in the iPhone app and keep it open as you connect the glasses.
+One tested combination is XREAL 1 Pro+ with iPhone 15 Pro.
+VITURE One requires a supported adapter for head tracking. Under <strong>Settings</strong> &gt; <strong>This phone</strong> &gt;
+<strong>VITURE adapter</strong>, allow Bluetooth access and select your adapter.</p>
+<p><strong>Getting the Android app.</strong> Use an Android 11 or later phone with a 64-bit ARM processor.
+A regular Chrome tab works, as does the home screen remote.</p>
 <ol>
 <li>Open the <a href="https://support.nyanreal.jp/spatial-wall/remote/">browser remote</a> and connect
    to your saved PC. On first use, scan the PC's QR code to register the browser.</li>
@@ -694,15 +789,7 @@ widget remains Windows-only.</p>
    If Google Play Protect shows <strong>Harmful app blocked</strong>, dismiss the warning and stop.
    Leave Play Protect enabled.</li>
 </ol>
-<p><strong>Android app updates.</strong> When the app connects to a PC, it offers an update if the PC has a newer
-version or a different APK with the same version number. An older version on the PC does not trigger an offer.
-Tap the update notice in the app to get the APK from the connected PC and verify its product signature.
-If Android asks the first time, enable <strong>Allow from this source</strong> for Spatial Wall and return to the app.
-Tap <strong>Update</strong> on the Android confirmation screen. Your PC selection and registration carry over.
-For an app that predates in-app updates, use steps 1–3 above once.
-Apps that send head tracking data in the older format cannot connect to the updated glasses bridge.
-An in-place update with the same signing certificate preserves the app's saved PC registrations.</p>
-<p>After the <strong>first installation</strong>, register the Android app separately from the browser.
+<p><strong>First registration on Android.</strong> After installation, register the app separately from the browser.
 Return to the browser used for installation, select <strong>Android app</strong>, <strong>Hand off to app</strong>, then
 <strong>Open in Android app</strong>, and confirm the PC in Android. There is no need to scan the QR again.
 The app inherits the permissions granted when the browser was registered. If the prepared link expires,
@@ -712,6 +799,10 @@ and a fresh six-digit code in the app.</p>
 directly instead of the browser. Check the address and permissions shown, then tap <strong>Register and connect</strong>.
 The PC is listed under its own name (a name you set yourself is kept). If the browser opens instead,
 use <strong>Android app</strong>, <strong>Hand off to app</strong> as before.</p>
+<p><strong>Android app updates.</strong> The app offers an update if the connected PC has a newer version
+or a different APK with the same version number. Tap the notice to get the APK from the PC and
+verify its product signature. If prompted, enable <strong>Allow from this source</strong> for Spatial Wall
+and return to the app. Tap <strong>Update</strong>. Your PC registrations carry over.</p>
 <p><strong>If the app says “Glasses bridge not allowed by this PC”</strong>, open <strong>Remote</strong> on the PC and turn on
 <strong>Glasses bridge</strong> in that phone’s row of the registered-device list. The phone reconnects with the new
 permission; you do not need to register again.</p>
@@ -772,19 +863,20 @@ pointer, 3DoF, supported glasses' 6DoF, and audio playback are available.
 Clipboard, file and microphone forwarding are unsupported. On SC-52D, device
 authentication, encrypted storage, Gateway video/input/glasses audio, multiple
 PCs, and arranging three 4K screens have been checked. Long sessions and other
-phones and Gateway configurations remain under validation. Third-party licenses
-are available from the destination screen's settings.</p>
+phones and Gateway configurations remain under validation. To see third-party licenses, open
+<strong>Diagnostics &amp; app info</strong> &gt; <strong>Open-source licenses</strong> on the Android app's destination screen.</p>
 <h3 id="stream-deck-remote-stream-deck">Stream Deck ("Remote" &gt; "Stream Deck")</h3>
 <p>Turning on "Accept control from this PC" opens a loopback-only (127.0.0.1)
 control port, so the Stream Deck plugin can trigger the same actions as the
 global hotkeys. It is unreachable from other machines, so there is no token.</p>
-<p>In the Stream Deck action list, open "nyan Real" and drag an action onto a key.</p>
+<p>In the Stream Deck action list, open "nyan Real" and drag an action onto a key.
+On a Mac, use plugin 0.1.40 or later.</p>
 <ul>
 <li><strong>Toggle view pointer</strong> (plugin 0.1.36 or later) turns the view pointer on or off.
   The key also shows changes made in settings or with a shortcut.</li>
-<li><strong>Toggle privacy mode</strong> (Windows, plugin 0.1.39 or later) hides the desktop on physical monitors.
-  Register a privacy mode shortcut (Ctrl+Alt+H by default), then press the key once the wall
-  is visible in your glasses. A crossed-out eye means the desktop is hidden. Press the key
+<li><strong>Toggle privacy mode</strong> (plugin 0.1.39 or later, 0.1.40 or later on Mac) hides the desktop
+  on physical monitors. Register a privacy mode shortcut (Control+Shift+H by default on Mac,
+  Ctrl+Alt+H on Windows), then press the key once the wall is visible in your glasses. A crossed-out eye means the desktop is hidden. Press the key
   again or use the shortcut to reveal it, even after disconnecting the glasses.</li>
 </ul>
 <h3 id="start-at-login-advanced">Start at login ("Advanced")</h3>
@@ -844,10 +936,13 @@ appears on every display with the same icon, so it cannot point the right way on
 </ul>
 <h3 id="nothing-shows-in-the-glasses-or-the-desktop-vanished">Nothing shows in the glasses, or the desktop vanished</h3>
 <ul>
-<li>In the normal desktop path, check that the display mode is not "Duplicate" or
-  "Second screen only". Leaving "Force glasses to an extended display" on fixes
-  this on every connection on Windows by identifying the supported glasses'
-  physical target and repairing its disabled or cloned-source state.</li>
+<li>For glasses connected directly to the PC, turn on <strong>Enabled</strong> at the top. In normal display mode
+  the glasses automatically become an extended display. If Windows stays in "Duplicate" or
+  "Second screen only" mode, choose <strong>Extend</strong> in display settings.</li>
+<li>If the glasses are the only display, add a screen under <strong>Display Wall</strong> &gt; <strong>Virtual displays</strong>.
+  On Windows, this requires a virtual display driver.</li>
+<li>If the screen went black after switching to dedicated HMD output on Mac, choose
+  <strong>Return to normal display…</strong> under <strong>Advanced</strong>.</li>
 </ul>
 <h3 id="stutter-or-dropped-frames">Stutter or dropped frames</h3>
 <ul>
@@ -881,12 +976,12 @@ runtime state, display layout, virtual-display backend and status,
 and support-approved effective settings on the clipboard. With nyan Real /
 Virtual Display Driver, it also includes the driver and app protocol versions.
 Connection tokens, output paths, display and audio-device identifiers, and other
-potentially private or secret settings are excluded. Paste it into "Copied support information" in the
-<a href="https://github.com/8796n/nyan-real-support/issues/new?template=spatial-wall.yml">support form</a>
-without editing it. Select the OS, enter the supported glasses model,
-then fill in "What happened" and "Steps to reproduce" separately. Before
-attaching logs or screenshots, check that they
-contain no private or secret information.</p>
+potentially private or secret settings are excluded.</p>
+<p>Use the <a href="https://github.com/8796n/nyan-real-support/issues/new?template=spatial-wall.yml">support form</a>
+to ask a question or describe what you tried and what happened. If you copied the details, review them and paste them into <strong>Copied support information</strong>.
+Before purchase, if the app won’t open, or if you only have a phone, include any device and OS details you know.</p>
+<p>Posting requires a GitHub account. Posts and attachments are public. Keep personal details, order information,
+license strings, QR codes and invitation links private. For a missing license or a resend, message the seller privately.</p>
 <h2 id="appendix">Appendix</h2>
 <h3 id="what-differs-per-os">What differs per OS</h3>
 <p>✅ Supported · 🟡 Conditional · — Unsupported</p>
@@ -941,7 +1036,7 @@ contain no private or secret information.</p>
 <td>🟡 PC direct and glasses bridge checked</td>
 <td>🟡 Shell integration required; direct tracking and left click checked; desktops only</td>
 <td>🟡 input-device read access required; basic direct tracking checked; desktops only</td>
-<td>🟡 Accessibility and Input Monitoring required; basic direct tracking checked; desktops only</td>
+<td>🟡 Accessibility and Input Monitoring required; tracking checked directly and through a phone; desktops only</td>
 </tr>
 <tr>
 <td>Tap controls</td>
@@ -969,7 +1064,7 @@ contain no private or secret information.</p>
 <td>✅</td>
 <td>✅ video, widgets, 3DoF, and audio</td>
 <td>—</td>
-<td>🟡 video, 3DoF, and audio verified on Intel Mac; Apple Silicon unverified</td>
+<td>✅ video, 3DoF, and audio</td>
 </tr>
 <tr>
 <td>Privacy mode (cover physical screens)</td>
@@ -978,16 +1073,35 @@ contain no private or secret information.</p>
 <td>—</td>
 <td>✅</td>
 </tr>
+<tr>
+<td>Dedicated HMD output (macOS setting)</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>✅ off by default</td>
+</tr>
+<tr>
+<td>VR Bridge (SteamVR)</td>
+<td>✅</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Stream Deck plugin</td>
+<td>✅</td>
+<td>✅ OpenDeck</td>
+<td>✅ OpenDeck</td>
+<td>🟡 0.1.40 or later; not yet checked on a real Stream Deck</td>
+</tr>
 </tbody>
 </table>
-<p>The view pointer through Android from GNOME and macOS has not yet been checked while wearing the glasses.</p>
-<p>macOS as a whole is experimental. Features that are unavailable on macOS are
-hidden from the UI.
-Direct connections to MOVERIO BT-40 on macOS support head tracking, magnetic correction, brightness adjustment, automatic brightness, 2D/Half-SBS switching, and convergence linking.
+<p>The view pointer through Android from GNOME has not yet been checked while wearing the glasses.</p>
+<p>Direct connections to MOVERIO BT-40 on macOS support head tracking, magnetic correction, brightness adjustment, automatic brightness, 2D/Half-SBS switching, and convergence linking.
 BT-30C hardware operation on macOS remains unverified. Direct connections to MAD Gaze Glow are also supported: natural head tracking, brightness changes, 2D/Full-SBS switching, panel sleep/wake, and reconnecting from the app have been verified with GLOW Plus.
 Worn 3D viewing, physical unplug/replug, system sleep/wake, long sessions, and other Glow models remain unverified on macOS.
 Android supports head tracking, brightness adjustment and 3D display; BT-40 also supports automatic brightness and convergence linking.
-See the <a href="https://support.nyanreal.jp/spatial-wall/devices/">supported-glasses page</a> for hardware verification by model.</p>
+See the <a href="https://support.nyanreal.jp/spatial-wall/devices/#english">supported-glasses page</a> for hardware verification by model.</p>
 <p>GNOME glasses bridge output is included in standard builds from October 4, 2026.
 It supports physical and virtual displays, widget video, 3DoF, and Audio Wall.
 Keep a physical PC screen available for login and unlocking: the GNOME lock screen
@@ -998,7 +1112,7 @@ HEVC/HW and AVC/HW are preferred, with AVC/SW as fallback. Multiple displays can
 increase GPU/CPU load and latency.
 Hardware verification so far used GNOME 50.1 and SC-52D; other combinations remain unverified.</p>
 <h3 id="tested-configurations-and-known-limitations">Tested configurations and known limitations</h3>
-<p>The following configuration-specific results cover records through October 29, 2026.</p>
+<p>The following are results for specific configurations. The macOS rows cover records through December 22, 2026; the other rows cover records through October 29, 2026.</p>
 <table>
 <thead>
 <tr>
@@ -1009,14 +1123,24 @@ Hardware verification so far used GNOME 50.1 and SC-52D; other combinations rema
 </thead>
 <tbody>
 <tr>
+<td>macOS direct connection (Apple silicon)</td>
+<td>Apple A18 Pro / macOS 27.2–27.3. With XREAL 1 Pro+, Air 2, and VITURE One, video and head tracking through dedicated HMD output were verified while wearing the glasses. With xbx a01+, switching to dedicated HMD output and unplugging were verified. With Nreal Light, position tracking (6DoF) was verified while wearing the glasses.</td>
+<td>With XREAL Eye position tracking, the wall may drift slightly while you sit still.</td>
+</tr>
+<tr>
+<td>macOS direct connection (Intel)</td>
+<td>Mac mini (2018) / macOS 15.8. With XREAL 1 Pro+ and Air 2, switching between dedicated HMD output and normal output, and recovery after quitting and restarting, were verified.</td>
+<td>Other monitors may also go dark briefly when switching to dedicated HMD output.</td>
+</tr>
+<tr>
 <td>macOS direct MOVERIO BT-40 connection</td>
 <td>Apple A18 Pro / macOS 27.2 / BT-40. Natural head tracking with magnetic correction, dedicated HMD output at 1920×1080 and 60 Hz, automatic recovery after unplugging and reconnecting, and working settings and menus verified. Restoring magnetic calibration and resuming correction also verified.</td>
 <td>When prompted, place the glasses on a desk and manually recalibrate the gyroscope (about 20–50 seconds). Worn 3D viewing, long sessions, repeated reconnections, and BT-30C remain unverified.</td>
 </tr>
 <tr>
 <td>macOS glasses bridge</td>
-<td>Intel Mac / macOS 15.7 / SC-52D / XREAL Air. Video from one physical and two virtual displays, 3DoF, audio, and automatic reconnection after restarting Spatial Wall were verified.</td>
-<td>Apple Silicon is unverified. External Video Input is Windows-only.</td>
+<td>Intel Mac / macOS 15.7 / SC-52D / XREAL Air. Video from one physical and two virtual displays, 3DoF, audio, and automatic reconnection after restarting Spatial Wall were verified. Video from three displays and 3DoF were also verified on Apple A18 Pro / macOS 27.3 / SC-52D / XREAL Air 2.</td>
+<td>External Video Input is Windows-only.</td>
 </tr>
 <tr>
 <td>Windows glasses bridge</td>
@@ -1058,11 +1182,7 @@ from the phone remote's device list or use <strong>Forget all devices</strong>.<
 <p>"About" shows the version and build time. Right-clicking <code>spatial-wall.exe</code> and
 opening <strong>Properties</strong> &gt; <strong>Details</strong> shows it too.</p>
 <h3 id="licenses">Licenses</h3>
-<p>Select <strong>Register a purchased license</strong> in the first-launch or expired-trial
-window. During the trial, the same button is in <strong>About</strong>. Paste the license
-string from your purchase message, or save the attached QR image (PNG) and drop
-it into the dialog. Select <strong>Register</strong>. Spatial Wall verifies the signature
-offline and shows the registered serial number in <strong>About</strong>.</p>
+<p>For registration steps, see <a href="#trial-and-registration">First launch, 14-day trial and registration</a>.</p>
 <p>After an update, the app checks saved licenses against its built-in revocation list. Revocation applies to one serial number, so other valid licenses from the same order still work. On Android and iPhone, one valid purchase saved from a paired PC is enough to keep using standalone RDP. If an update rejects that purchase, a trial already started on the phone still runs until its original deadline while the PC remains paired.</p>
 <p>If Spatial Wall asks you to check the computer clock, correct the date and time
 and select <strong>Try again</strong>. If the trial record is unavailable, restore access to
