@@ -26,9 +26,10 @@ The app contains no analytics, telemetry, crash reporting, advertising or
 third-party tracking SDK. There is no automatic update check and no account,
 sign-in or activation server.
 
-Support is deliberately manual: "About" > "Copy support info" puts a text block
-on your clipboard that you choose to paste into a GitHub Issue yourself. Nothing
-is sent for you.
+In "About", "Copy support information" copies a text block to your clipboard.
+Nothing is sent automatically. GitHub Issues are public. Review the text and
+any attachments before posting. Keep personal details, order information,
+license strings and QR codes private.
 
 ### Where the network is used
 
@@ -221,9 +222,9 @@ https://github.com/8796n/nyan-real-support/issues
 第三者の追跡用SDKは含まれません。更新の自動確認もなく、アカウント、
 サインイン、ライセンス認証サーバーもありません。
 
-サポートも意図的に手動です。「バージョン情報」の「問い合わせ用情報をコピー」は
-テキストをクリップボードに置くだけで、それを GitHub Issue に貼るかどうかは
-お客様が決めます。自動で送信されるものはありません。
+「バージョン情報」の「問い合わせ用情報をコピー」はテキストをクリップボードに置くだけで、
+自動で送信されるものはありません。GitHub Issues の投稿は公開されます。投稿前に本文と
+添付ファイルを確認し、個人情報・注文情報・ライセンス文字列・QR コードは含めないでください。
 
 ### ネットワークを使う箇所
 
