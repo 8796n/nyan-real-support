@@ -3,9 +3,12 @@ contact_links:
   - name: Key Studio サポート / Support
     url: https://support.nyanreal.jp/key-studio/
     about: 使い方と対応機器はこちら / See usage instructions and supported devices
-  - name: Spatial Wall ユーザーマニュアル / User manual
+  - name: Spatial Wall ユーザーマニュアル
     url: https://support.nyanreal.jp/spatial-wall/manual/ja/
-    about: まず「困ったとき」を確認してください / Check troubleshooting first
+    about: 試用・登録、接続、困ったときの手順
+  - name: Spatial Wall user manual
+    url: https://support.nyanreal.jp/spatial-wall/manual/en/
+    about: Trial, registration, setup and troubleshooting
   - name: Virtual Display Driver サポート / Support
     url: https://github.com/8796n/nyan-real-vdd/issues
     about: VDDの不具合・質問はこちら / Report VDD issues here

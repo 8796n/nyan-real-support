@@ -7,53 +7,34 @@ body:
   - type: markdown
     attributes:
       value: |
-        アプリの「バージョン情報」→「問い合わせ用情報をコピー」の結果をご用意ください。
-        Please open About → Copy support information before filling in this form.
-  - type: dropdown
-    id: os
+        **本文も添付ファイルも公開されます。** 投稿にはGitHubアカウントが必要です。個人情報・注文情報・ライセンス文字列・QRコード・招待リンクは載せないでください。未着や再送の相談は購入先のショップへ個別にお送りください。
+
+        **Posts and attachments are public.** Posting requires a GitHub account. Keep personal details, order information, license strings, QR codes and invitation links private. For a missing license or a resend, message the seller privately.
+
+        [問い合わせの案内](https://support.nyanreal.jp/spatial-wall/#support) / [Support options](https://support.nyanreal.jp/spatial-wall/en/#support)
+  - type: textarea
+    id: problem
     attributes:
-      label: OS
-      options:
-        - Windows 11
-        - Windows 10
-        - macOS
-        - Linux / GNOME (Wayland)
-        - Raspberry Pi / labwc
-        - Other
-    validations:
-      required: true
-  - type: input
-    id: glasses
-    attributes:
-      label: 対応メガネ / Supported glasses
-      placeholder: "例 / Example: XREAL Air 2 Pro"
+      label: 質問・症状 / Question or problem
+      description: 購入前の質問も歓迎します。不具合の場合は、何をしようとして何が起きたかを書いてください。 / For a question, including before purchase, tell us what you want to know. For a problem, describe what you tried and what happened.
     validations:
       required: true
   - type: textarea
     id: support-info
     attributes:
       label: 問い合わせ用情報 / Copied support information
-      description: 「問い合わせ用情報をコピー」の結果を編集せず貼り付けてください / Paste the copied block here unchanged
+      description: PC版が開く場合は「バージョン情報」→「問い合わせ用情報をコピー」の内容を確認して貼り付けられます。 / If the PC app opens, choose About → Copy support information. Review the text before pasting.
       render: text
-    validations:
-      required: true
   - type: textarea
-    id: problem
+    id: environment
     attributes:
-      label: 症状 / What happened
-      description: 期待した結果と、実際に起きたことを書いてください / Include both the expected and actual result
-    validations:
-      required: true
+      label: 使用環境 / Devices and software
+      description: コピーできない場合は、分かる範囲でOS・機種・アプリの版を記入してください。スマホだけでも相談できます。 / If you cannot copy the information, include any known OS, device models and app version. Phone details alone are fine.
   - type: textarea
     id: reproduce
     attributes:
       label: 再現手順 / Steps to reproduce
-      placeholder: |
-        1. 
-        2. 
-        3. 
-    validations:
-      required: true
+      description: 再現できる場合のみ記入してください。 / Include steps if you can reproduce the problem.
   - type: textarea
     id: logs
     attributes:
@@ -64,7 +45,5 @@ body:
     attributes:
       label: 確認 / Confirmation
       options:
-        - label: マニュアルの「困ったとき」を確認しました / I checked the troubleshooting section in the manual
-          required: true
         - label: 公開してはいけない情報が含まれていないことを確認しました / I checked that this report contains no private or secret information
           required: true
