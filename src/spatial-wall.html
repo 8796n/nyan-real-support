@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="$description">
+  <link rel="canonical" href="$canonical">
+  <link rel="alternate" hreflang="$other" href="https://support.nyanreal.jp$alternate">
+  <meta property="og:title" content="$title">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="$canonical">
+  <meta property="og:image" content="https://support.nyanreal.jp/assets/og.png">
+  <meta name="referrer" content="no-referrer">
+  <title>$title · nyan Real Support</title>
+  <link rel="icon" href="/assets/app-icon.png">
+  <link rel="stylesheet" href="/assets/spatial-wall.css?v=$style_version">
+  <script src="/assets/spatial-wall-search-$lang.js?v=$search_version" defer></script>
+  <script src="/assets/spatial-wall.js?v=$script_version" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">$skip</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="$hub">
+        <img src="/assets/app-icon.png" width="40" height="40" alt="">
+        <span>nyan Real <b>Support</b></span>
+      </a>
+      <details class="products">
+        <summary>$products $down</summary>
+        <nav aria-label="$products">$menu</nav>
+      </details>
+      <nav class="actions" aria-label="$tools">
+        <a class="manual" href="$manual">$book $manual_label</a>
+        <a class="language" href="$alternate" lang="$other" hreflang="$other">$globe $switch</a>
+        <button id="theme" type="button" hidden aria-label="$dark" aria-pressed="false">$moon $sun</button>
+        <a href="$download_url" class="download">$download_icon $download</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">$main</main>
+  <footer>
+    <div class="wrap">
+      <nav aria-label="$resources">$links</nav>
+      <div class="credit">© 2026 nyan Real <span>$version</span></div>
+    </div>
+  </footer>
+</body>
+</html>

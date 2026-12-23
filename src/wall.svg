@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 248" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x2="0.18" y2="1">
+      <stop stop-color="#67d9d2"/><stop offset="0.73" stop-color="#c8f1df"/><stop offset="1" stop-color="#ffe4af"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0.15" y1="0" x2="0.78" y2="1">
+      <stop stop-color="#215673"/><stop offset="0.45" stop-color="#0e3551"/><stop offset="1" stop-color="#091b32"/>
+    </linearGradient>
+    <linearGradient id="reflection" x1="0" y1="0" x2="1" y2="0.25">
+      <stop stop-color="#b0f6ef" stop-opacity=".08"/><stop offset=".68" stop-color="#a3ebff" stop-opacity=".46"/><stop offset="1" stop-color="#e1fffc" stop-opacity=".09"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#146e74" stop-opacity=".25"/><stop offset="1" stop-color="#146e74" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="display"><rect x="145" y="36" width="190" height="118" rx="8"/></clipPath>
+    <clipPath id="lenses"><path d="M147 174Q165 165 229 175L216 203Q185 222 160 202Q150 194 147 174ZM333 174Q315 165 251 175L264 203Q295 222 320 202Q330 194 333 174Z"/></clipPath>
+    <path id="star" d="M0 -10Q1 -1 9 0Q1 1 0 10Q-1 1 -9 0Q-1 -1 0 -10Z"/>
+  </defs>
+  <g stroke="currentColor" stroke-linecap="round">
+    <ellipse cx="240" cy="156" rx="224" ry="42" stroke-dasharray="2 5" opacity=".45"/>
+    <path d="M56 193Q238 245 424 193M81 29Q243 -2 401 29" opacity=".24"/>
+    <path d="M20 112Q56 44 133 28M460 112Q424 44 347 28" stroke-dasharray="2 6" opacity=".36"/>
+  </g>
+  <g fill="currentColor">
+    <use href="#star" transform="translate(123 21) scale(.78)"/>
+    <use href="#star" transform="translate(426 39)"/>
+    <use href="#star" transform="translate(60 192) scale(.63)"/>
+    <circle cx="35" cy="145" r="3"/><circle cx="381" cy="198" r="3"/>
+  </g>
+  <g stroke="#40afaa" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M41 53Q41 46 49 48L121 62Q130 63 130 71V138Q130 145 121 147L49 161Q41 163 41 155Z" fill="#c3eee7"/>
+    <path d="M439 53Q439 46 431 48L359 62Q350 63 350 71V138Q350 145 359 147L431 161Q439 163 439 155Z" fill="#c3eee7"/>
+    <path d="M41 67L130 80M350 80L439 67" opacity=".7"/>
+  </g>
+  <path d="M49 57L60 59M359 71L369 69" stroke="#308e8b" stroke-linecap="round" stroke-width="3" stroke-dasharray="1 4"/>
+  <path d="M52 79L74 81V146L52 150ZM82 82L120 86V111L82 112Z" fill="#fbffff"/>
+  <path d="M83 107L93 97L99 102L107 92L120 108V111L83 112Z" fill="#64c9b9"/>
+  <g stroke="#49b7aa" stroke-width="3" stroke-linecap="round">
+    <path d="M58 88L68 89M58 96H65M58 104H68M83 121L116 119M83 129L111 127M83 137L101 135"/>
+  </g>
+  <path d="M359 89L428 80V131L359 124Z" fill="#f7ffff"/>
+  <path d="M364 117L378 104L390 109L402 95L412 101L423 89V124L364 120Z" fill="#84daca"/>
+  <path d="M364 117L378 104L390 109L402 95L412 101L423 89" stroke="#118880" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M359 133L405 140M414 141L427 143" stroke="#48afac" stroke-linecap="round" stroke-width="3"/>
+  <rect x="142" y="33" width="196" height="124" rx="11" fill="#ecfffc" stroke="#399d99" stroke-width="1.5"/>
+  <g clip-path="url(#display)">
+    <rect x="145" y="36" width="190" height="118" fill="url(#sky)"/>
+    <circle cx="264" cy="83" r="25" fill="#fff5cf"/>
+    <path d="M146 106L184 84L205 94L232 75L265 99L296 72L336 96V135H145Z" fill="#7ad1c3"/>
+    <path d="M145 114L182 101L214 111L258 91L284 105L322 86L341 95V140H145Z" fill="#42ada9"/>
+    <path d="M145 116Q185 86 228 122Q290 87 335 109V157H145Z" fill="#18868c"/>
+    <path d="M145 104Q191 112 220 135Q276 137 335 104V160H145Z" fill="#0c576d"/>
+    <path d="M235 155Q264 136 244 131Q215 127 250 113Q212 126 230 133Q250 138 199 155Z" fill="#91e2d3"/>
+    <path d="M164 67H189M177 62H202M289 53H302" stroke="#fff" stroke-opacity=".75" stroke-linecap="round" stroke-width="3"/>
+  </g>
+  <ellipse cx="240" cy="223" rx="137" ry="14" fill="url(#shadow)"/>
+  <path d="M148 176L121 122Q118 117 130 117L164 120M332 176L359 122Q362 117 350 117L316 120" stroke="#102c42" stroke-linejoin="round" stroke-linecap="round" stroke-width="8"/>
+  <path d="M120 120L143 160M360 120L337 160" stroke="#50a4aa" stroke-linecap="round" stroke-width="2"/>
+  <path d="M136 167Q168 157 218 164Q240 167 262 164Q312 157 344 167L342 183L336 185Q328 218 305 218H281Q263 218 253 200L246 188Q240 182 234 188L227 200Q217 218 199 218H175Q152 218 144 185L138 183Z" fill="#081e34" stroke="#051525" stroke-width="2"/>
+  <path d="M146 172Q173 164 225 172Q230 173 228 179L218 201Q214 210 197 211H178Q154 211 146 172ZM334 172Q307 164 255 172Q250 173 252 179L262 201Q266 210 283 211H302Q326 211 334 172Z" fill="url(#glass)" stroke="#3e7985" stroke-width="1.5"/>
+  <g clip-path="url(#lenses)" fill="url(#reflection)">
+    <path d="M180 161H200L160 215H140ZM207 161H215L175 215H167ZM298 161H320L280 215H258ZM327 161H335L295 215H287Z"/>
+  </g>
+  <path d="M145 166Q170 160 207 164M333 166Q308 160 271 164" stroke="#7debdc" stroke-opacity=".85" stroke-linecap="round" stroke-width="1.6"/>
+</svg>
