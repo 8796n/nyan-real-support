@@ -27,9 +27,12 @@ nyan Real製品の公式サポートサイトです。
 
 ## Spatial Wall
 
-- [14日間の試用と購入登録](https://support.nyanreal.jp/spatial-wall/manual/ja/#trial-and-registration)
+- [対応メガネと実機での確認状況](https://support.nyanreal.jp/spatial-wall/devices/)
+- [ダウンロードと更新](https://support.nyanreal.jp/spatial-wall/download/)
+- [最初の画面を映す](https://support.nyanreal.jp/spatial-wall/guide/)
+- [14日間の試用と購入登録](https://support.nyanreal.jp/spatial-wall/trial/)
 - [日本語マニュアル](https://support.nyanreal.jp/spatial-wall/manual/ja/)
-- [問い合わせの案内](https://support.nyanreal.jp/spatial-wall/#support)
+- [問い合わせの案内](https://support.nyanreal.jp/spatial-wall/contact/)
 
 購入前や起動できない場合も質問できます。PC版が開く場合は「バージョン情報」→「問い合わせ用情報をコピー」で取得した情報を、確認してからフォームに貼り付けられます。GitHubへの投稿と添付ファイルは公開されます。注文情報、ライセンス、QRコードや個人情報は投稿しないでください。未着・再送は購入先へ個別にご連絡ください。
 
@@ -37,10 +40,16 @@ nyan Real製品の公式サポートサイトです。
 
 ## ページの編集
 
-マニュアル（`spatial-wall/manual/`）と法務文書（`spatial-wall/legal/`）以外のページは生成物です。
-直接編集せず、`src/pages/`の本文を直してから`python tools/build_pages.py`を実行し、
-生成されたHTMLも一緒にコミットします。ヘッダー・ナビ・フッターは`src/layout.html`、
-製品の並びとトップの製品カードは`src/products.json`が正本です。CSSのキャッシュ版数は自動で更新されます。
+Spatial Wall の日英記事・対応メガネ・マニュアルは、同期された `src/spatial-wall/{ja,en}.json` を使います。
+本文の修正は原稿側から同期してください。日英の JSON、マニュアル画像、法務文書、生成したページと検索索引を直接編集すると、次の同期で上書きされます。
+共通枠は `src/spatial-wall.html`、表示と検索は `tools/wall_pages.py` と `assets/spatial-wall.css`・`assets/spatial-wall.js` で管理します。
+
+サイトのトップや他の製品は `src/pages/` の本文と `src/layout.html` を編集します。
+製品の並びとトップの製品カードは `src/products.json` で管理します。
+
+`python tools/build_pages.py` で再生成し、`python tools/build_pages.py --check` で確認した生成物も一緒にコミットします。
+Spatial Wall の記事と検索索引だけを更新・検査する場合は `--spatial-wall-only` を追加します。
+Chrome と Playwright のある環境で `node tools/check_wall.cjs` を実行すると、ローカルファイルで日英の画面と操作を確認できます。
 
 製品を追加するときは、`src/products.json`へ1件足し、既存製品をまねて
 `src/pages/<key>/index.html`と`src/pages/<key>/en/index.html`を作ります。
@@ -52,8 +61,10 @@ Key Studioの画像は、既存の製品写真・ロゴを使ったメインビ�
 
 This repository hosts the official support site for nyan Real products. It contains support material, not the product source code.
 
-[VR Bridge](https://support.nyanreal.jp/vr-bridge/en/) is included in Spatial Wall for Windows. To use supported glasses with SteamVR, [start the 14-day trial or register your license](https://support.nyanreal.jp/spatial-wall/manual/en/#trial-and-registration) in Spatial Wall. No separate purchase is required.
+[VR Bridge](https://support.nyanreal.jp/vr-bridge/en/) is included in Spatial Wall for Windows. To use supported glasses with SteamVR, [start the 14-day trial or register your license](https://support.nyanreal.jp/spatial-wall/en/trial/) in Spatial Wall. No separate purchase is required.
 
-See the [English manual](https://support.nyanreal.jp/spatial-wall/manual/en/) or [contact support](https://support.nyanreal.jp/spatial-wall/en/#support). You can ask questions before buying or if the app won’t open. If available, choose About → Copy support information and review the text before posting. GitHub posts and attachments are public. Keep order details, licenses, QR codes and personal information private. For a missing license or a resend, message the seller privately.
+Check [supported glasses](https://support.nyanreal.jp/spatial-wall/en/devices/), [download availability](https://support.nyanreal.jp/spatial-wall/en/download/) and the [setup guide](https://support.nyanreal.jp/spatial-wall/en/guide/).
+
+See the [English manual](https://support.nyanreal.jp/spatial-wall/manual/en/) or [contact support](https://support.nyanreal.jp/spatial-wall/en/contact/). You can ask questions before buying or if the app won’t open. If available, choose About → Copy support information and review the text before posting. GitHub posts and attachments are public. Keep order details, licenses, QR codes and personal information private. For a missing license or a resend, message the seller privately.
 
 Spatial Wall is paid, closed-source software. See the [English EULA](spatial-wall/legal/EULA.en.txt) and the authoritative [Japanese EULA](spatial-wall/legal/EULA.ja.txt).
