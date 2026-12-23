@@ -1,6 +1,6 @@
 # Privacy Notice — nyan Real / Spatial Wall (standalone app)
 
-**Last updated: 2026-11-26**
+**Last updated: 2026-12-24**
 
 This is the privacy notice for the **standalone nyan Real / Spatial Wall
 application** (`spatial-wall.exe` on Windows, `spatial-wall` on Linux and
@@ -38,6 +38,7 @@ machine, your local network, or the direct device link to the glasses:
 
 | Feature | Destination | What travels |
 |---|---|---|
+| PC license registration by phone | a phone browser on your local network | one-time invitation, license text and verification result |
 | Phone remote | a browser on a device on your local network | the remote-control page and the app's control state |
 | Glasses bridge | the companion app on your Android device or iPhone, on your local network | video frames, audio, head-tracking and control messages |
 | Browser extension (tab audio) | loopback on the same PC (`ws://127.0.0.1`) | tab audio and window position |
@@ -58,6 +59,23 @@ invitation or six-digit code; reconnecting checks the saved identity. Public
 connection-setup data can be fetched over HTTP, but the code and saved access
 credential are not sent in plaintext. Device access can be revoked individually
 or together on the PC, which also closes the affected control, video and audio connections.
+
+### Registering a PC license with a phone
+
+When you scan the registration QR code on your PC, your browser loads
+`https://support.nyanreal.jp/spatial-wall/register/`. The hosting provider receives
+ordinary request details such as your public IP address and browser headers.
+The PC’s local address, certificate fingerprint and five-minute invitation follow
+the `#` in the link. The browser leaves them out of the website request, and the
+page removes them from the address bar.
+
+The page reads the selected image or camera frames on your phone. It asks for
+camera access only if you choose to scan a purchase QR code. You can decline
+and select a saved PNG or paste the license text. When you select **Send license
+to PC**, the browser sends the invitation and license text directly to that PC
+over an encrypted local connection. The website receives no images or license
+text. The PC saves the license when you select **Register** there. This gives
+the phone no control over the PC.
 
 ### Official browser entry and Android app downloads
 
@@ -115,7 +133,7 @@ To draw the wall the app captures your screens and the audio of playing apps,
 and reads head tracking from the glasses. This data is processed in memory and
 sent to the glasses over USB/DisplayPort, or to your own Android device or iPhone over the
 local network when the bridge is in use. **It is not written to disk and not
-transmitted anywhere else.** No camera is used.
+transmitted anywhere else.** Screen capture uses no camera.
 
 The microphone is used only while you turn on "Use glasses connected to your
 phone as this PC's microphone". The sound of the glasses' microphone (or of your Android device's
@@ -134,6 +152,7 @@ computer.
 | Location | What is stored |
 |---|---|
 | `%APPDATA%\nyan-real\` (Windows) — the OS user config directory on Linux and macOS | your settings |
+| `purchase-license.bin` in the same directory | your registered license |
 | `%APPDATA%\nyan-real\logs\` | diagnostic logs, one file per launch |
 | the app's protected remote-access store | PC identity key and registered device labels, permissions and credential verifiers |
 
@@ -233,6 +252,7 @@ https://github.com/8796n/nyan-real-support/issues
 
 | 機能 | 通信先 | 流れるもの |
 |---|---|---|
+| スマホからの PC 版ライセンス登録 | 同じネットワーク上のスマホのブラウザ | 使い切りの招待、ライセンス文字列、確認結果 |
 | スマホリモコン | 同じネットワーク上の端末のブラウザ | リモコン画面と、アプリの操作状態 |
 | メガネブリッジ | 同じネットワーク上の Android 端末または iPhone のアプリ | 映像フレーム、音声、頭の動き、操作メッセージ |
 | ブラウザ拡張（タブ音声） | 同じ PC 内のループバック（`ws://127.0.0.1`） | タブの音声とウィンドウ位置 |
@@ -251,6 +271,21 @@ PC のホスト名とポート番号で、ネットワークの外には出ま�
 QRの招待または6桁コードによる登録でPCを確認し、再接続では保存済みのPCの識別情報を検証します。
 公開の接続準備情報はHTTPで取得することがありますが、コードや保存済みのアクセス資格を
 平文では送信しません。PCで端末ごと、またはまとめて登録を解除でき、対象の操作・映像・音声接続も停止します。
+
+### スマホからの PC 版ライセンス登録
+
+PC の登録用 QR コードを読み取ると、スマホのブラウザが
+`https://support.nyanreal.jp/spatial-wall/register/` を開きます。サイトのホスティング事業者には、
+接続元の IP アドレスやブラウザのヘッダーなど通常のリクエスト情報が届きます。
+PC のローカルアドレス、証明書の指紋、5 分間有効な招待はリンクの `#` 以降にあり、
+サイトへのリクエストには含まれません。ページを開くと、この部分をアドレスバーから消去します。
+
+選んだ画像やカメラ映像はスマホ内で読み取ります。ページがカメラの許可を求めるのは、
+購入用 QR コードをカメラで読み取るときだけです。許可せずに保存した PNG を選んだり、
+文字列を貼り付けたりすることもできます。［PCにライセンスを送る］を押すと、
+ブラウザが招待とライセンス文字列を暗号化し、同じネットワーク上の PC に直接送ります。
+画像やライセンス文字列はサイトに送信しません。PC で［登録］を押すとライセンスを保存します。
+この操作でスマホにリモコンの権限は付きません。
 
 ### 公式ブラウザ入口とAndroidアプリの取得
 
@@ -299,7 +334,7 @@ AndroidのSpatial Wall用PC登録は、アプリ専用のAndroid Keystore鍵で�
 メガネから頭の動きを読み取ります。これらはメモリ上で処理され、
 USB / DisplayPort でメガネへ、またはブリッジ使用時はご自身の Android 端末または iPhone へ
 ローカルネットワーク経由で送られます。**ディスクには書き出されず、
-それ以外のどこにも送信されません。** カメラは使用しません。
+それ以外のどこにも送信されません。** 画面の取り込みにカメラは使用しません。
 
 マイクは、「スマホにつないだメガネのマイクを、このPCのマイクにする」をオンにしている間だけ使います。そのとき、メガネの
 マイク（マイクの無いメガネでは Android 端末のマイク）の音を、Android 端末からローカルネットワーク
@@ -316,6 +351,7 @@ USB / DisplayPort でメガネへ、またはブリッジ使用時はご自身�
 | 保存場所 | 保存内容 |
 |---|---|
 | `%APPDATA%\nyan-real\`（Windows。Linux / macOS では各 OS のユーザー設定ディレクトリ） | 設定 |
+| 同じディレクトリの `purchase-license.bin` | 登録したライセンス |
 | `%APPDATA%\nyan-real\logs\` | 診断ログ（起動ごとに 1 ファイル） |
 | アプリの保護されたリモコン登録領域 | PCの秘密鍵、登録端末の名前・権限・資格の検証用ハッシュ |
 
