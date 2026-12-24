@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=e5cc6e14ae">
   <script src="/assets/site.js?v=bcaf5b692b" defer></script>
-  <script src="/assets/spatial-wall-search-en.js?v=fc92a732cf" defer></script>
+  <script src="/assets/spatial-wall-search-en.js?v=91846081f5" defer></script>
   <script src="/assets/spatial-wall.js?v=13d8490ae1" defer></script>
 </head>
 <body>
@@ -371,8 +371,11 @@ to show. Under <strong>Display Wall</strong> &gt; <strong>Virtual displays</stro
 <li><strong>Display mode</strong> — 2D or 3D SBS, and the refresh rate.
    "Display mode on connect" picks, per model, the mode to switch to when the
    glasses connect (including at startup): "Keep the glasses' mode", "Last used
-   mode", or one of that model's modes. The default is to keep the glasses'
-   mode; Nreal Light uses 3D SBS 60 Hz and the One series the last used mode.
+   mode", or one of that model's modes. The default is 3D SBS 60 Hz
+   for Nreal Light, the last used mode for the One series and XREAL Air /
+   Air 2 / Air 2 Pro, and the glasses' own mode for the others.
+   Nreal Light and XREAL Air / Air 2 / Air 2 Pro go back to 2D when you quit the
+   app or turn the master switch off, even if you used them in 3D.
    With the glasses unplugged you can still change it for the last glasses
    you connected.
    For XREAL One / One Pro / 1 Pro+ / 1S or ROG XREAL R1 connected directly to the PC, both 2D and
