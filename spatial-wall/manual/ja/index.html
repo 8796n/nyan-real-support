@@ -15,7 +15,7 @@
   <title>nyan Real / Spatial Wall ユーザーマニュアル · Spatial Wall · nyan Real Support</title>
   <link rel="icon" href="/assets/app-icon.png">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=ed3c6c9d11">
-  <script src="/assets/spatial-wall-search-ja.js?v=9adb41b4bd" defer></script>
+  <script src="/assets/spatial-wall-search-ja.js?v=d9802705e6" defer></script>
   <script src="/assets/spatial-wall.js?v=4315ce3949" defer></script>
 </head>
 <body>
@@ -196,7 +196,7 @@ xbx a01 は、ハードウェアとファームウェアが共通の a01+ で動
 </tr>
 <tr>
 <td>Linux（Raspberry Pi）</td>
-<td>Raspberry Pi OS trixie 以降 + labwc</td>
+<td><a href="#linux-raspberry-pi-labwc">配布保留中</a>。開発版の対象は Raspberry Pi OS trixie 以降 + labwc</td>
 </tr>
 <tr>
 <td>macOS</td>
@@ -227,8 +227,12 @@ PC 本体の利用にインターネット接続は必須ではありません�
 仮想ディスプレイだけを使う構成など、一部の機能が制限されます。</p>
 <p><a id="linuxraspberry-pi-labwc"></a></p>
 <h3 id="linux-raspberry-pi-labwc">Linux（Raspberry Pi / labwc）</h3>
-<p>専用の <code>.deb</code> を導入します。仮想ディスプレイは labwc の機能を使います。
-インストール時に udev ルールが入り、メガネへ USB でアクセスできるようになります。</p>
+<p><strong>Raspberry Pi OS 側の不具合が修正されるまで、Pi 版の配布を保留しています。</strong>
+画面の再検出時にメガネの表示がウォールから通常のデスクトップに戻ったり、
+仮想ディスプレイの追加・削除で壁紙やアイコンが応答しなくなったりすることがあります。
+GNOME 用のパッケージは Pi 用には使えません。</p>
+<p><a href="#audio-wall">Audio Wall 用の labwc パッチ</a>は音の位置を調整するためのものです。
+このパッチを適用しても、画面の不具合は解消されません。</p>
 <h3 id="macos">macOS</h3>
 <p>Apple メニューの「この Mac について」で、チップが Apple 製なら Apple Silicon 用、
 プロセッサが Intel 製なら Intel 用の ZIP を選びます。配布用アプリは Developer ID で署名し、
@@ -605,9 +609,16 @@ Windows 側の斜め移動補正と干渉しています。</p>
 <p>音はアプリ単位で方向が決まります。1 つのアプリが複数の画面にまたがっている
 場合は、1 方向にまとまります。</p>
 </blockquote>
-<p>Raspberry Pi 版では、音はウィンドウがある画面の中央から鳴ります。同じ画面の中で
+<p><strong>Raspberry Pi（配布保留中）</strong>　標準の labwc では、音はウィンドウがある画面の中央から鳴ります。同じ画面の中で
 ウィンドウを左右に動かしても、方向は変わりません。アプリによってはウィンドウがある
 画面を判別できず、音の方向が合わないことがあります。</p>
+<p>同じ画面内でもウィンドウの位置に音を合わせたい場合は、
+<a href="https://github.com/8796n/nyan-real-labwc">Audio Wall 用の非公式 labwc パッチ</a>を使えます。
+対象は Raspberry Pi OS trixie（64 ビット）の <code>labwc 0.20.2-1~bpo13+1</code> だけです。
+導入は任意で、Spatial Wall が自動で適用することはありません。</p>
+<p>パッチを有効にすると、同じデスクトップで動くほかのアプリもウィンドウの位置や大きさ、
+アプリの識別情報を読み取れます。デスクトップを動かすソフトを入れ替えるため、
+導入前にリンク先の「元に戻す」を確認してください。</p>
 <p><a id="_19"></a></p>
 <h3 id="browser-tabs">ブラウザのタブ</h3>
 <p>Chrome / Edge 116 以降に拡張機能「nyan Real Audio Wall
@@ -956,7 +967,7 @@ OS、実際に使用中のGPUと取得可能なドライバーバージョン、
 <th>機能</th>
 <th>Windows</th>
 <th>GNOME</th>
-<th>Raspberry Pi</th>
+<th>Raspberry Pi（配布保留中）</th>
 <th>macOS</th>
 </tr>
 </thead>
@@ -972,7 +983,7 @@ OS、実際に使用中のGPUと取得可能なドライバーバージョン、
 <td>Audio Wall</td>
 <td>✅ 一般アプリは Windows 11 以降</td>
 <td>✅</td>
-<td>🟡 音は、ウィンドウがある画面の中央から鳴ります</td>
+<td>🟡 標準では画面中央。<a href="#audio-wall">任意のパッチ</a>でウィンドウの位置に追従</td>
 <td>✅</td>
 </tr>
 <tr>
