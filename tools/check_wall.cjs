@@ -92,7 +92,6 @@ async function check(page, lang, scheme) {
 
   const cases = [
     ["1 Pro+", "devices"], ["VDD", "virtual-display"], ["QR", "qr"],
-    ["DMG", "download"], ["ZIP", "download"],
     [lang === "ja" ? "更新履歴" : "release notes", "download"],
     [lang === "ja" ? "labwc パッチ" : "labwc patch", "features"],
     ["表示する画面なし", "no-picture"], ["仮想ディスプレイ", "virtual-display"],
@@ -115,6 +114,21 @@ async function check(page, lang, scheme) {
   await article("no-picture");
   assert.equal(page.url(), recovery);
 
+  await open();
+  await card("compatibility");
+  // A saved platform should not hide a package reached from a search result.
+  await page.locator('[data-pick="windows"]').press("Space");
+  await selected("windows");
+  for (const [term, os, hidden] of [["DMG", "macos", "ZIP"], ["ZIP", "windows", "DMG"]]) {
+    const url = home + "download/#" + os;
+    await input.fill(term);
+    assert.equal(await page.locator(".hits a:visible").first().getAttribute("href"), url);
+    await navigate(page, url, () => press("Enter"));
+    await page.locator("article #" + os).waitFor({ state: "visible" });
+    await selected(os);
+    const text = await page.locator("article").innerText();
+    assert.ok(text.includes(term) && !text.includes(hidden), term);
+  }
   await open();
   await card("compatibility");
   for (const os of ["windows", "gnome", "pi", "macos"]) {
