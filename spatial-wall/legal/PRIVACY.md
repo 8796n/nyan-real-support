@@ -80,7 +80,12 @@ Neither page uses analytics or third-party tracking scripts.
 
 ### Registering a PC license with a phone
 
-When you open the PC registration QR link on your phone, the browser loads
+You can scan the PC’s registration QR code or select **Register on this phone**
+in a trial reminder on a connected remote. In the latter case, the PC sends a
+one-time link only to the requesting remote over the encrypted local connection.
+The remote explains the connection and asks before opening the registration page.
+
+When you open the link, the browser loads
 `https://support.nyanreal.jp/spatial-wall/register/`. If you choose a PNG or use
 the camera, the browser also loads the QR reader from this site.
 The PC’s local address, certificate fingerprint and five-minute invitation follow
@@ -233,6 +238,8 @@ Spatial Wall connects your iPhone to the computers you choose. It has no develop
 
 If a remote invitation opens directly in the app, pairing takes place on your local network. If it opens in Safari, the browser requests the remote page from `support.nyanreal.jp`. The site's host, GitHub Pages, receives the source IP address and browser headers. The request excludes the invitation and the PC's local address.
 
+When you select Register on this phone in a trial reminder, the connected PC sends a one-time link to this iPhone. After you confirm, the browser loads the registration page from `support.nyanreal.jp`. The request to GitHub Pages excludes the invitation, PC address, certificate fingerprint, images and license. The browser sends your license directly to the PC over an encrypted local connection. You confirm the serial number and save the license on the PC.
+
 For standalone Remote Desktop access, a paired PC sends your trial end time or signed purchase license to the iPhone over an encrypted local connection. The app keeps this information in the device-only Keychain.
 
 When you pair with Spatial Wall on a PC, the iPhone connects to that PC on your local network. Your controls, including keyboard and pointer input, go to the PC. It can send desktop images and playback audio back. When you use glasses or the phone as a VR controller, the app can also send device status and tracking data to that PC. With an optional XREAL Eye, the app processes images of your surroundings on the iPhone to estimate head position.
@@ -319,7 +326,12 @@ GitHub Pages に接続元の IP アドレスやブラウザのヘッダーが届
 
 ### スマホからの PC 版ライセンス登録
 
-PC の登録用 QR コードのリンクをスマホで開くと、ブラウザが
+PC の登録用 QR コードを読み取るか、接続中のスマホリモコンの試用期限通知で
+［このスマホで登録］を選べます。通知から登録するときは、PC が暗号化した
+ローカル通信で、操作したリモコンだけに使い捨てのリンクを渡します。
+リモコンに表示される通信先と目的を確認し、登録ページを開くかどうかを選べます。
+
+リンクを開くと、ブラウザが
 `https://support.nyanreal.jp/spatial-wall/register/` を読み込みます。
 PNG を選んだりカメラを使ったりすると、同サイトから QR 読み取り用のプログラムも取得します。
 PC のローカルアドレス、証明書の指紋、5 分間有効な招待はリンクの `#` 以降にあり、
@@ -453,6 +465,8 @@ RDP は TLS を使用し、接続先 PC と Gateway の証明書を、Android �
 Spatial Wallは、利用者が選んだコンピューターにiPhoneを接続します。開発者が運営するアカウントや中継サービスはなく、広告・解析用のSDKも使用しません。画面、音声、入力、認証情報、頭や端末の動きは、これらの接続を通じて開発者に送られることはありません。
 
 リモコン用の招待をアプリで直接開くと、ローカルネットワーク内でペアリングします。Safariで開くと、ブラウザは `support.nyanreal.jp` からリモコンのページを取得します。配信元のGitHub Pagesには接続元のIPアドレスやブラウザのヘッダーが届きます。サイトへのリクエストには招待やPCのローカルアドレスは含まれません。
+
+試用期限の通知で［このスマホで登録］を選ぶと、接続中のPCからこのiPhoneに使い捨てのリンクが届きます。確認後にブラウザが `support.nyanreal.jp` から登録ページを取得します。GitHub Pagesへのリクエストに招待、PCのアドレス、証明書の指紋、画像、ライセンスは含まれません。ブラウザは暗号化したローカル通信でPCにライセンスを直接送ります。PCで発行番号を確認し、登録を確定してください。
 
 リモートデスクトップを単独で利用できるか確認するため、登録したPCから試用の終了日時または署名済みの購入ライセンスを暗号化したローカル接続で受け取り、このiPhone専用のキーチェーンに保存します。
 

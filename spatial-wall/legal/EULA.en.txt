@@ -117,7 +117,10 @@ software on the same PC.
 
 Licence registration by phone and the browser remote are optional. The
 desktop application explains which site the browser contacts and why before
-the Customer chooses whether to display either QR code. When the Customer
+the Customer chooses whether to display either QR code. When registering
+from a trial reminder on a connected phone remote, the Customer can review
+the destination and purpose on the phone and decide whether to open the
+registration page. When the Customer
 opens either page, the browser retrieves the page and the necessary software
 from the official support site (support.nyanreal.jp). The browser remote also
 checks that site for updates. The hosting provider receives request information
