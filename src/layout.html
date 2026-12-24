@@ -3,34 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- 生成物: tools/build_pages.py が src/pages/$source から生成する。直接編集しないこと。 -->
-  <title>$title</title>
+  <meta name="color-scheme" content="light dark">
   <meta name="description" content="$description">
-$meta
-  <link rel="icon" href="${root}assets/app-icon.png">
-  <link rel="stylesheet" href="${root}assets/site.css?v=$css_version">
+  <link rel="canonical" href="$canonical">
+  <link rel="alternate" hreflang="$other" href="https://support.nyanreal.jp$alternate">
+  <meta property="og:title" content="$og_title">
+  <meta property="og:description" content="$og_description">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="$canonical">
+  <meta property="og:image" content="$og_image">
+  <meta name="twitter:card" content="$card">
+  <meta name="referrer" content="no-referrer">
+  <title>$title</title>
+  <link rel="icon" href="/assets/app-icon.png">
+  $styles
+  $scripts
 </head>
-<body$body_attr>
-  <header class="site-header">
-    <nav class="shell nav" aria-label="$nav_label">
-      <a class="brand" href="$home" aria-label="$brand_label"><img src="${root}assets/app-icon.png" alt=""><span>nyan Real Support</span></a>
-      <div class="nav-links">
-$nav
-      </div>
-      <a class="language" href="$alt_href" lang="$alt_lang">$alt_label</a>
-    </nav>
-  </header>
-
-$content
-
-  <footer class="site-footer">
-    <div class="shell footer-row">
-      <a class="footer-brand" href="$home">nyan Real Support</a>
-      <nav class="footer-links" aria-label="$footer_label">
-$footer
+<body>
+  <a href="#main" class="skip">$skip</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="$hub">
+        <img src="/assets/app-icon.png" width="40" height="40" alt="">
+        <span>nyan Real <b>Support</b></span>
+      </a>
+      <details class="products">
+        <summary>$products $down</summary>
+        <nav aria-label="$products">$menu</nav>
+      </details>
+      <nav class="actions" aria-label="$tools">$before
+        <a class="language" href="$alternate" lang="$other" hreflang="$other">$globe $switch</a>
+        <button id="theme" type="button" hidden aria-label="$dark" aria-pressed="false">$moon $sun</button>$after
       </nav>
     </div>
-    <div class="shell footer-meta"><p>© 2026 8796n · nyan Real</p></div>
+  </header>
+  $main
+  <footer>
+    <div class="wrap">
+      <nav aria-label="$resources">$links</nav>
+      <div class="credit">© 2026 nyan Real <span>$credit</span></div>
+    </div>
   </footer>
 </body>
 </html>

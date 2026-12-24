@@ -1,21 +1,16 @@
 """Render the Spatial Wall pages from the approved JA/EN article bundles."""
 from __future__ import annotations
 
-import hashlib
 from html import escape
 from html.parser import HTMLParser
 import json
-from pathlib import Path
 import re
-from string import Template
 
+from site_layout import SITE_URL, SRC, asset_version, link, render_page, version
 from wall_icons import icon
 from wall_releases import download_page, history, load_catalog
 
-ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "src"
 WALL = "/spatial-wall/"
-LAYOUT = Template((SRC / "spatial-wall.html").read_text(encoding="utf-8"))
 ART = (SRC / "wall.svg").read_text(encoding="utf-8")
 
 TASKS = {
@@ -31,6 +26,7 @@ FAQ = {
     "virtual-display": ("仮想ディスプレイを追加するには？", "How do I add a virtual display?"),
     "manual#steamvr": ("SteamVRでメガネを使うには？", "How do I use my glasses with SteamVR?"),
     "qr": ("QRコードはどこで使う？", "Which QR code should I use?"),
+    "trial#register": ("購入したライセンスを登録するには？", "How do I register a purchased license?"),
     "troubleshoot#tracking": ("頭を動かしても画面がついてくるのはなぜ？", "Why does the screen move with my head?"),
 }
 # Synonyms supplement the visible titles. No search query is sent off the page.
@@ -81,18 +77,6 @@ def route(lang, target):
     else:
         url = root + ("guide" if key == "setup" else key) + "/"
     return url + ("#" + fragment if fragment else "")
-
-
-def link(url, text):
-    return f'<a href="{escape(url)}">{escape(text)}</a>'
-
-
-def version(text):
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:10]
-
-
-def asset_version(name):
-    return version((ROOT / "assets" / name).read_text(encoding="utf-8"))
 
 
 class SearchText(HTMLParser):
@@ -246,9 +230,6 @@ class Site:
     def render(self, page):
         t = self.t
         home = page == "index"
-        hub = t("/", "/en/")
-        products = [(hub, t("すべての製品", "All products"))]
-        products += [("/" + p["key"] + hub, p["title"]) for p in self.products]
         links = [
             (self.manual, t("マニュアル", "Manual")),
             (self.href("devices"), t("対応メガネ", "Supported glasses")),
@@ -262,20 +243,19 @@ class Site:
         title = self.top if home else self.labels[page] + " · Spatial Wall"
         description = title + t("。対応環境、セットアップ、試用と購入登録、困ったときの解決方法。",
                                 ". Compatibility, setup, trial and registration, and troubleshooting.")
-        return LAYOUT.substitute(
-            lang=self.lang, hub=hub, title=escape(title), description=escape(description),
-            canonical="https://support.nyanreal.jp" + self.href(page), style_version=asset_version("spatial-wall.css"),
-            search_version=version(self.script), script_version=asset_version("spatial-wall.js"),
-            other=self.other, alternate=route(self.other, page), switch=t("English", "日本語"),
-            skip=t("本文へ移動", "Skip to content"), tools=t("サポートメニュー", "Support menu"),
-            products=t("製品一覧", "Products"), down=icon("down", 15), globe=icon("globe", 17),
-            menu="".join(link(url, name) for url, name in products),
-            manual=self.manual, manual_label=t("マニュアル", "Manual"), book=icon("book", 18),
-            dark=t("ダークモード", "Dark mode"), moon=icon("moon"), sun=icon("sun"),
-            download=t("ダウンロード案内", "Downloads"), download_icon=icon("download", 17),
-            download_url=self.href("download"), main=self.home() if home else self.article(page),
-            resources=t("関連情報", "Resources"), links="".join(link(url, text) for url, text in links),
-            version=t("文書の対象版 ", "Documentation for ") + escape(self.version),
+        manual = f'<a class="manual" href="{self.manual}">{icon("book", 18)}{t("マニュアル", "Manual")}</a>'
+        download = (f'<a href="{self.href("download")}" class="download">{icon("download", 17)}'
+                    f'{t("ダウンロード案内", "Downloads")}</a>')
+        content = self.home() if home else self.article(page)
+        return render_page(
+            lang=self.lang, path=self.href(page), alternate=route(self.other, page),
+            title=title + " · nyan Real Support", description=description,
+            meta={"og_title": title, "og_image": SITE_URL + "/assets/og.png"},
+            products=self.products, main=f'<main id="main">{content}</main>', links=links,
+            stylesheet="spatial-wall.css", before=manual, after=download,
+            scripts=[(f"spatial-wall-search-{self.lang}.js", version(self.script)),
+                     ("spatial-wall.js", asset_version("spatial-wall.js"))],
+            credit=t("文書の対象版 ", "Documentation for ") + self.version,
         )
 
 

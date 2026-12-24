@@ -8,41 +8,30 @@ src/pages/<出力パス> が <出力パス> になる。ページの先頭に `�
 後ろへ <main> 要素を書く。head・ナビ・言語切替・フッター・CSSのキャッシュ版数は生成器が作る。
 本文中の <!-- product-cards --> はトップの製品カードに置き換わる。
 
-製品を足すときは src/products.json へ1件足し、src/pages/<key>/index.html と
+製品を足すときは src/products.json にグループとアイコンを含めて1件足し、src/pages/<key>/index.html と
 src/pages/<key>/en/index.html を作る。ナビ・トップの製品カード・フッターは全ページへ反映される。
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
-import posixpath
+import re
 import sys
-from html import escape
+from html import escape, unescape
 from pathlib import Path
-from string import Template
 
 import wall_pages
+from site_layout import ROOT, SRC, SITE_URL, hub, link, product_url, render_page
+from wall_icons import icon
 
-ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "src"
-SITE_URL = "https://support.nyanreal.jp/"
-SUPPORT_REPO = "https://github.com/8796n/nyan-real-support"
 REQUIRED = {"title", "description", "alt"}
-OPTIONAL = {"og_title", "og_description", "og_image", "body_class"}
-
-LABELS = {
-	"ja": {
-		"home": "トップ", "nav": "メインナビゲーション", "brand": "nyan Real サポートトップ",
-		"footer": "フッターナビゲーション", "support_top": "サポートトップ",
-	},
-	"en": {
-		"home": "Home", "nav": "Main navigation", "brand": "nyan Real support home",
-		"footer": "Footer navigation", "support_top": "Support home",
-	},
+OPTIONAL = {"og_title", "og_description", "og_image"}
+GROUPS = {
+	"apps": {"ja": "アプリ", "en": "Apps"},
+	"web": {"ja": "Webツール", "en": "Web tools"},
+	"tools": {"ja": "関連ツール", "en": "Related tools"},
 }
-HOME = {"ja": "", "en": "en/"}
 
 
 def read_page(path: Path) -> tuple[dict[str, str], str]:
@@ -61,70 +50,53 @@ def read_page(path: Path) -> tuple[dict[str, str], str]:
 	return meta, content.strip("\n")
 
 
-def render(source: Path, layout: Template, products: list[dict], css_version: str) -> str:
+def product_cards(products: list[dict], lang: str) -> str:
+	groups = {key: [] for key in GROUPS}
+	for item in products:
+		key = item["key"]
+		groups[item["group"]].append(
+			f'<a class="product-card" href="{product_url(item, lang)}">'
+			f'<span class="symbol {key}">{icon(item["icon"], 27)}</span>'
+			f'<div><h3>{escape(item["title"])}</h3><div class="tag">{escape(item["tag"][lang])}</div></div>'
+			f'{icon("arrow")}<p>{escape(item["summary"][lang])}</p></a>'
+		)
+	return "\n".join(
+		f'<section class="{key}"><h2>{GROUPS[key][lang]}</h2><div class="cards">{"".join(cards)}</div></section>'
+		for key, cards in groups.items() if cards
+	)
+
+
+def render(source: Path, products: list[dict]) -> str:
 	out = source.relative_to(SRC / "pages")
-	parts = out.parts
-	root = "../" * (len(parts) - 1)
-	page_dir = "".join(part + "/" for part in parts[:-1])
-	lang = "en" if "en" in parts[:-1] else "ja"
-	label = LABELS[lang]
+	lang = "en" if "en" in out.parts[:-1] else "ja"
+	path = "/" + out.as_posix().removesuffix("index.html")
 	meta, content = read_page(source)
+	other = "ja" if lang == "en" else "en"
+	if path == hub(lang):
+		alternate = hub(other)
+		content = content.replace("<!-- product-cards -->", product_cards(products, lang))
+		content = content.replace("<!-- illustration -->", (SRC / "hub.svg").read_text(encoding="utf-8"))
+		links = [(product_url(p, lang), p["nav"]) for p in products]
+	else:
+		product = next(p for p in products if p["key"] == out.parts[0])
+		alternate = product_url(product, other)
+		links = [(hub(lang), "すべての製品" if lang == "ja" else "All products")]
+		links += [(url, name) for name, url in product.get("footer", {}).get(lang, [])]
+		if product.get("repo"):
+			links.append((product["repo"], product["nav"] + " · GitHub"))
+		if "<!-- contents -->" in content:
+			headings = re.findall(r'<h2 id="([a-z0-9-]+)">([^<]+)</h2>', content)
+			title = "目的から探す" if lang == "ja" else "Browse by task"
+			items = "".join(link("#" + anchor, unescape(text)) for anchor, text in headings)
+			nav = f'<nav class="contents" aria-label="{title}"><h2>{title}</h2>{items}</nav>'
+			content = content.replace("<!-- contents -->", nav)
 
-	def href(path: str) -> str:
-		if path.startswith(("http://", "https://", "#")):
-			return path
-		rel = posixpath.relpath("/" + path, "/" + page_dir)
-		return "./" if rel == "." else rel + "/" if path.endswith("/") or not path else rel
-
-	def product_home(product: dict) -> str:
-		return product["key"] + ("/en/" if lang == "en" else "/")
-
-	product = next((p for p in products if p["key"] == parts[0]), None)
-
-	nav = [(label["home"], HOME[lang], "page" if page_dir == HOME[lang] else None)]
-	for p in products:
-		current = None
-		if p is product:
-			current = "page" if page_dir == product_home(p) else "location"
-		nav.append((p["nav"], product_home(p), current))
-	nav_html = "\n".join(
-		f'        <a href="{href(path)}"' + (f' aria-current="{cur}"' if cur else "") + f">{escape(text)}</a>"
-		for text, path, cur in nav
-	)
-
-	footer = [(label["support_top"], HOME[lang])]
-	if product:
-		footer += product.get("footer", {}).get(lang, [])
-	footer.append(("GitHub", (product or {}).get("repo", SUPPORT_REPO)))
-	footer_html = "\n".join(f'        <a href="{escape(href(path))}">{escape(text)}</a>' for text, path in footer)
-
-	og = [
-		("property", "og:title", meta.get("og_title", meta["title"])),
-		("property", "og:description", meta.get("og_description", meta["description"])),
-		("property", "og:type", "website"),
-		("property", "og:url", SITE_URL + page_dir),
-	]
-	if "og_image" in meta:
-		og += [("property", "og:image", meta["og_image"]), ("name", "twitter:card", "summary_large_image")]
-	meta_html = "\n".join(f'  <meta {attr}="{name}" content="{escape(value)}">' for attr, name, value in og)
-
-	cards = "\n".join(
-		f'          <a class="card" href="{href(product_home(p))}">'
-		+ (f'<img class="product-card-image" src="{escape(href(p["image"]))}" width="1200" height="630" loading="lazy" alt="">' if p.get("image") else "")
-		+ f'<span class="tag">{escape(p["tag"][lang])}</span>'
-		f'<h3>{escape(p["title"])}</h3><p>{escape(p["summary"][lang])}</p></a>'
-		for p in products
-	)
-	content = content.replace("          <!-- product-cards -->", cards)
-
-	other = "en" if lang == "ja" else "ja"
-	return layout.substitute(
-		lang=lang, source=out.as_posix(), root=root, css_version=css_version,
-		title=escape(meta["title"], quote=False), description=escape(meta["description"]), meta=meta_html,
-		body_attr=f' class="{escape(meta["body_class"])}"' if "body_class" in meta else "",
-		nav_label=label["nav"], brand_label=label["brand"], home=href(HOME[lang]), nav=nav_html,
-		alt_href=escape(href(meta["alt"])), alt_lang=other, alt_label="English" if other == "en" else "日本語",
-		content=content, footer_label=label["footer"], footer=footer_html,
+	if alternate != "/" + meta["alt"]:
+		raise SystemExit(f"{out}: 言語の切り替え先は {alternate} です。")
+	return render_page(
+		lang=lang, path=path, alternate=alternate, title=meta["title"],
+		description=meta["description"], products=products, main=content.strip(), links=links,
+		stylesheet="products.css", meta=meta,
 	)
 
 
@@ -138,7 +110,7 @@ def steamvr_redirect(lang: str) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <link rel="canonical" href="{SITE_URL.rstrip('/')}{dest}">
+  <link rel="canonical" href="{SITE_URL}{dest}">
   <meta http-equiv="refresh" content="0; url={dest}">
   <title>{title}</title>
 </head>
@@ -154,10 +126,7 @@ def main() -> int:
 	parser.add_argument("--spatial-wall-only", action="store_true", help="本体から同期した記事と検索索引だけを処理する")
 	args = parser.parse_args()
 
-	layout = Template((SRC / "layout.html").read_text(encoding="utf-8").replace("\r\n", "\n"))
 	products = json.loads((SRC / "products.json").read_text(encoding="utf-8"))
-	css = (ROOT / "assets/site.css").read_bytes().replace(b"\r\n", b"\n")
-	css_version = hashlib.sha256(css).hexdigest()[:10]
 
 	# The fixed set of Wall URLs and search indexes belongs exclusively to wall_pages.
 	output = wall_pages.generated(products)
@@ -170,7 +139,11 @@ def main() -> int:
 			path = source.relative_to(SRC / "pages").as_posix()
 			if path in output or not path.endswith("index.html"):
 				raise SystemExit(f"出力先が不正です: {path}")
-			output[path] = render(source, layout, products, css_version)
+			output[path] = render(source, products)
+		for lang in ("ja", "en"):
+			for url in [hub(lang), *(product_url(p, lang) for p in products)]:
+				if url.lstrip("/") + "index.html" not in output:
+					raise SystemExit(f"製品メニューに対応するページがありません: {url}")
 	stale = []
 	for path, html in output.items():
 		target = ROOT / path

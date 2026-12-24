@@ -46,6 +46,21 @@ def response(entry, draft=False):
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_another_product_cannot_change_wall_downloads_or_notes(self):
+        products = cli.read(wall_pages.SRC / "products.json")
+        entry = published("1.2.3")
+        catalog = {"spatial-wall": [entry]}
+        with patch.object(wall_pages, "load_catalog", return_value=catalog):
+            before = wall_pages.generated(products)
+            catalog["other"] = [{"version": "99.0.0", "tag": "other-v99.0.0"}]
+            after = wall_pages.generated([{"key": "other", "title": "Other"}, *products])
+        for path, html in before.items():
+            if path.endswith("download/index.html"):
+                self.assertIn('href="/other/', after[path])
+                self.assertEqual(html.split("<main", 1)[1], after[path].split("<main", 1)[1])
+            elif path.endswith(".js"):
+                self.assertEqual(html, after[path])
+
     def render(self, entries):
         products = cli.read(wall_pages.SRC / "products.json")
         with patch.object(wall_pages, "load_catalog", return_value={"spatial-wall": entries, "other": [{}]}):

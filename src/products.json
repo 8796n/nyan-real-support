@@ -1,77 +1,76 @@
 [
   {
     "key": "spatial-wall",
+    "group": "apps",
+    "icon": "compatibility",
     "nav": "Spatial Wall",
     "title": "Spatial Wall",
     "tag": {"ja": "Windows · macOS · Linux", "en": "Windows · macOS · Linux"},
     "summary": {
-      "ja": "対応メガネで複数のディスプレイを空間ウォールとして見渡すアプリ。",
-      "en": "View multiple displays as a head-tracked spatial wall through supported glasses."
-    },
-    "footer": {
-      "ja": [
-        ["マニュアル", "spatial-wall/manual/ja/"],
-        ["OS別ガイド", "spatial-wall/guide/"],
-        ["対応メガネ", "spatial-wall/devices/"],
-        ["問い合わせ", "spatial-wall/contact/"],
-        ["プライバシー", "spatial-wall/legal/PRIVACY.md"],
-        ["使用許諾契約", "spatial-wall/legal/EULA.ja.txt"]
-      ],
-      "en": [
-        ["Manual", "spatial-wall/manual/en/"],
-        ["Platform guide", "spatial-wall/en/guide/"],
-        ["Glasses", "spatial-wall/en/devices/"],
-        ["Get support", "spatial-wall/en/contact/"],
-        ["Privacy", "spatial-wall/legal/PRIVACY.md"],
-        ["EULA", "spatial-wall/legal/EULA.en.txt"]
-      ]
+      "ja": "メガネに複数の画面を並べたり、SteamVR でゲームを楽しんだりする。",
+      "en": "Set up your glasses, arrange virtual screens, or play games in SteamVR."
     }
   },
   {
     "key": "media-player",
+    "group": "apps",
+    "icon": "player",
     "nav": "Media Player",
     "title": "Media Player",
     "tag": {"ja": "開発中", "en": "In development"},
     "summary": {
-      "ja": "動画やBlu-ray 3Dを対応メガネ・3Dディスプレイで楽しむメディアプレイヤー。",
-      "en": "Enjoy video and Blu-ray 3D on supported glasses and 3D displays."
+      "ja": "動画や Blu-ray 3D をメガネや 3D ディスプレイで再生する。",
+      "en": "Watch videos and Blu-ray 3D on your glasses or a 3D display."
     }
   },
   {
-    "key": "vdd",
-    "nav": "VDD",
-    "title": "Virtual Display Driver",
-    "tag": {"ja": "Windows 11 24H2以降", "en": "Windows 11 24H2+"},
-    "summary": {
-      "ja": "Windowsへ仮想ディスプレイを追加するドライバー。",
-      "en": "Add scriptable virtual displays to Windows."
-    },
-    "repo": "https://github.com/8796n/nyan-real-vdd"
-  },
-  {
-    "key": "firmware-kit",
-    "nav": "Firmware Kit",
-    "title": "Firmware Kit",
-    "tag": {"ja": "XREAL Air系 · 周辺機器", "en": "XREAL Air family · Peripherals"},
-    "summary": {
-      "ja": "メガネ型ディスプレイや周辺機器の公式ファームウェアを、手元で検証付きイメージへ改修するツール。",
-      "en": "Build verified, modified images locally from official firmware for display glasses and peripherals."
-    },
-    "repo": "https://github.com/8796n/nyan-real-firmware-kit"
-  },
-  {
     "key": "key-studio",
-    "image": "assets/key-studio-hero.webp",
+    "group": "web",
+    "icon": "keyboard",
     "nav": "Key Studio",
     "title": "Key Studio",
     "tag": {"ja": "Chrome / Edge · USB", "en": "Chrome / Edge · USB"},
     "summary": {
-      "ja": "キーボードやフットスイッチの割り当てをUSB接続で変更するブラウザー用設定ツール。",
-      "en": "Configure keyboard and foot switch assignments in your browser over USB."
+      "ja": "キーボードやフットスイッチの割り当てをブラウザーから変更する。",
+      "en": "Remap keys and foot switches in your browser."
     },
     "footer": {
       "ja": [["Key Studioを開く", "https://key.nyanreal.jp/"], ["問い合わせ", "https://github.com/8796n/nyan-real-support/issues/new?template=key-studio.yml"]],
       "en": [["Open Key Studio", "https://key.nyanreal.jp/"], ["Get support", "https://github.com/8796n/nyan-real-support/issues/new?template=key-studio.yml"]]
     }
+  },
+  {
+    "key": "vdd",
+    "group": "tools",
+    "icon": "monitor",
+    "nav": "VDD",
+    "title": "Virtual Display Driver",
+    "tag": {"ja": "Windows 11 24H2 以降 · x64", "en": "Windows 11 24H2+ · x64"},
+    "summary": {
+      "ja": "Windows に仮想ディスプレイを追加する。現在はプレビュー版を提供。",
+      "en": "Add virtual displays to your Windows PC. Available as a preview."
+    },
+    "footer": {
+      "ja": [["問い合わせ", "#support"]],
+      "en": [["Get support", "#support"]]
+    },
+    "repo": "https://github.com/8796n/nyan-real-vdd"
+  },
+  {
+    "key": "firmware-kit",
+    "group": "tools",
+    "icon": "chip",
+    "nav": "Firmware Kit",
+    "title": "Firmware Kit",
+    "tag": {"ja": "XREAL Air系 · 周辺機器", "en": "XREAL Air family · Peripherals"},
+    "summary": {
+      "ja": "メガネやドックのファームウェアを手元で改修する。",
+      "en": "Modify firmware for glasses and docks locally."
+    },
+    "footer": {
+      "ja": [["問い合わせ", "#support"]],
+      "en": [["Get support", "#support"]]
+    },
+    "repo": "https://github.com/8796n/nyan-real-firmware-kit"
   }
 ]

@@ -3,65 +3,113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- 生成物: tools/build_pages.py が src/pages/en/index.html から生成する。直接編集しないこと。 -->
-  <title>nyan Real Support</title>
+  <meta name="color-scheme" content="light dark">
   <meta name="description" content="Manuals, setup guides and support information for nyan Real products.">
+  <link rel="canonical" href="https://support.nyanreal.jp/en/">
+  <link rel="alternate" hreflang="ja" href="https://support.nyanreal.jp/">
   <meta property="og:title" content="nyan Real Support">
   <meta property="og:description" content="Choose a product to find manuals and support information.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://support.nyanreal.jp/en/">
-  <link rel="icon" href="../assets/app-icon.png">
-  <link rel="stylesheet" href="../assets/site.css?v=a47ea31ef2">
+  <meta property="og:image" content="https://support.nyanreal.jp/assets/app-icon.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="referrer" content="no-referrer">
+  <title>nyan Real Support</title>
+  <link rel="icon" href="/assets/app-icon.png">
+  <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
+  <link rel="stylesheet" href="/assets/products.css?v=841d4c5e8e">
+  <script src="/assets/site.js?v=bcaf5b692b" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <nav class="shell nav" aria-label="Main navigation">
-      <a class="brand" href="./" aria-label="nyan Real support home"><img src="../assets/app-icon.png" alt=""><span>nyan Real Support</span></a>
-      <div class="nav-links">
-        <a href="./" aria-current="page">Home</a>
-        <a href="../spatial-wall/en/">Spatial Wall</a>
-        <a href="../media-player/en/">Media Player</a>
-        <a href="../vdd/en/">VDD</a>
-        <a href="../firmware-kit/en/">Firmware Kit</a>
-        <a href="../key-studio/en/">Key Studio</a>
-      </div>
-      <a class="language" href="../" lang="ja">日本語</a>
-    </nav>
-  </header>
-
-  <main>
-    <section class="shell hero hub">
-      <div>
-        <p class="eyebrow">nyan Real Support</p>
-        <h1>Product support</h1>
-        <p class="lead">Choose a product to find manuals, setup guidance, requirements and support channels.</p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="shell">
-        <p class="eyebrow">Products</p>
-        <h2>Choose a product</h2>
-        <div class="grid four">
-          <a class="card" href="../spatial-wall/en/"><span class="tag">Windows · macOS · Linux</span><h3>Spatial Wall</h3><p>View multiple displays as a head-tracked spatial wall through supported glasses.</p></a>
-          <a class="card" href="../media-player/en/"><span class="tag">In development</span><h3>Media Player</h3><p>Enjoy video and Blu-ray 3D on supported glasses and 3D displays.</p></a>
-          <a class="card" href="../vdd/en/"><span class="tag">Windows 11 24H2+</span><h3>Virtual Display Driver</h3><p>Add scriptable virtual displays to Windows.</p></a>
-          <a class="card" href="../firmware-kit/en/"><span class="tag">XREAL Air family · Peripherals</span><h3>Firmware Kit</h3><p>Build verified, modified images locally from official firmware for display glasses and peripherals.</p></a>
-          <a class="card" href="../key-studio/en/"><img class="product-card-image" src="../assets/key-studio-hero.webp" width="1200" height="630" loading="lazy" alt=""><span class="tag">Chrome / Edge · USB</span><h3>Key Studio</h3><p>Configure keyboard and foot switch assignments in your browser over USB.</p></a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="shell footer-row">
-      <a class="footer-brand" href="./">nyan Real Support</a>
-      <nav class="footer-links" aria-label="Footer navigation">
-        <a href="./">Support home</a>
-        <a href="https://github.com/8796n/nyan-real-support">GitHub</a>
+  <a href="#main" class="skip">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/en/">
+        <img src="/assets/app-icon.png" width="40" height="40" alt="">
+        <span>nyan Real <b>Support</b></span>
+      </a>
+      <details class="products">
+        <summary>Products <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <nav aria-label="Products"><a href="/en/">All products</a><a href="/spatial-wall/en/">Spatial Wall</a><a href="/media-player/en/">Media Player</a><a href="/key-studio/en/">Key Studio</a><a href="/vdd/en/">Virtual Display Driver</a><a href="/firmware-kit/en/">Firmware Kit</a></nav>
+      </details>
+      <nav class="actions" aria-label="Support menu">
+        <a class="language" href="/" lang="ja" hreflang="ja"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-5 5-5 15 0 20 5-5 5-15 0-20Z"/></svg> 日本語</a>
+        <button id="theme" type="button" hidden aria-label="Dark mode" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM2 12h2m16 0h2M12 2v2m0 16v2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
       </nav>
     </div>
-    <div class="shell footer-meta"><p>© 2026 8796n · nyan Real</p></div>
+  </header>
+  <main id="main">
+    <div class="hub-hero">
+      <div class="wrap">
+        <div>
+          <h1>Product support</h1>
+          <p>Choose your product for setup instructions, how-to guides and support.</p>
+        </div>
+        <svg viewBox="0 0 440 200" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#72dacf"/><stop offset="1" stop-color="#fff6c8"/>
+    </linearGradient>
+    <linearGradient id="lens" x2=".25" y2="1">
+      <stop stop-color="#285e73"/><stop offset="1" stop-color="#10263c"/>
+    </linearGradient>
+    <clipPath id="screen"><rect x="103" y="26" width="212" height="117" rx="10"/></clipPath>
+    <path id="key" d="M0 0h5m6 0h5m6 0h5m6 0h5m6 0h5m6 0h5m6 0h5m6 0h5"/>
+  </defs>
+  <ellipse cx="214" cy="171" rx="180" ry="12" fill="#247e84" opacity=".13"/>
+  <g stroke="#26a39d" stroke-width="1.8" stroke-linecap="round">
+    <path d="M70 38v14m-7-7h14m267-20v12m-6-6h12m47 78v14m-7-7h14"/>
+    <circle cx="29" cy="118" r="3"/><circle cx="390" cy="61" r="3"/>
+  </g>
+  <g transform="rotate(-9 96 100)">
+    <rect x="34" y="65" width="115" height="75" rx="9" fill="#effdfb" stroke="#6bc2b5" stroke-width="2"/>
+    <path d="M48 82h39M48 94h30M48 106h43M48 118h18" stroke="#65bdb1" stroke-linecap="round" stroke-width="5"/>
+  </g>
+  <rect x="98" y="21" width="222" height="127" rx="15" fill="#f7fffd" stroke="#1d8d88" stroke-width="2.5"/>
+  <g clip-path="url(#screen)">
+    <path fill="url(#sky)" d="M103 26h212v117H103z"/>
+    <circle cx="231" cy="67" r="25" fill="#fff2be"/>
+    <path d="M131 54h27m-12-6h19m95-3h21" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <path d="m100 98 37-24 26 17 38-25 41 31 35-22 43 20v56H100" fill="#63c6b8"/>
+    <path d="M99 104q45-32 113 9l55-21 61 4v61H99" fill="#269e98"/>
+    <path d="M99 101q37 1 89 18l94-3 40-8v39H99" fill="#0c717b"/>
+    <path d="M202 112q49 1 1 9t34 22h38q-95-11-61-18t-12-13" fill="#8adfc8"/>
+  </g>
+  <g transform="rotate(10 321 94)">
+    <rect x="272" y="55" width="107" height="75" rx="12" fill="#1b4d69" stroke="#b9f5df" stroke-width="3"/>
+    <path d="m316 76 22 12-22 13z" stroke="#f1fffc" fill="#f1fffc" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M289 115h73" stroke="#6d97aa" stroke-width="3" stroke-linecap="round"/>
+    <path d="M289 115h29" stroke="#80dfce" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="318" cy="115" r="4" fill="#fff"/>
+  </g>
+  <g transform="translate(255 139) skewX(15)">
+    <rect width="111" height="36" rx="6" fill="#267b81"/>
+    <rect y="-3" width="111" height="35" rx="6" fill="#f4fffc" stroke="#369490" stroke-width="2"/>
+    <g transform="translate(14 6)" stroke="#59aaa6" stroke-width="5" stroke-linecap="round">
+      <use href="#key"/><use href="#key" y="9"/><path d="M0 18h11m7 0h46m7 0h11"/>
+    </g>
+  </g>
+  <g stroke="#142c44" stroke-linejoin="round">
+    <path d="m88 157 32-44 28 2m73 42 12-43-35 1" stroke-width="7"/>
+    <path d="M69 137q27-7 69-2 13 3 24 0 38-5 69 2l-2 12-5 1q-4 26-19 27h-25q-16 0-22-25-8-8-16 0-7 25-22 25H95q-15-1-19-27l-5-1z" fill="url(#lens)" stroke-width="5"/>
+  </g>
+  <path d="M86 140q23-4 49 0m30 0q26-4 49 0" stroke="#80dcca" stroke-width="2" stroke-linecap="round"/>
+  <path d="m113 143-19 29h11l19-29zm78 0-17 26 10 2 18-28z" fill="#8bdee1" opacity=".25"/>
+</svg>
+
+      </div>
+    </div>
+    <div class="wrap catalog">
+      <section class="apps"><h2>Apps</h2><div class="cards"><a class="product-card" href="/spatial-wall/en/"><span class="symbol spatial-wall"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12C5 11 9 11 10 13v2a4 4 0 0 1-8 0Zm20 0c-3-1-7-1-8 1v2a4 4 0 0 0 8 0Zm-12 1q2-2 4 0M2 12l2-6q.5-1 2-1m16 7-2-6q-.5-1-2-1"/></svg></span><div><h3>Spatial Wall</h3><div class="tag">Windows · macOS · Linux</div></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><p>Set up your glasses, arrange virtual screens, or play games in SteamVR.</p></a><a class="product-card" href="/media-player/en/"><span class="symbol media-player"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM10 8l6 4-6 4Z"/></svg></span><div><h3>Media Player</h3><div class="tag">In development</div></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><p>Watch videos and Blu-ray 3D on your glasses or a 3D display.</p></a></div></section>
+<section class="web"><h2>Web tools</h2><div class="cards"><a class="product-card" href="/key-studio/en/"><span class="symbol key-studio"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></svg></span><div><h3>Key Studio</h3><div class="tag">Chrome / Edge · USB</div></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><p>Remap keys and foot switches in your browser.</p></a></div></section>
+<section class="tools"><h2>Related tools</h2><div class="cards"><a class="product-card" href="/vdd/en/"><span class="symbol vdd"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 17v4m-4 0h8M9 10h6m-3-3v6"/></svg></span><div><h3>Virtual Display Driver</h3><div class="tag">Windows 11 24H2+ · x64</div></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><p>Add virtual displays to your Windows PC. Available as a preview.</p></a><a class="product-card" href="/firmware-kit/en/"><span class="symbol firmware-kit"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/></svg></span><div><h3>Firmware Kit</h3><div class="tag">XREAL Air family · Peripherals</div></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><p>Modify firmware for glasses and docks locally.</p></a></div></section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <nav aria-label="Resources"><a href="/spatial-wall/en/">Spatial Wall</a><a href="/media-player/en/">Media Player</a><a href="/key-studio/en/">Key Studio</a><a href="/vdd/en/">VDD</a><a href="/firmware-kit/en/">Firmware Kit</a></nav>
+      <div class="credit">© 2026 nyan Real <span></span></div>
+    </div>
   </footer>
 </body>
 </html>

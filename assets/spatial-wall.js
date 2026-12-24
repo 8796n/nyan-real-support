@@ -1,32 +1,11 @@
 "use strict";
 
-// Preferences belong to this tab. The page still works if storage is blocked.
-function preference(name, value) {
-  const key = "spatial-wall:" + name;
-  try {
-    if (value === undefined) return sessionStorage.getItem(key);
-    sessionStorage.setItem(key, value);
-  } catch {
-    return null;
-  }
-}
-
 const systems = ["windows", "macos", "gnome", "pi"];
-const mode = preference("theme");
-const savedSystem = preference("os");
-const systemTheme = matchMedia("(prefers-color-scheme: dark)");
-const theme = document.querySelector("#theme");
+const savedSystem = preference("spatial-wall:os");
 const environment = document.querySelector("#environment");
 const language = document.querySelector("a.language[href]");
 const alternate = language?.getAttribute("href").split("#")[0];
-let dark = mode === "dark" || (mode !== "light" && systemTheme.matches);
 let os = systems.includes(savedSystem) ? savedSystem : "all";
-
-function applyTheme() {
-  document.documentElement.style.colorScheme = dark ? "dark" : "light";
-  theme.setAttribute("aria-pressed", String(dark));
-  theme.hidden = false;
-}
 
 function applySystem() {
   if (!environment) return;
@@ -60,27 +39,20 @@ function followFragment() {
   }
 }
 
-theme.addEventListener("click", () => {
-  dark = !dark;
-  applyTheme();
-  preference("theme", dark ? "dark" : "light");
-});
 environment?.addEventListener("click", event => {
   const choice = event.target.closest("button[data-pick]");
   if (!choice) return;
   os = choice.dataset.pick;
   applySystem();
-  preference("os", os);
+  preference("spatial-wall:os", os);
   if (document.getElementById(location.hash.slice(1))?.closest("section[data-os][hidden]")) {
     history.replaceState(history.state, "", "#environment");
     followFragment();
   }
 });
 addEventListener("hashchange", followFragment);
-applyTheme();
 followFragment();
 
-const products = document.querySelector(".products");
 const search = document.querySelector(".search");
 const input = search.querySelector("input");
 const list = search.querySelector("#matches");
@@ -148,10 +120,6 @@ document.addEventListener("keydown", event => {
     input.select();
   }
   if (event.key === "Escape") {
-    if (products.open) {
-      products.open = false;
-      products.querySelector("summary").focus();
-    }
     if (!list.hidden) {
       event.preventDefault();
       input.focus();
@@ -161,7 +129,6 @@ document.addEventListener("keydown", event => {
 });
 for (const type of ["click", "focusin"]) {
   document.addEventListener(type, event => {
-    if (!products.contains(event.target)) products.open = false;
     if (!search.contains(event.target)) list.hidden = true;
   });
 }

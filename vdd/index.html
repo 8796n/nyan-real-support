@@ -3,66 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- 生成物: tools/build_pages.py が src/pages/vdd/index.html から生成する。直接編集しないこと。 -->
-  <title>Virtual Display Driver | nyan Real サポート</title>
+  <meta name="color-scheme" content="light dark">
   <meta name="description" content="nyan Real Virtual Display Driverの導入・利用情報。">
+  <link rel="canonical" href="https://support.nyanreal.jp/vdd/">
+  <link rel="alternate" hreflang="en" href="https://support.nyanreal.jp/vdd/en/">
   <meta property="og:title" content="Virtual Display Driver | nyan Real サポート">
   <meta property="og:description" content="nyan Real Virtual Display Driverの導入・利用情報。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://support.nyanreal.jp/vdd/">
-  <link rel="icon" href="../assets/app-icon.png">
-  <link rel="stylesheet" href="../assets/site.css?v=a47ea31ef2">
+  <meta property="og:image" content="https://support.nyanreal.jp/assets/app-icon.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="referrer" content="no-referrer">
+  <title>Virtual Display Driver | nyan Real サポート</title>
+  <link rel="icon" href="/assets/app-icon.png">
+  <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
+  <link rel="stylesheet" href="/assets/products.css?v=841d4c5e8e">
+  <script src="/assets/site.js?v=bcaf5b692b" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <nav class="shell nav" aria-label="メインナビゲーション">
-      <a class="brand" href="../" aria-label="nyan Real サポートトップ"><img src="../assets/app-icon.png" alt=""><span>nyan Real Support</span></a>
-      <div class="nav-links">
-        <a href="../">トップ</a>
-        <a href="../spatial-wall/">Spatial Wall</a>
-        <a href="../media-player/">Media Player</a>
-        <a href="./" aria-current="page">VDD</a>
-        <a href="../firmware-kit/">Firmware Kit</a>
-        <a href="../key-studio/">Key Studio</a>
-      </div>
-      <a class="language" href="en/" lang="en">English</a>
-    </nav>
-  </header>
-
-  <main id="main" class="article">
-    <a class="back" href="../">← 製品一覧へ</a>
-    <p class="eyebrow">Windows 11 24H2 以降 · x64 · オープンソース</p>
-    <h1>Virtual Display Driver</h1>
-    <p class="lead">物理モニターを増やさずに、Windows に作業用の画面を追加できます。Spatial Wall からも、付属のコマンドラインツールからも操作できます。</p>
-
-    <h2 id="requirements">この PC に導入できるか確認する</h2>
-    <p>公開中の v0.1.0 はプレビュー版です。Windows 11 24H2（ビルド 26100）以降の x64 PC が必要です。ARM64 では利用できません。</p>
-    <div class="callout warning">
-      <p><strong>インストールすると、PC が信頼する証明書が増えます。</strong> このドライバーの自己署名証明書が、Windows の「信頼されたルート証明機関」と「信頼された発行元」に追加されます。同じ鍵で署名されたほかのソフトウェアもこの PC で信頼されます。この変更を許容できる場合にだけ導入してください。</p>
-    </div>
-
-    <h2 id="setup">ドライバーを入手して画面を追加する</h2>
-    <p>VDD の配布ページで注意事項を読み、インストーラー（EXE）かポータブル版（ZIP）を選びます。どちらも同じドライバーを含みます。ZIP を選んだ場合は展開し、管理者権限の PowerShell で <code>.\install.ps1</code> を実行します。</p>
-    <div class="actions">
-      <a class="button primary" href="https://github.com/8796n/nyan-real-vdd/releases/tag/v0.1.0">VDD v0.1.0 の配布ページ</a>
-      <a class="button" href="https://github.com/8796n/nyan-real-vdd/blob/main/README.ja.md">導入・利用手順</a>
-    </div>
-    <p>導入後は <a href="../spatial-wall/virtual-display/#windows">Spatial Wall で仮想画面を追加</a>できます。単体で使う場合は、付属の <code>nyanvddctl.exe</code> で画面を追加・削除します。</p>
-
-    <h2 id="support">画面が増えないとき・削除したいとき</h2>
-    <p><code>nyanvddctl.exe status</code> でドライバーの状態を、<code>nyanvddctl.exe list</code> で追加済みの画面を確認できます。不具合は Windows のバージョン、導入方法、表示されたエラーを添えて <a href="https://github.com/8796n/nyan-real-vdd/issues">VDD の GitHub Issues</a> へお知らせください。投稿は公開されます。</p>
-    <p>ドライバーと証明書を削除するには、インストーラー版は Windows の「インストールされているアプリ」からアンインストールします。ポータブル版は管理者権限の PowerShell で <code>.\uninstall.ps1 -RemoveCert</code> を実行してください。</p>
-  </main>
-
-  <footer class="site-footer">
-    <div class="shell footer-row">
-      <a class="footer-brand" href="../">nyan Real Support</a>
-      <nav class="footer-links" aria-label="フッターナビゲーション">
-        <a href="../">サポートトップ</a>
-        <a href="https://github.com/8796n/nyan-real-vdd">GitHub</a>
+  <a href="#main" class="skip">本文へ移動</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/">
+        <img src="/assets/app-icon.png" width="40" height="40" alt="">
+        <span>nyan Real <b>Support</b></span>
+      </a>
+      <details class="products">
+        <summary>製品一覧 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <nav aria-label="製品一覧"><a href="/">すべての製品</a><a href="/spatial-wall/">Spatial Wall</a><a href="/media-player/">Media Player</a><a href="/key-studio/">Key Studio</a><a href="/vdd/">Virtual Display Driver</a><a href="/firmware-kit/">Firmware Kit</a></nav>
+      </details>
+      <nav class="actions" aria-label="サポートメニュー">
+        <a class="language" href="/vdd/en/" lang="en" hreflang="en"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-5 5-5 15 0 20 5-5 5-15 0-20Z"/></svg> English</a>
+        <button id="theme" type="button" hidden aria-label="ダークモード" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM2 12h2m16 0h2M12 2v2m0 16v2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
       </nav>
     </div>
-    <div class="shell footer-meta"><p>© 2026 8796n · nyan Real</p></div>
+  </header>
+  <main id="main" class="article">
+    <a class="back" href="../">← 製品一覧へ</a>
+    <div class="product-columns">
+      <div class="product-intro">
+        <p class="eyebrow">Windows 11 24H2 以降 · x64 · オープンソース</p>
+        <h1>Virtual Display Driver</h1>
+        <p class="lead">物理モニターを増やさずに、Windows に作業用の画面を追加できます。Spatial Wall からも、付属のコマンドラインツールからも操作できます。</p>
+      </div>
+      <nav class="contents" aria-label="目的から探す"><h2>目的から探す</h2><a href="#requirements">この PC に導入できるか確認する</a><a href="#setup">ドライバーを入手して画面を追加する</a><a href="#support">画面が増えないとき・削除したいとき</a></nav>
+      <article>
+        <h2 id="requirements">この PC に導入できるか確認する</h2>
+        <p>公開中の v0.1.0 はプレビュー版です。Windows 11 24H2（ビルド 26100）以降の x64 PC が必要です。</p>
+        <div class="callout warning">
+          <p><strong>インストールすると、PC が信頼する証明書が増えます。</strong> このドライバーの自己署名証明書が、Windows の「信頼されたルート証明機関」と「信頼された発行元」に追加されます。同じ鍵で署名されたほかのソフトウェアもこの PC で信頼されます。この変更を許容できる場合にだけ導入してください。</p>
+        </div>
+
+        <h2 id="setup">ドライバーを入手して画面を追加する</h2>
+        <p>VDD の配布ページで注意事項を読み、インストーラー（EXE）かポータブル版（ZIP）を選びます。どちらも同じドライバーを含みます。ZIP を選んだ場合は展開し、管理者権限の PowerShell で <code>.\install.ps1</code> を実行します。</p>
+        <div class="product-actions">
+          <a class="button primary" href="https://github.com/8796n/nyan-real-vdd/releases/tag/v0.1.0">VDD v0.1.0 の配布ページ</a>
+          <a class="button" href="https://github.com/8796n/nyan-real-vdd/blob/main/README.ja.md">導入・利用手順</a>
+        </div>
+        <p>導入後は <a href="../spatial-wall/virtual-display/#windows">Spatial Wall で仮想画面を追加</a>できます。単体で使う場合は、付属の <code>nyanvddctl.exe</code> で画面を追加・削除します。</p>
+
+        <h2 id="support">画面が増えないとき・削除したいとき</h2>
+        <p><code>nyanvddctl.exe status</code> でドライバーの状態を、<code>nyanvddctl.exe list</code> で追加済みの画面を確認できます。不具合は Windows のバージョン、導入方法、表示されたエラーを添えて <a href="https://github.com/8796n/nyan-real-vdd/issues">VDD の GitHub Issues</a> へお知らせください。投稿は公開されます。</p>
+        <p>ドライバーと証明書を削除するには、インストーラー版は Windows の「インストールされているアプリ」からアンインストールします。ポータブル版は管理者権限の PowerShell で <code>.\uninstall.ps1 -RemoveCert</code> を実行してください。</p>
+      </article>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <nav aria-label="関連情報"><a href="/">すべての製品</a><a href="#support">問い合わせ</a><a href="https://github.com/8796n/nyan-real-vdd">VDD · GitHub</a></nav>
+      <div class="credit">© 2026 nyan Real <span></span></div>
+    </div>
   </footer>
 </body>
 </html>
