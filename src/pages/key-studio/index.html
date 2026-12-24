@@ -5,41 +5,32 @@ og_title: Key Studio by nyan Real
 og_description: キーボードやフットスイッチの割り当てをブラウザーから変更できます。
 og_image: https://support.nyanreal.jp/assets/key-studio-ogp.jpg
 ---
-  <main class="article">
+  <main id="main" class="article">
     <a class="back" href="../">← 製品一覧へ</a>
-    <p class="eyebrow">Key Studio by nyan Real</p>
+    <p class="eyebrow">PC 版 Chrome / Edge · USB 接続</p>
     <h1>Key Studio</h1>
-    <img class="wall-visual key-studio-visual" src="../assets/key-studio-hero.webp" width="1200" height="630" fetchpriority="high" alt="400-SKB075 / MK321UとKey Studioの猫のキートップロゴ">
-    <p class="lead">SANWA / PCsensorの対応キーボードやフットスイッチをUSBで接続し、キーやペダルの割り当てを変更するブラウザー用設定ツールです。インストールは不要です。</p>
+    <p class="lead">SANWA / PCsensor のキーボードやフットスイッチで、キーやペダルに割り当てる操作をブラウザーから変更できます。インストールは不要です。</p>
     <div class="actions">
-      <a class="button primary" href="https://key.nyanreal.jp/">Key Studioを開く</a>
-      <a class="button" href="https://github.com/8796n/nyan-real-support/issues/new?template=key-studio.yml">不具合・問い合わせ</a>
+      <a class="button primary" href="https://key.nyanreal.jp/">Key Studio を開く</a>
     </div>
+    <img class="wall-visual key-studio-visual" src="../assets/key-studio-hero.webp" width="1200" height="630" fetchpriority="high" alt="400-SKB075 / MK321UとKey Studioの猫のキートップロゴ">
 
-    <p><a href="https://blog.8796.jp/8796kanri/2026/10/key-studio-by-nyan-real%e3%82%92%e9%96%8b%e7%99%ba%e3%81%97%e3%81%9f%e8%a9%b1.html">紹介記事：Key Studio by nyan Realを開発した話</a></p>
+    <h2 id="devices">自分の機器で使えるか確認する</h2>
+    <p>対応機器には 400-SKB075、MK321BT、400-MA214BK があります。使える機能は機種とファームウェアによって異なります。機器をつなぐ前の画面で、対応機能と実機での確認状況を調べられます。</p>
+    <p>機器が手元にないときは［デモを試す］を選んでください。初回はブラウザーの優先言語に合わせて表示されます。左側の「表示言語 / Language」で日本語と英語を切り替えられます。</p>
 
-    <h2>利用環境と対応機器</h2>
-    <p>日本語と英語に対応します。初回はブラウザーの優先言語に合わせて表示し、左側の「表示言語 / Language」から切り替えられます。</p>
-    <p>PC版のChromeまたはEdgeと、USB接続した対応機器を使用します。Bluetooth対応モデルも設定時はUSBで接続してください。</p>
-    <p>対応機器には400-SKB075、MK321BT、400-MA214BKがあります。機種ごとの対応機能や検証状況は、Key Studioの接続前の画面で確認できます。</p>
-
-    <h2>設定できること</h2>
-    <ul>
-      <li>キーやペダルごとに、キーボード操作、マウス操作、文字列、メディア操作を割り当て。</li>
-      <li>対応機器のLED設定と、レイヤーの追加・削除。</li>
-      <li>設定ファイルのエクスポートとインポート。</li>
-    </ul>
-    <p>利用できる機能は機種とファームウェアによって異なります。機器を接続せずにDEMOで画面を試すこともできます。</p>
-
-    <h2>使い方</h2>
+    <h2 id="setup">キーやペダルの割り当てを変える</h2>
     <ol>
-      <li>「機器を接続」から機器を選び、本体の設定を読み込みます。</li>
-      <li>変更したいキーやペダルを選び、割り当てを設定します。</li>
-      <li>「本体に書き込む」で変更を保存します。</li>
+      <li>PC 版の Chrome または Edge で Key Studio を開き、機器を USB ケーブルで接続します。Bluetooth 対応機種も設定時は USB 接続が必要です。</li>
+      <li>［機器を接続］を押して一覧から機器を選ぶと、現在の設定が読み込まれます。</li>
+      <li>変更するキーやペダルを選び、キーボード操作、マウス操作、文字列の入力、メディア操作のいずれかを割り当てます。</li>
+      <li>［本体に書き込む］を押します。書き込み後に設定がもう一度読み込まれ、結果を確認できます。</li>
     </ol>
-    <p>設定データの読み書きはブラウザーとUSB接続した機器の間で行います。設定データをサーバーへ送信しません。</p>
+    <p>対応機種では LED の設定やレイヤーの追加・削除もできます。設定はファイルに書き出したり、ファイルから読み込んだりできます。ブラウザーは USB 経由で機器と直接通信し、設定データをサーバーに送りません。</p>
 
-    <h2>不具合・問い合わせ</h2>
-    <p>不具合、使い方の質問、機器の動作報告や機能の要望は、<a href="https://github.com/8796n/nyan-real-support/issues/new?template=key-studio.yml">GitHub IssuesのKey Studio用フォーム</a>からお知らせください。機種名、分かればファームウェア、OSとブラウザー、起きたことを記入してください。</p>
-    <p>投稿にはGitHubアカウントが必要です。内容と添付画像は公開されるため、設定した文字列など、公開したくない情報は含めないでください。</p>
+    <h2 id="support">機器が見つからないとき・問い合わせるとき</h2>
+    <p>PC 版の Chrome または Edge を使用し、データ通信に対応した USB ケーブルで接続しているか確認してください。</p>
+    <p>使い方の質問、不具合、動作報告、機能の要望は <a href="https://github.com/8796n/nyan-real-support/issues/new?template=key-studio.yml">Key Studio 専用の問い合わせフォーム</a>で受け付けています。機種名、分かればファームウェアの版、OS とブラウザー、試した操作と結果を記入してください。</p>
+    <p>投稿には GitHub アカウントが必要です。本文と添付画像は公開されます。キーに登録した文字列など、公開したくない情報を含めないでください。</p>
+    <p><a href="https://blog.8796.jp/8796kanri/2026/10/key-studio-by-nyan-real%e3%82%92%e9%96%8b%e7%99%ba%e3%81%97%e3%81%9f%e8%a9%b1.html">Key Studio by nyan Real を開発した話</a></p>
   </main>

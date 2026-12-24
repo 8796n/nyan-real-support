@@ -29,35 +29,37 @@
     </nav>
   </header>
 
-  <main class="article">
+  <main id="main" class="article">
     <a class="back" href="../../en/">← All products</a>
-    <p class="eyebrow">nyan Real / Firmware Kit</p>
+    <p class="eyebrow">XREAL Air family · MOKIN docks</p>
     <h1>Firmware Kit</h1>
-    <p class="lead">Build verified, modified images locally from official firmware for display glasses and peripherals. The kit includes display and audio changes for use with Spatial Wall and peripheral compatibility fixes. It can also be used independently.</p>
-    <div class="actions">
-      <a class="button primary" href="https://github.com/8796n/nyan-real-firmware-kit/blob/main/README.en.md">Setup and usage</a>
-      <a class="button" href="https://github.com/8796n/nyan-real-firmware-kit/issues">Bug reports and hardware results</a>
+    <p class="lead">Build and verify a modified image on your computer using your own copy of the official firmware. The kit offers display and audio changes for glasses and a compatibility fix for docks. It works independently of Spatial Wall.</p>
+
+    <h2 id="devices">What you can change on each device</h2>
+    <ul>
+      <li><strong>XREAL Air (first generation), Air 2 and Air 2 Pro</strong> support native RGB output, 720p input, Full-SBS at 90 Hz and automatic switching to DP audio when there is no USB data connection. The first-generation Air also supports 1920×1200 output.</li>
+      <li><strong>MOKIN docks with the UC6101B chip</strong> can use an image that improves Nintendo Switch 2 compatibility. The kit generates the image only. It cannot write it to the dock.</li>
+    </ul>
+    <div class="callout warning">
+      <p><strong>Do not flash a first-generation XREAL Air if you use it with Nebula on Beam Pro.</strong> With this modification, Nebula cannot get past the startup screen.</p>
+      <p>Firmware Kit is an unofficial tool with no manufacturer affiliation. A failed write can leave your device unable to boot. Switching to RGB increases power consumption and is expected to generate more heat.</p>
     </div>
 
-    <h2>Introduction articles</h2>
+    <h2 id="setup">Before you get the kit</h2>
+    <p>Supply your own official firmware and keep a separate copy for recovery. The project does not distribute official or modified firmware or provide instructions for obtaining official files.</p>
+    <p>Building images requires Python 3.10 or later on Windows, macOS or Linux. Hardware flashing has been verified on Windows. Read the GitHub README for model-specific warnings, required files, instructions and test coverage.</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/8796n/nyan-real-firmware-kit/blob/main/README.en.md">Firmware Kit setup and usage</a>
+    </div>
+
+    <h2 id="support">If something goes wrong</h2>
+    <p>For XREAL Air models, see the sections on restoring stock firmware and troubleshooting in the README. You can <a href="https://github.com/8796n/nyan-real-firmware-kit/issues">report an issue or share test results with Firmware Kit</a> on GitHub. Include your model, OS, steps and any errors. Reports are public. Do not attach firmware files.</p>
+
+    <h2 id="articles">Read about the modifications</h2>
     <ul>
       <li><a href="https://blog.8796.jp/8796kanri/2026/08/xreal-air%E3%82%92%E5%BE%B9%E5%BA%95%E7%9A%84%E3%81%AB%E6%94%B9%E9%80%A0%E3%81%97%E3%81%9F%E8%A9%B1.html">A deep dive into modifying XREAL Air (Japanese)</a></li>
       <li><a href="https://blog.8796.jp/8796kanri/2026/08/xreal-air-2-air-2-pro%e3%82%92%e5%be%b9%e5%ba%95%e7%9a%84%e3%81%ab%e6%94%b9%e9%80%a0%e3%81%97%e3%80%81air%e3%82%82rgb%e5%8c%96%e3%81%97%e3%81%9f%e8%a9%b1.html">Modifying XREAL Air 2 / Air 2 Pro and bringing RGB to Air (Japanese)</a></li>
     </ul>
-
-    <h2>Supported devices and requirements</h2>
-    <ul>
-      <li>XREAL Air (gen 1) / Air 2 / Air 2 Pro: native RGB output, 720p input, Full-SBS at 90 Hz and automatic DP audio without USB data. First-generation Air also supports 1920×1200 output.</li>
-      <li>MOKIN UC6101B docks: compatibility fixes for Nintendo Switch 2. The builder generates an image only; it does not flash the dock.</li>
-    </ul>
-    <p>Requires Python 3.10 or later. Image builders run on Windows, macOS and Linux. Hardware flashing has been verified on Windows. See the README for model-specific instructions and verification scope.</p>
-
-    <h2>Before using the kit</h2>
-    <div class="callout warning">
-      <p>This is an unofficial project with no manufacturer affiliation. A failed firmware write can leave your device unable to boot. Understand the risks and read the README warnings before using the kit.</p>
-      <p>Neither official nor modified firmware is distributed, and instructions for obtaining official files are not provided. Keep a separate copy of your official files for recovery.</p>
-      <p>Do not flash first-generation XREAL Air if you use it with Nebula on Beam Pro: this build prevents it from proceeding past the startup screen. RGB output increases power consumption and is expected to increase heat.</p>
-    </div>
   </main>
 
   <footer class="site-footer">

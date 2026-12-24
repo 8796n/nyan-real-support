@@ -2,15 +2,27 @@ title: Virtual Display Driver | nyan Real Support
 description: Setup and support information for nyan Real Virtual Display Driver.
 alt: vdd/
 ---
-  <main class="article">
+  <main id="main" class="article">
     <a class="back" href="../../en/">← All products</a>
-    <p class="eyebrow">Windows 11 24H2+ · Open source</p>
+    <p class="eyebrow">Windows 11 24H2 or later · x64 · Open source</p>
     <h1>Virtual Display Driver</h1>
-    <p class="lead">Adds scriptable virtual displays to Windows. It can be used by Spatial Wall or independently through its command-line tool.</p>
-    <div class="actions">
-      <a class="button primary" href="https://github.com/8796n/nyan-real-vdd">Setup and usage</a>
-      <a class="button" href="https://github.com/8796n/nyan-real-vdd/issues">Get support</a>
+    <p class="lead">Add extra screens to Windows without buying more monitors. Control them from Spatial Wall or use the included command-line tool on its own.</p>
+
+    <h2 id="requirements">Check your PC before installing</h2>
+    <p>VDD v0.1.0 is a pre-release for x64 PCs running Windows 11 24H2 (build 26100) or later. It does not run on ARM64.</p>
+    <div class="callout warning">
+      <p><strong>Installation changes which software your PC trusts.</strong> It adds the driver’s self-signed certificate to the Windows Trusted Root Certification Authorities and Trusted Publishers stores. Your PC will also trust other software signed with the same key. Install only if you accept this change.</p>
     </div>
-    <h2>Before installing</h2>
-    <div class="callout warning"><p>There is currently no general-purpose installer on GitHub Releases. The self-signed build described in the README adds a certificate to the Windows trust store. Review the instructions and warnings before installing it.</p></div>
+
+    <h2 id="setup">Get the driver and add a screen</h2>
+    <p>Read the warnings on the VDD release page and choose the installer (EXE) or the portable package (ZIP). Both contain the same driver. For the ZIP, extract the files and run <code>.\install.ps1</code> in PowerShell as an administrator.</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/8796n/nyan-real-vdd/releases/tag/v0.1.0">VDD v0.1.0 release page</a>
+      <a class="button" href="https://github.com/8796n/nyan-real-vdd">Setup and usage</a>
+    </div>
+    <p>Once installed, <a href="../../spatial-wall/en/virtual-display/#windows">add a virtual screen in Spatial Wall</a>. To use VDD independently, run the included <code>nyanvddctl.exe</code> tool to add or remove screens.</p>
+
+    <h2 id="support">Troubleshoot a missing screen or remove the driver</h2>
+    <p>Run <code>nyanvddctl.exe status</code> to check the driver, then <code>nyanvddctl.exe list</code> to see which screens you’ve added. If you need help, include your Windows version, installation method and any error message in a <a href="https://github.com/8796n/nyan-real-vdd/issues">VDD issue on GitHub</a>. Reports are public.</p>
+    <p>To remove the driver and certificate, uninstall the EXE version from Installed apps in Windows. For the portable version, run <code>.\uninstall.ps1 -RemoveCert</code> in PowerShell as an administrator.</p>
   </main>

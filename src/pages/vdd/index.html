@@ -2,15 +2,27 @@ title: Virtual Display Driver | nyan Real サポート
 description: nyan Real Virtual Display Driverの導入・利用情報。
 alt: vdd/en/
 ---
-  <main class="article">
+  <main id="main" class="article">
     <a class="back" href="../">← 製品一覧へ</a>
-    <p class="eyebrow">Windows 11 24H2以降 · Open source</p>
+    <p class="eyebrow">Windows 11 24H2 以降 · x64 · オープンソース</p>
     <h1>Virtual Display Driver</h1>
-    <p class="lead">Windowsへプログラムから制御できる仮想ディスプレイを追加します。<br>Spatial&nbsp;Wallからも、単体のツールからも利用できます。</p>
-    <div class="actions">
-      <a class="button primary" href="https://github.com/8796n/nyan-real-vdd/blob/main/README.ja.md">導入・利用手順</a>
-      <a class="button" href="https://github.com/8796n/nyan-real-vdd/issues">問い合わせる</a>
+    <p class="lead">物理モニターを増やさずに、Windows に作業用の画面を追加できます。Spatial Wall からも、付属のコマンドラインツールからも操作できます。</p>
+
+    <h2 id="requirements">この PC に導入できるか確認する</h2>
+    <p>公開中の v0.1.0 はプレビュー版です。Windows 11 24H2（ビルド 26100）以降の x64 PC が必要です。ARM64 では利用できません。</p>
+    <div class="callout warning">
+      <p><strong>インストールすると、PC が信頼する証明書が増えます。</strong> このドライバーの自己署名証明書が、Windows の「信頼されたルート証明機関」と「信頼された発行元」に追加されます。同じ鍵で署名されたほかのソフトウェアもこの PC で信頼されます。この変更を許容できる場合にだけ導入してください。</p>
     </div>
-    <h2>利用前の確認</h2>
-    <div class="callout warning"><p>現在、GitHub Releasesに一般向けインストーラーはありません。READMEにある自己署名版は証明書をWindowsの信頼ストアへ追加します。手順と注意事項を確認してから導入してください。</p></div>
+
+    <h2 id="setup">ドライバーを入手して画面を追加する</h2>
+    <p>VDD の配布ページで注意事項を読み、インストーラー（EXE）かポータブル版（ZIP）を選びます。どちらも同じドライバーを含みます。ZIP を選んだ場合は展開し、管理者権限の PowerShell で <code>.\install.ps1</code> を実行します。</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/8796n/nyan-real-vdd/releases/tag/v0.1.0">VDD v0.1.0 の配布ページ</a>
+      <a class="button" href="https://github.com/8796n/nyan-real-vdd/blob/main/README.ja.md">導入・利用手順</a>
+    </div>
+    <p>導入後は <a href="../spatial-wall/virtual-display/#windows">Spatial Wall で仮想画面を追加</a>できます。単体で使う場合は、付属の <code>nyanvddctl.exe</code> で画面を追加・削除します。</p>
+
+    <h2 id="support">画面が増えないとき・削除したいとき</h2>
+    <p><code>nyanvddctl.exe status</code> でドライバーの状態を、<code>nyanvddctl.exe list</code> で追加済みの画面を確認できます。不具合は Windows のバージョン、導入方法、表示されたエラーを添えて <a href="https://github.com/8796n/nyan-real-vdd/issues">VDD の GitHub Issues</a> へお知らせください。投稿は公開されます。</p>
+    <p>ドライバーと証明書を削除するには、インストーラー版は Windows の「インストールされているアプリ」からアンインストールします。ポータブル版は管理者権限の PowerShell で <code>.\uninstall.ps1 -RemoveCert</code> を実行してください。</p>
   </main>

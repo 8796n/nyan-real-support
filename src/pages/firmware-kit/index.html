@@ -2,33 +2,35 @@ title: Firmware Kit | nyan Real サポート
 description: nyan Real Firmware Kitは、XREAL Air系メガネや周辺機器の公式ファームウェアを手元で改修するツールです。対応機器、利用手順、紹介記事をご案内します。
 alt: firmware-kit/en/
 ---
-  <main class="article">
+  <main id="main" class="article">
     <a class="back" href="../">← 製品一覧へ</a>
-    <p class="eyebrow">nyan Real / Firmware Kit</p>
+    <p class="eyebrow">XREAL Air シリーズ · MOKIN ドック</p>
     <h1>Firmware Kit</h1>
-    <p class="lead">メガネ型ディスプレイや周辺機器の公式ファームウェアを、手元で検証付きイメージへ改修するツールです。Spatial&nbsp;Wallでの利用に向けた表示・音声の改修や、周辺機器の互換性修正を収録し、単体でも利用できます。</p>
-    <div class="actions">
-      <a class="button primary" href="https://github.com/8796n/nyan-real-firmware-kit/blob/main/README.md">導入・利用手順</a>
-      <a class="button" href="https://github.com/8796n/nyan-real-firmware-kit/issues">不具合・動作報告</a>
+    <p class="lead">手元の公式ファームウェアから、メガネの表示や音声、ドックの互換性を変更したイメージを作り、結果を検証できます。Spatial Wall を使わずに単体でも利用できます。</p>
+
+    <h2 id="devices">機種ごとにできること</h2>
+    <ul>
+      <li><strong>XREAL Air（第1世代）/ Air 2 / Air 2 Pro</strong> はネイティブ RGB 表示、720p 入力、Full-SBS 90 Hz、USB データ通信がないときの DP 音声への自動切り替えに対応します。第1世代の Air は 1920×1200 表示も利用できます。</li>
+      <li><strong>MOKIN UC6101B 搭載ドック</strong> は Nintendo Switch 2 との互換性を改善するイメージを生成できます。ドックに書き込む機能は含まれていません。</li>
+    </ul>
+    <div class="callout warning">
+      <p><strong>Beam Pro の Nebula で第1世代の XREAL Air を使う方は、書き換えないでください。</strong> 改修後は Nebula が起動画面から先へ進めなくなります。</p>
+      <p>Firmware Kit はメーカーと関係のない非公式ツールです。書き込みに失敗すると機器が起動しなくなるおそれがあります。メガネを RGB 表示に変更すると消費電力が増え、発熱も増えると見込まれます。</p>
     </div>
 
-    <h2>紹介記事</h2>
+    <h2 id="setup">ツールを入手する前に</h2>
+    <p>公式ファームウェアはご自身で用意し、復旧用に元のファイルを別の場所にも保管してください。公式・改修済みファームウェアの配布や、公式ファイルの入手方法の案内は行っていません。</p>
+    <p>イメージの生成には Windows、macOS、Linux のいずれかと Python 3.10 以降が必要です。実機への書き込みは Windows で確認しています。GitHub の README で、機種ごとの注意事項、対応するファイル、手順と検証範囲を確認してください。</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/8796n/nyan-real-firmware-kit/blob/main/README.md">Firmware Kit の導入・利用手順</a>
+    </div>
+
+    <h2 id="support">うまくいかないとき</h2>
+    <p>XREAL Air シリーズの復旧方法は README の「純正へ戻す」「うまくいかなかったとき」の項目をご覧ください。不具合や動作確認の結果は、機種、OS、試した手順、エラーの内容を添えて <a href="https://github.com/8796n/nyan-real-firmware-kit/issues">Firmware Kit の GitHub Issues</a> へお知らせください。投稿は公開されます。ファームウェア本体は添付しないでください。</p>
+
+    <h2 id="articles">改修内容を詳しく読む</h2>
     <ul>
       <li><a href="https://blog.8796.jp/8796kanri/2026/08/xreal-air%E3%82%92%E5%BE%B9%E5%BA%95%E7%9A%84%E3%81%AB%E6%94%B9%E9%80%A0%E3%81%97%E3%81%9F%E8%A9%B1.html">XREAL Airを徹底的に改造した話</a></li>
       <li><a href="https://blog.8796.jp/8796kanri/2026/08/xreal-air-2-air-2-pro%e3%82%92%e5%be%b9%e5%ba%95%e7%9a%84%e3%81%ab%e6%94%b9%e9%80%a0%e3%81%97%e3%80%81air%e3%82%82rgb%e5%8c%96%e3%81%97%e3%81%9f%e8%a9%b1.html">XREAL Air 2 / Air 2 Proを徹底的に改造し、AirもRGB化した話</a></li>
     </ul>
-
-    <h2>対応機器と利用環境</h2>
-    <ul>
-      <li>XREAL Air（第1世代）/ Air 2 / Air 2 Pro：native RGB表示、720p入力、Full-SBS 90 Hz、USBデータがない接続での自動DP音声などに対応します。第1世代Airでは1920×1200表示も利用できます。</li>
-      <li>MOKIN UC6101B搭載ドック：Nintendo Switch 2との互換性修正を収録します。イメージの生成のみで、書き込み機能は含みません。</li>
-    </ul>
-    <p>Python 3.10以降を使用します。イメージの生成はWindows / macOS / Linuxに対応し、実機への書き込みを検証したOSはWindowsです。機種ごとの手順と検証範囲はREADMEを確認してください。</p>
-
-    <h2>利用前の確認</h2>
-    <div class="callout warning">
-      <p>メーカーとは関係のない非公式な改修です。書き換えに失敗すると機器が起動しなくなる可能性があります。リスクを理解し、READMEの注意事項を確認してから利用してください。</p>
-      <p>公式・改修済みのファームウェアは配布せず、公式ファイルの入手方法も案内しません。手元の公式ファイルは復旧用に別の場所にも保管してください。</p>
-      <p>XREAL Air（第1世代）をBeam ProのNebulaで使う場合は書き換えないでください。このビルドでは起動画面から先へ進まなくなります。RGB化により消費電力が増え、発熱も増えると想定されます。</p>
-    </div>
   </main>

@@ -31,43 +31,34 @@
     </nav>
   </header>
 
-  <main class="article">
+  <main id="main" class="article">
     <a class="back" href="../../en/">← All products</a>
-    <p class="eyebrow">Key Studio by nyan Real</p>
+    <p class="eyebrow">Desktop Chrome / Edge · USB</p>
     <h1>Key Studio</h1>
-    <img class="wall-visual key-studio-visual" src="../../assets/key-studio-hero.webp" width="1200" height="630" fetchpriority="high" alt="400-SKB075 / MK321U and the Key Studio cat keycap logo">
-    <p class="lead">Connect a supported SANWA / PCsensor keyboard or foot switch over USB and change its key or pedal assignments in your browser. No installation is required.</p>
+    <p class="lead">Change what a key or pedal does on a supported SANWA or PCsensor keyboard or foot switch. Key Studio runs in your browser with no installation.</p>
     <div class="actions">
       <a class="button primary" href="https://key.nyanreal.jp/">Open Key Studio</a>
-      <a class="button" href="https://github.com/8796n/nyan-real-support/issues/new?template=key-studio.yml">Get support</a>
     </div>
+    <img class="wall-visual key-studio-visual" src="../../assets/key-studio-hero.webp" width="1200" height="630" fetchpriority="high" alt="400-SKB075 / MK321U and the Key Studio cat keycap logo">
 
-    <p><a href="https://blog.8796.jp/8796kanri/2026/10/key-studio-by-nyan-real%e3%82%92%e9%96%8b%e7%99%ba%e3%81%97%e3%81%9f%e8%a9%b1.html">Introduction and development story (Japanese)</a></p>
+    <h2 id="devices">Check your device</h2>
+    <p>Supported models include the 400-SKB075, MK321BT and 400-MA214BK. Features vary by model and firmware. Before connecting, check the welcome screen for available features and test results for your model.</p>
+    <p>Choose <strong>Try demo</strong> to explore without a device. Key Studio starts in your browser’s preferred language. Use <strong>Language</strong> in the sidebar to switch between English and Japanese.</p>
 
-    <h2>Requirements and supported devices</h2>
-    <p>Use desktop Chrome or Edge with a supported device connected over USB. Bluetooth models also need a USB connection for configuration.</p>
-    <p>The interface supports Japanese and English. The initial language follows your browser preference, and you can change it with “Language” in the sidebar.</p>
-    <p>Supported devices include the 400-SKB075, MK321BT and 400-MA214BK. The tool's welcome screen lists per-model features and verification status.</p>
-
-    <h2>Features</h2>
-    <ul>
-      <li>Assign keyboard actions, mouse actions, text or media controls to each key or pedal.</li>
-      <li>Configure LEDs and add or remove layers on supported devices.</li>
-      <li>Export and import settings files.</li>
-    </ul>
-    <p>Available features depend on the model and firmware. DEMO mode lets you try the interface without connecting a device.</p>
-
-    <h2>Getting started</h2>
+    <h2 id="setup">Change a key or pedal assignment</h2>
     <ol>
-      <li>Select your device with “Connect device” and read its current settings.</li>
-      <li>Select a key or pedal and edit its assignment.</li>
-      <li>Save your changes with “Write to device”.</li>
+      <li>Open Key Studio in desktop Chrome or Edge. Connect the device over USB, even if it supports Bluetooth.</li>
+      <li>Choose <strong>Connect device</strong> and select your device. Key Studio reads the current settings.</li>
+      <li>Select a key or pedal and assign a keyboard action, mouse action, text or media control.</li>
+      <li>Choose <strong>Write to device</strong>. Key Studio reads the settings again so you can check the result.</li>
     </ol>
-    <p>Settings are read and written directly between your browser and the device over USB. Your settings data is not sent to a server.</p>
+    <p>On supported models, you can also configure LEDs and add or remove layers. You can export settings to a file and import them again. Your browser communicates directly with the device over USB. It does not send your settings to a server.</p>
 
-    <h2>Bug reports and support</h2>
-    <p>Use the <a href="https://github.com/8796n/nyan-real-support/issues/new?template=key-studio.yml">Key Studio form on GitHub Issues</a> for bugs, usage questions, device compatibility reports and feature requests. Include your device model, firmware if known, OS and browser, and a description of what happened.</p>
-    <p>A GitHub account is required. Reports and attachments are public, so do not include private information, such as text stored in your key assignments.</p>
+    <h2 id="support">If your device is missing or you need help</h2>
+    <p>Check that you’re using desktop Chrome or Edge and a USB cable that supports data transfer.</p>
+    <p>Use the <a href="https://github.com/8796n/nyan-real-support/issues/new?template=key-studio.yml">Key Studio support form</a> for questions, bugs, device reports and feature requests. Include the device model, firmware version if known, OS and browser, what you tried and what happened.</p>
+    <p>You need a GitHub account to post. Reports and attachments are public. Leave out private information, including any text assigned to your keys.</p>
+    <p><a href="https://blog.8796.jp/8796kanri/2026/10/key-studio-by-nyan-real%e3%82%92%e9%96%8b%e7%99%ba%e3%81%97%e3%81%9f%e8%a9%b1.html">How we built Key Studio by nyan Real (Japanese)</a></p>
   </main>
 
   <footer class="site-footer">

@@ -12,3 +12,6 @@ contact_links:
   - name: Virtual Display Driver サポート / Support
     url: https://github.com/8796n/nyan-real-vdd/issues
     about: VDDの不具合・質問はこちら / Report VDD issues here
+  - name: Firmware Kit サポート / Support
+    url: https://github.com/8796n/nyan-real-firmware-kit/issues
+    about: Firmware Kitの質問・動作報告はこちら / Ask questions or report Firmware Kit issues
