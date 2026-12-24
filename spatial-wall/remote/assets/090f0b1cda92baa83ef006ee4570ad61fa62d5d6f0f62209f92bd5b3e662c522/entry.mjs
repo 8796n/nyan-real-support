@@ -8,6 +8,7 @@ import { mountDeviceFrame } from './device-frame.mjs';
 import { importProductKey } from './verify-ui.mjs';
 import { isIOS, supportsSecureRemote, supportsCodePairing, localNetworkPermission } from './browser-support.mjs';
 import { watchOffline } from './offline.mjs';
+import { watchInvitationNavigation } from './invitation-navigation.mjs';
 const SELECTED = 'spatial-wall.selected-pc.v2';
 // This phone's name in every PC's device list. Not a credential.
 const PHONE_NAME = 'spatial-wall.phone-name.v1';
@@ -48,6 +49,7 @@ const WORDS = {
     offlineUnavailable:'Offline files are not confirmed. Go online and reopen this page.',
     runtimeNotice:'Wasm licenses', boringNotice:'BoringSSL licenses',
     invalidLink:'This QR link is invalid. Show a new QR on your PC.',
+    expiredLink:'This QR code has expired. Scan the current QR code on your PC.',
     storeError:'Saved registrations cannot be read. Choose Remove all from this browser, then register again.',
     toolsError:'Could not load. Go online and reopen this page.',
     registering:'Registering…', connecting:'Connecting…', connected:'Connected.', cancelled:'Cancelled.',
@@ -94,6 +96,7 @@ const WORDS = {
     offlineUnavailable:'オフライン用ファイルの保存を確認できません。インターネットにつないで開き直してください。',
     runtimeNotice:'Wasmのライセンス', boringNotice:'BoringSSLのライセンス',
     invalidLink:'このQRのリンクは無効です。PCで新しいQRを表示してください。',
+    expiredLink:'このQRコードの有効期限が切れました。PCに表示中のQRコードを読み取ってください。',
     storeError:'登録を読み込めません。「このブラウザの登録をすべて削除」を押してから登録し直してください。',
     toolsError:'読み込めませんでした。インターネットに接続して開き直してください。',
     registering:'登録しています…', connecting:'接続しています…', connected:'接続しました。', cancelled:'キャンセルしました。',
@@ -140,7 +143,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   const wipe = values => { for (const device of values) device.secret.fill(0); };
   function listen(target, name, callback) { target.addEventListener(name, callback); listeners.push(() => target.removeEventListener(name, callback)); }
   function status(key) { if (!disposed) { message = key; $('status').textContent = text(key); } }
-  function current(op) { return !disposed && active === op && !op.abort.signal.aborted; }
+  function current(op) { return !disposed && active === op && !op.abort.signal.aborted && !navigation.changed(); }
   function clearInvitation() {
     invitation?.invite.fill(0); invitation = null; iosInvite = null; clearTimeout(invitationTimer);
   }
@@ -329,6 +332,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     render();
   }
   async function handoffApp() {
+    if (navigation.changed()) return;
     const op = active;
     if ($('handoff-app').disabled || $('handoff-app').hidden) return;
     if (op.appUrl && performance.now() < op.appExpiry) {
@@ -353,6 +357,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     render();
   }
   function select(device) {
+    if (navigation.changed()) return;
     if (active || copying || !supported || blocked || !productKey) return;
     if (knownPc() === device) { void register(true); return; }
     if (!codePairing && !device.certificateHash) { status('rescan'); return; }
@@ -361,6 +366,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     void connect(op, device).catch(() => { if (current(op)) cancel('failed'); });
   }
   async function register(qr) {
+    if (navigation.changed()) return;
     let password, result, endpoint, op;
     try {
       const host = qr ? invitation.host : $('host').value, portText = qr ? String(invitation.port) : $('port').value;
@@ -413,11 +419,13 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   }
   function dispose() {
     if (disposed) return;
-    cancel(); disposed = true; ++revision; clearInvitation(); wipe(devices); devices = [];
+    clearInvitation(); cancel(); disposed = true; ++revision; wipe(devices); devices = [];
     stopOffline?.();
     for (const remove of listeners) remove();
   }
   if (win.top !== win) { win.SpatialRemoteEntryLink?.(); status('embedded'); return { dispose }; }
+  const navigation = watchInvitationNavigation(win, dispose);
+  listeners.push(navigation.stop);
   const showTestFlight = /\biPhone\b/i.test(win.navigator.userAgent) && !!api.testFlightPublicLink;
   $('ios-beta').hidden = !showTestFlight;
   if (showTestFlight) $('ios-testflight').href = api.testFlightPublicLink;
@@ -444,7 +452,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     catch { blocked = true; status('storeError'); render(); }
   });
   listen($('ios-copy'),'click',async () => {
-    if (!ios || !iosInvite || disposed || $('ios-copy').hidden || $('ios-copy').disabled) return;
+    if (!ios || !iosInvite || disposed || $('ios-copy').hidden || $('ios-copy').disabled || navigation.changed()) return;
     copying = true; render();
     try {
       await win.navigator.clipboard.writeText(iosInvite);
@@ -453,13 +461,13 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     finally { copying = false; render(); }
   });
   listen($('ios-open'),'click',() => {
-    if (!ios || disposed || $('ios-open').disabled) return;
+    if (!ios || disposed || $('ios-open').disabled || navigation.changed()) return;
     // iOS custom schemes have no package binding. Only the public endpoint may travel here.
     const url = iosEndpoint ? `nyanreal://connect?host=${iosEndpoint.host}&port=${iosEndpoint.port}` : 'nyanreal://connect';
     iosInvite = null; status('iosOpening'); render(); win.location.assign(url);
   });
   listen($('open-app'),'click',() => {
-    if ($('open-app').disabled) return;
+    if ($('open-app').disabled || navigation.changed()) return;
     const url = androidIntent(invitation); clearInvitation(); cancel('app'); win.location.assign(url);
   });
   listen(win,'storage',event => {
@@ -473,6 +481,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   let hadLink = false, selection = null;
   try {
     const value = win.SpatialRemoteEntryLink(); hadLink = value !== null;
+    if (navigation.changed()) return { dispose };
     if (hadLink) {
       const parsed = await api.parsePairingLink(value);
       if (ios && !disposed) {
@@ -484,7 +493,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       if (invitation || iosInvite) invitationTimer = setTimeout(() => {
         const pending = !!invitation;
         clearInvitation();
-        if (pending && !active && !copying && !blocked) status('invalidLink');
+        if (pending && !active && !copying && !blocked) status('expiredLink');
         render();
       }, 60000);
     }

@@ -10,7 +10,7 @@ import re
 ROOT = Path(__file__).resolve().parents[2]
 LOADER = (
     'LICENSE', 'index.html', 'entry-capture.js', 'entry.css', 'entry.mjs',
-    'connection-data.mjs', 'device-store.mjs', 'pairing-client.mjs', 'pairing.mjs',
+    'invitation-navigation.mjs', 'connection-data.mjs', 'device-store.mjs', 'pairing-client.mjs', 'pairing.mjs',
     'device-frame.mjs', 'device-connection.mjs', 'ui-frame.mjs', 'frame-bridge.js',
     'frame.js', 'frame.html', 'frame-source.mjs', 'identity.mjs', 'transport.mjs',
     'verify-ui.mjs', 'browser-support.mjs', 'pinned-transport.mjs', 'offline.mjs', 'service-worker.js.in', 'product-key.pem',

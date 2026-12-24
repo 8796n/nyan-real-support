@@ -15,21 +15,23 @@ SOURCE_ASSETS = (
     'entry-capture.js', 'entry.css', 'entry.mjs', 'connection-data.mjs', 'device-store.mjs',
     'pairing-client.mjs', 'pairing.mjs', 'device-frame.mjs', 'device-connection.mjs', 'ui-frame.mjs',
     'frame-bridge.js', 'frame.js', 'frame.html', 'frame-source.mjs', 'identity.mjs', 'transport.mjs', 'verify-ui.mjs',
-    'browser-support.mjs', 'pinned-transport.mjs', 'offline.mjs', 'product-key.pem', 'LICENSE',
+    'browser-support.mjs', 'pinned-transport.mjs', 'invitation-navigation.mjs', 'offline.mjs', 'product-key.pem', 'LICENSE',
 )
 GENERATED = ('pairing-core.mjs', 'pairing-core.wasm', 'remote-pairing-wasm.txt', 'boringssl.txt')
 ICON_ASSETS = ('icon-192.png', 'icon-512.png')
-FORMAT = 'spatial-wall.loader.v4'
-PREVIOUS_FORMAT = 'spatial-wall.loader.v3'
+FORMAT = 'spatial-wall.loader.v5'
 LEGACY_FORMAT = 'spatial-wall.loader.v2'
 
 def immutable_asset_names(format_name):
     if format_name == FORMAT:
         return SOURCE_ASSETS + GENERATED + ICON_ASSETS
     # Identify only complete previous inventories when replacing a published or staged release.
-    if format_name in (PREVIOUS_FORMAT, LEGACY_FORMAT):
-        previous = tuple(name for name in SOURCE_ASSETS if name != 'pinned-transport.mjs') + GENERATED
-        return previous + ICON_ASSETS if format_name == PREVIOUS_FORMAT else previous
+    v4 = tuple(name for name in SOURCE_ASSETS if name != 'invitation-navigation.mjs') + GENERATED
+    if format_name == 'spatial-wall.loader.v4':
+        return v4 + ICON_ASSETS
+    if format_name in ('spatial-wall.loader.v3', LEGACY_FORMAT):
+        previous = tuple(name for name in v4 if name != 'pinned-transport.mjs')
+        return previous if format_name == LEGACY_FORMAT else previous + ICON_ASSETS
     raise ValueError('Unknown loader manifest format')
 
 def digest(data):
