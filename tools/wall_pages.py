@@ -10,6 +10,7 @@ import re
 from string import Template
 
 from wall_icons import icon
+from wall_releases import download_page, history, load_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -48,11 +49,13 @@ ALIASES = {
     "setup": "インストール 初回起動 設定 許可 画面収録 初めて Windows macOS Linux Raspberry Pi install setup permissions screen recording",
     "trial": "試用 開始 14日 購入済みライセンスを登録する 購入登録 QR 画像 PNG 買い切り BOOTH register a purchased license",
     "features#displays": "配置 画面 並べ替え 距離 Display Wall layout arrange screens",
-    "features#audio": "音声 音の方向 拡張機能 Chrome Edge Audio Wall extension",
+    "features#audio": "音声 音の方向 拡張機能 Chrome Edge Audio Wall extension labwc パッチ patch",
     "features#phone": "スマホ リモートデスクトップ メガネブリッジ RDP Android iPhone glasses bridge phone",
     "features#controls": "ボタン 操作 ショートカット 視点ポインタ VR Bridge SteamVR Stream Deck pointer",
     "features": "使い方 機能 how to",
     "download": "ファイル ダウンロード 更新 版 入手 インストーラー 配布 ZIP deb release installer update download",
+    "download#updates": "更新履歴 リリースノート 変更点 release notes changelog",
+    "download#pi": "Raspberry Pi 配布保留 OS 不具合 Pi release on hold",
     "contact": "問い合わせ用情報をコピー バージョン情報 不具合 質問 購入前 報告 copy support information help GitHub Issues",
     "contact#orders": "注文 再送 ライセンスが届かない 未着 shop order BOOTH resend",
 }
@@ -104,6 +107,8 @@ class SearchText(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if self.topic == "manual" and tag == "h2":
             self.key = "manual#" + dict(attrs)["id"]
+        elif self.topic == "download" and tag == "h2" and dict(attrs).get("id") == "updates":
+            self.key = "download#updates"
 
     def handle_data(self, data):
         self.text.setdefault(self.key, []).append(data)
@@ -114,7 +119,7 @@ class SearchText(HTMLParser):
 
 
 class Site:
-    def __init__(self, lang, bundle, products):
+    def __init__(self, lang, bundle, products, releases):
         self.lang = lang
         self.other = "en" if lang == "ja" else "ja"
         self.products = products
@@ -122,6 +127,8 @@ class Site:
         self.pages = bundle["articles"]
         if bundle["format"] != 1 or bundle["language"] != lang or set(self.pages) != set(PAGES) - {"index"}:
             raise ValueError(f"Invalid Spatial Wall article bundle: {lang}")
+        download = self.pages["download"]
+        download["body"] = download_page(download["body"], releases, lang)
         self.labels = {k: v["title"] for k, v in self.pages.items()}
         for topic, a in self.pages.items():
             self.labels.update({topic + "#" + k: title for k, title in a["headings"].items()})
@@ -269,9 +276,10 @@ class Site:
 
 def generated(products):
     editions = {}
+    releases = history(load_catalog())
     for lang in ("ja", "en"):
         source = SRC / "spatial-wall" / (lang + ".json")
-        editions[lang] = Site(lang, json.loads(source.read_text(encoding="utf-8")), products)
+        editions[lang] = Site(lang, json.loads(source.read_text(encoding="utf-8")), products, releases)
     ja, en = editions.values()
     if ja.version != en.version or ja.labels.keys() != en.labels.keys():
         raise ValueError("日英で対象版または記事・見出しIDが一致しません")

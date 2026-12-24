@@ -82,6 +82,8 @@ async function check(page, lang, scheme) {
 
   const cases = [
     ["1 Pro+", "devices"], ["VDD", "virtual-display"], ["QR", "qr"],
+    [lang === "ja" ? "更新履歴" : "release notes", "download"],
+    [lang === "ja" ? "labwc パッチ" : "labwc patch", "features"],
     ["表示する画面なし", "no-picture"], ["仮想ディスプレイ", "virtual-display"],
     ["Windows 映らない", "no-picture"], ["macOS black screen", "no-picture"],
     ["スマホからの操作を受け付ける", "qr"], ["Accept remote control from a phone", "qr"],

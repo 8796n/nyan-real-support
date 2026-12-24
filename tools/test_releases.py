@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import release_catalog as cli
+import wall_pages
 import wall_releases as releases
 
 
@@ -45,6 +46,56 @@ def response(entry, draft=False):
 
 
 class ReleaseTest(unittest.TestCase):
+    def render(self, entries):
+        products = cli.read(wall_pages.SRC / "products.json")
+        with patch.object(wall_pages, "load_catalog", return_value={"spatial-wall": entries, "other": [{}]}):
+            return wall_pages.generated(products)
+
+    def test_empty_catalog_and_pi_hold(self):
+        pages = self.render([])
+        for path, html in pages.items():
+            self.assertNotIn("/releases/download/", html)
+            if path.endswith("download/index.html"):
+                en = "/en/" in path
+                self.assertIn("No desktop packages" if en else "初回リリースの準備中", html)
+                self.assertIn("on hold" if en else "配布を保留", html)
+                self.assertIn("https://github.com/8796n/nyan-real-labwc", html)
+                self.assertIn('id="updates"', html)
+
+    def test_downloads_and_notes_share_the_latest_verified_files(self):
+        latest = published("2.0.0")
+        older = published()
+        older["changes"] = [{"ja": "初回版", "en": "Initial release"}]
+        pages = self.render([latest, older])
+        for lang, prefix in [("ja", ""), ("en", "en/")]:
+            html = pages[f"spatial-wall/{prefix}download/index.html"]
+            self.assertNotIn("初回リリースの準備中", html)
+            self.assertNotIn("No desktop packages", html)
+            self.assertNotIn("/releases/latest", html)
+            self.assertNotIn("/download/spatial-wall-v1.0.0/", html)
+            self.assertIn(releases.sums_name(latest), html)
+            self.assertIn(older["changes"][0][lang], html)
+            self.assertIn(latest["changes"][0][lang], pages[f"assets/spatial-wall-search-{lang}.js"])
+            for pack in latest["packages"]:
+                os_name = releases.TARGETS[pack["target"]][0]
+                visible = html.split(f'<section data-os="{os_name}">')[1].split("</section>")[0]
+                for asset in pack["assets"]:
+                    url = releases.asset_link(latest, asset["name"])
+                    self.assertIn(url, visible)
+                    self.assertIn(asset["sha256"], visible)
+                    self.assertIn(str(asset["size"]) + " bytes", visible)
+            self.assertNotIn("/releases/download/", html.split('<section data-os="pi">')[1].split("</section>")[0])
+
+    def test_no_fallback_after_withdrawal_or_omission(self):
+        latest = published("2.0.0", ["windows", "macos-arm64"])
+        latest["withdrawn"]["windows"] = {"ja": "確認中", "en": "Under review"}
+        pages = self.render([latest, published()])
+        html = pages["spatial-wall/en/download/index.html"]
+        self.assertIn("Under review", html)
+        self.assertIn("macos-arm64.zip", html)
+        for forbidden in [".exe", "portable-x64.zip", "macos-x86_64.zip", "gnome1_amd64.deb"]:
+            self.assertNotIn(forbidden, html)
+
     def test_assembly_and_public_checksum_format(self):
         c = candidate()
         with tempfile.TemporaryDirectory() as folder:

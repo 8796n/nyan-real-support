@@ -150,6 +150,13 @@ article table {
 }
 article :is(th, td) { min-width: 8rem; padding: 10px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
 article th { background: var(--panel); }
+.package { margin: 14px 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; }
+.package > a { display: inline-block; color: var(--on); background: var(--teal); border-radius: 9px;
+  padding: 10px 14px; font-weight: 650; text-decoration: none; }
+.package > a:hover { background: var(--deep); }
+.package > span { display: block; margin: 8px 0 4px; color: var(--sub); font-size: .94rem; }
+.package summary { font-weight: 600; color: var(--teal); }
+.package code { display: block; margin-top: 6px; overflow-wrap: anywhere; }
 .manual-body .contents { margin-block: 22px; padding: 4px 17px; border: 1px solid var(--line); border-radius: 14px; }
 .contents summary { justify-content: space-between; font-weight: 650; }
 .contents summary::after {
