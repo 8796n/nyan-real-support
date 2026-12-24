@@ -60,16 +60,6 @@
     "repo": "https://github.com/8796n/nyan-real-firmware-kit"
   },
   {
-    "key": "vr-bridge",
-    "nav": "VR Bridge",
-    "title": "VR Bridge",
-    "tag": {"ja": "Spatial Wall Windows版", "en": "Spatial Wall for Windows"},
-    "summary": {
-      "ja": "対応メガネをSteamVRのヘッドセットとして使う機能。スマホを左右のコントローラーにできます。",
-      "en": "Use supported glasses as a SteamVR headset and phones as left and right controllers."
-    }
-  },
-  {
     "key": "key-studio",
     "image": "assets/key-studio-hero.webp",
     "nav": "Key Studio",

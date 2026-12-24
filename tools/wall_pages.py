@@ -29,6 +29,7 @@ TASKS = {
 FAQ = {
     "no-picture": ("メガネに何も映らないときは？", "Why is there no picture in my glasses?"),
     "virtual-display": ("仮想ディスプレイを追加するには？", "How do I add a virtual display?"),
+    "manual#steamvr": ("SteamVRでメガネを使うには？", "How do I use my glasses with SteamVR?"),
     "qr": ("QRコードはどこで使う？", "Which QR code should I use?"),
     "troubleshoot#tracking": ("頭を動かしても画面がついてくるのはなぜ？", "Why does the screen move with my head?"),
 }
@@ -51,7 +52,8 @@ ALIASES = {
     "features#displays": "配置 画面 並べ替え 距離 Display Wall layout arrange screens",
     "features#audio": "音声 音の方向 拡張機能 Chrome Edge Audio Wall extension labwc パッチ patch",
     "features#phone": "スマホ リモートデスクトップ メガネブリッジ RDP Android iPhone glasses bridge phone",
-    "features#controls": "ボタン 操作 ショートカット 視点ポインタ VR Bridge SteamVR Stream Deck pointer",
+    "manual#steamvr": "VR Bridge SteamVR Steam VR VRブリッジ SteamVRで遊びたい headset Full-SBS",
+    "features#controls": "ボタン 操作 ショートカット 視点ポインタ Stream Deck pointer",
     "features": "使い方 機能 how to",
     "download": "ファイル ダウンロード 更新 版 入手 インストーラー 配布 ZIP deb release installer update download",
     "download#updates": "更新履歴 リリースノート 変更点 release notes changelog",
@@ -100,13 +102,16 @@ class SearchText(HTMLParser):
         self.text = {}
         for topic, page in articles.items():
             self.topic = topic
-            self.key = topic
+            self.chapter = self.key = topic
             self.feed(page["body"])
         self.close()
 
     def handle_starttag(self, tag, attrs):
-        if self.topic == "manual" and tag == "h2":
-            self.key = "manual#" + dict(attrs)["id"]
+        if self.topic == "manual" and tag == "h3":
+            section = "manual#" + dict(attrs)["id"]
+            self.key = section if section in ALIASES else self.chapter
+        elif self.topic == "manual" and tag == "h2":
+            self.chapter = self.key = "manual#" + dict(attrs)["id"]
         elif self.topic == "download" and tag == "h2" and dict(attrs).get("id") == "updates":
             self.key = "download#updates"
 
@@ -243,7 +248,7 @@ class Site:
         home = page == "index"
         hub = t("/", "/en/")
         products = [(hub, t("すべての製品", "All products"))]
-        products += [("/" + p["key"] + hub, p["title"]) for p in self.products if p["key"] != "vr-bridge"]
+        products += [("/" + p["key"] + hub, p["title"]) for p in self.products]
         links = [
             (self.manual, t("マニュアル", "Manual")),
             (self.href("devices"), t("対応メガネ", "Supported glasses")),

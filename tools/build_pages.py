@@ -128,6 +128,25 @@ def render(source: Path, layout: Template, products: list[dict], css_version: st
 	)
 
 
+def steamvr_redirect(lang: str) -> str:
+	"""Keep old bookmarks working on GitHub Pages, including without JavaScript."""
+	dest = wall_pages.route(lang, "manual#steamvr")
+	title = "Spatial Wall で SteamVR を使う" if lang == "ja" else "Use SteamVR with Spatial Wall"
+	return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="{SITE_URL.rstrip('/')}{dest}">
+  <meta http-equiv="refresh" content="0; url={dest}">
+  <title>{title}</title>
+</head>
+<body><main><a href="{dest}">{title}</a></main></body>
+</html>
+"""
+
+
 def main() -> int:
 	sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 	parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -145,6 +164,8 @@ def main() -> int:
 	if (SRC / "pages/spatial-wall").exists() and any((SRC / "pages/spatial-wall").rglob("*.html")):
 		raise SystemExit("Spatial Wall の記事は src/spatial-wall/ から生成します。旧原稿が残っています。")
 	if not args.spatial_wall_only:
+		output["vr-bridge/index.html"] = steamvr_redirect("ja")
+		output["vr-bridge/en/index.html"] = steamvr_redirect("en")
 		for source in sorted((SRC / "pages").rglob("*.html")):
 			path = source.relative_to(SRC / "pages").as_posix()
 			if path in output or not path.endswith("index.html"):

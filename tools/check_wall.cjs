@@ -80,6 +80,16 @@ async function check(page, lang, scheme) {
   await press("Escape");
   assert.ok(await page.locator("#matches").isHidden());
 
+  const steamvr = manual(lang) + "#steamvr";
+  for (const term of ["VR Bridge", "SteamVR"]) {
+    await input.fill(term);
+    assert.equal(await page.locator(".hits a:visible").first().getAttribute("href"), steamvr);
+  }
+  await press("Escape");
+  await follow('.faq a[href="' + steamvr + '"]', steamvr);
+  assert.ok(await page.locator("article #steamvr").isVisible());
+  await open();
+
   const cases = [
     ["1 Pro+", "devices"], ["VDD", "virtual-display"], ["QR", "qr"],
     [lang === "ja" ? "更新履歴" : "release notes", "download"],
