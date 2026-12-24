@@ -1,10 +1,11 @@
 # Privacy Notice — nyan Real / Spatial Wall (standalone app)
 
-**Last updated: 2026-12-24**
+**First edition · 2026-12-24**
 
 This is the privacy notice for the **standalone nyan Real / Spatial Wall
 application** (`spatial-wall.exe` on Windows, `spatial-wall` on Linux and
-macOS), the iPhone app, and the Android glasses bridge and its RDP client.
+macOS), the browser pages for license registration and remote control, the
+iPhone app, and the Android glasses bridge and its RDP client.
 Unless stated otherwise, "the app" below means the desktop application. The
 browser extension has its own
 [privacy notice](https://support.nyanreal.jp/spatial-wall/legal/PRIVACY-chrome-extension.md).
@@ -15,12 +16,16 @@ browser extension has its own
 
 ### Summary
 
-**The Spatial Wall desktop app contacts no server on the internet.** It makes no update check and
-reports no usage or crash data. Everything it
-processes — screen images, audio, head tracking — stays on your own computer or
-inside your own network.
+**The Spatial Wall desktop app contacts no server on the internet.** You can start
+the trial and register a purchased license offline on the PC. The PC verifies the
+license locally. Screen images, audio and head tracking stay on your computer
+or within your own network.
 
-### No external communication
+**License registration by phone and the browser remote are optional.**
+The browser uses the internet to load the relevant page and its software from
+`support.nyanreal.jp`. The browser remote also checks the site for updates.
+
+### Desktop app
 
 The app contains no analytics, telemetry, crash reporting, advertising or
 third-party tracking SDK. There is no automatic update check and no account,
@@ -31,15 +36,16 @@ Nothing is sent automatically. GitHub Issues are public. Review the text and
 any attachments before posting. Keep personal details, order information,
 license strings and QR codes private.
 
-### Where the network is used
+### Local connections on the PC
 
-Networking is limited to the following local paths. Each stays on your own
-machine, your local network, or the direct device link to the glasses:
+The desktop app uses networking only on your PC, on your local network or
+over the direct link to your glasses.
 
 | Feature | Destination | What travels |
 |---|---|---|
 | PC license registration by phone | a phone browser on your local network | one-time invitation, license text and verification result |
-| Phone remote | a browser on a device on your local network | the remote-control page and the app's control state |
+| Phone remote | a browser or the Android or iPhone app on your local network | remote-control interface, commands and app state |
+| Standalone RDP access in the mobile app | a paired Android or iPhone app on your local network | trial end time or signed purchase license |
 | Glasses bridge | the companion app on your Android device or iPhone, on your local network | video frames, audio, head-tracking and control messages |
 | Browser extension (tab audio) | loopback on the same PC (`ws://127.0.0.1`) | tab audio and window position |
 | Local control (Stream Deck or scripts) | loopback on the same PC (`ws://127.0.0.1`) | control commands and app state |
@@ -60,11 +66,23 @@ connection-setup data can be fetched over HTTP, but the code and saved access
 credential are not sent in plaintext. Device access can be revoked individually
 or together on the PC, which also closes the affected control, video and audio connections.
 
+### When the browser contacts the support site
+
+Before showing a license or remote QR code, the PC explains when the browser
+uses the internet and lets you decide whether to display the code. Displaying
+it does not contact the site. You can also open the browser remote yourself
+to pair with a six-digit code.
+
+GitHub Pages hosts the support site. When a browser requests files from the
+site, GitHub receives the source IP address and browser headers.
+[GitHub logs the IP address for security purposes](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
+Neither page uses analytics or third-party tracking scripts.
+
 ### Registering a PC license with a phone
 
-When you scan the registration QR code on your PC, your browser loads
-`https://support.nyanreal.jp/spatial-wall/register/`. The hosting provider receives
-ordinary request details such as your public IP address and browser headers.
+When you open the PC registration QR link on your phone, the browser loads
+`https://support.nyanreal.jp/spatial-wall/register/`. If you choose a PNG or use
+the camera, the browser also loads the QR reader from this site.
 The PC’s local address, certificate fingerprint and five-minute invitation follow
 the `#` in the link. The browser leaves them out of the website request, and the
 page removes them from the address bar.
@@ -79,12 +97,12 @@ the phone no control over the PC.
 
 ### Official browser entry and Android app downloads
 
-The phone's browser opens `https://support.nyanreal.jp/spatial-wall/remote/` to
-obtain the open-source entry and its fixed connection tools. The browser contacts
-that website for the first load and service-worker update checks. The hosting
-provider receives ordinary web-request information, including the connecting IP
-address and browser headers. This is separate from the desktop app's LAN traffic.
-No analytics or third-party scripts are included in the entry.
+If the remote invitation opens directly in the installed Android or iPhone
+app, the app can pair with the PC locally without loading the browser page.
+If the link opens in a browser, the browser loads
+`https://support.nyanreal.jp/spatial-wall/remote/` and its connection tools.
+The browser uses the internet for the first load and can check the site for
+updates even after saving the page for offline use.
 
 If you install the remote on your Android home screen, Chrome may send the
 public app name, icons and fixed launch URL to Google's WebAPK service to create
@@ -95,8 +113,8 @@ After all entry assets have been saved, the browser can reopen them offline.
 The cache contains only the fixed entry assets, not LAN responses, screen images,
 registration invitations, or access credentials. The actual remote-control UI is
 obtained from the connected PC, verified, and run separately from the entry's
-saved credentials. Controls and screen data are sent directly to that PC, not
-through the support website.
+saved credentials. The browser and PC exchange commands and screen data
+directly over the local network. The support site does not relay this traffic.
 
 The QR's local PC address and short-lived invitation are in the URL fragment,
 which is not sent in the website request. The entry removes the fragment from the
@@ -122,8 +140,9 @@ of unknown apps, Play Protect can send the app to Google for analysis.
 
 Spatial Wall's Android PC registrations are encrypted with an app-private Android
 Keystore key and excluded from backups. They include the PC's public identity,
-device access credential and permissions; the display name and PC address are
-saved separately as local settings. Normal reconnection does not require biometric
+device access credential, permissions and, for standalone RDP, the trial end time
+or signed purchase license received from the PC. The display name and PC address
+are saved separately as local settings. Normal reconnection does not require biometric
 authentication. Clearing or losing registrations requires pairing again. These
 registrations are separate from the RDP credential store described below.
 
@@ -175,10 +194,10 @@ anywhere.
 ### Glasses bridge: RDP connections
 
 The Android companion can connect directly to a remote PC on your local network.
-**Only a connection to an RD Gateway that you specify and choose to connect to
-may contact a server on the internet.** The desktop application's no-external-server
-policy remains unchanged. RDP uses TLS and validates both the remote PC's and the
-Gateway's certificates against system CAs and CAs installed on your Android device.
+Its RDP client contacts a server on the internet only when you specify and
+choose to connect to an RD Gateway there. RDP uses TLS and validates both
+the remote PC's and the Gateway's certificates against system CAs and CAs
+installed on your Android device.
 
 The selected PC and, when configured, Gateway receive the authentication data
 needed for their respective logins. Keyboard and pointer input goes to the remote
@@ -205,6 +224,10 @@ use Reset saved connections to erase all profiles and their key.
 
 Spatial Wall connects your iPhone to the computers you choose. It has no developer-operated account or relay service, advertising or analytics SDK. The developer does not receive your screen, audio, input, credentials or tracking data through these connections.
 
+If a remote invitation opens directly in the app, pairing takes place on your local network. If it opens in Safari, the browser requests the remote page from `support.nyanreal.jp`. The site's host, GitHub Pages, receives the source IP address and browser headers. The request excludes the invitation and the PC's local address.
+
+For standalone Remote Desktop access, a paired PC sends your trial end time or signed purchase license to the iPhone over an encrypted local connection. The app keeps this information in the device-only Keychain.
+
 When you pair with Spatial Wall on a PC, the iPhone connects to that PC on your local network. Your controls, including keyboard and pointer input, go to the PC. It can send desktop images and playback audio back. When you use glasses or the phone as a VR controller, the app can also send device status and tracking data to that PC. With an optional XREAL Eye, the app processes images of your surroundings on the iPhone to estimate head position.
 
 When you use Remote Desktop, the selected Windows PC and any RD Gateway you configure receive the credentials for their respective logins. The remote PC receives your input and sends back its desktop and playback audio. A gateway can be on the internet. This client does not forward your microphone, camera, files or clipboard to the remote desktop.
@@ -215,10 +238,6 @@ Diagnostics can include device and software versions, connection details and rec
 
 For questions or requests about your data, contact the developer at info@8796.jp.
 
-### Changes to this notice
-
-If this notice is updated, the "Last updated" date above will be revised.
-
 ### Contact
 
 8796n <info@8796.jp> —
@@ -228,16 +247,22 @@ https://github.com/8796n/nyan-real-support/issues
 
 ## 日本語
 
+**初版　2026-12-24**
+
 ### 要約
 
-**Spatial Wall 本体はインターネット上の外部サーバーとは通信しません。** 更新の自動確認も、
-利用状況やクラッシュ情報の送信も行いません。処理する
-情報（画面の映像、音声、頭の動き）は、お使いのコンピューターの中か、
-ご自身のネットワークの中で完結します。
+**Spatial Wall の PC 版はインターネット上の外部サーバーと通信しません。**
+試用の開始と購入済みライセンスの登録は、PC だけでオフラインで行えます。
+ライセンスは PC 内で検証します。画面の映像、音声、頭の動きは PC 内か
+ご自身のネットワーク内で処理します。
 
-### 外部通信を行わないこと
+**スマホからのライセンス登録とブラウザ版リモコンの利用は任意です。**
+ブラウザはインターネットを通じて `support.nyanreal.jp` から各ページと必要なプログラムを
+取得します。ブラウザ版リモコンは同サイトで更新の確認も行います。
 
-本アプリには、アナリティクス、テレメトリ、クラッシュレポート、広告、
+### PC 版について
+
+PC 版（以下「本アプリ」）には、アナリティクス、テレメトリ、クラッシュレポート、広告、
 第三者の追跡用SDKは含まれません。更新の自動確認もなく、アカウント、
 サインイン、ライセンス認証サーバーもありません。
 
@@ -245,15 +270,16 @@ https://github.com/8796n/nyan-real-support/issues
 自動で送信されるものはありません。GitHub Issues の投稿は公開されます。投稿前に本文と
 添付ファイルを確認し、個人情報・注文情報・ライセンス文字列・QR コードは含めないでください。
 
-### ネットワークを使う箇所
+### PC 版のローカル通信
 
-ネットワーク通信は次のローカル経路に限られます。いずれもお使いのマシン、
-ご自身のローカルネットワーク、またはメガネとの直接接続の中で閉じています。
+PC 版のネットワーク通信は、PC 内、ローカルネットワーク内、
+または直接接続したメガネとの間に限られます。
 
 | 機能 | 通信先 | 流れるもの |
 |---|---|---|
 | スマホからの PC 版ライセンス登録 | 同じネットワーク上のスマホのブラウザ | 使い切りの招待、ライセンス文字列、確認結果 |
-| スマホリモコン | 同じネットワーク上の端末のブラウザ | リモコン画面と、アプリの操作状態 |
+| スマホリモコン | 同じネットワーク上のブラウザまたは Android・iPhone アプリ | リモコン画面、操作内容、アプリの状態 |
+| スマホアプリの単独 RDP の利用判定 | 同じネットワーク上の登録済み Android・iPhone アプリ | 試用の終了日時または署名済みの購入ライセンス |
 | メガネブリッジ | 同じネットワーク上の Android 端末または iPhone のアプリ | 映像フレーム、音声、頭の動き、操作メッセージ |
 | ブラウザ拡張（タブ音声） | 同じ PC 内のループバック（`ws://127.0.0.1`） | タブの音声とウィンドウ位置 |
 | ローカル操作（Stream Deck / スクリプト） | 同じ PC 内のループバック（`ws://127.0.0.1`） | 操作コマンドとアプリの状態 |
@@ -272,11 +298,23 @@ QRの招待または6桁コードによる登録でPCを確認し、再接続で
 公開の接続準備情報はHTTPで取得することがありますが、コードや保存済みのアクセス資格を
 平文では送信しません。PCで端末ごと、またはまとめて登録を解除でき、対象の操作・映像・音声接続も停止します。
 
+### ブラウザから公式サポートサイトへの通信
+
+ライセンス登録用とリモコン用の QR コードを表示する前に、PC がブラウザの通信先と
+目的を説明します。どちらもご自身で表示を選べます。コードを表示するだけでは
+公式サイトに接続しません。6 桁のコードでペアリングする場合は、ブラウザでリモコンの
+ページを直接開くこともできます。
+
+ブラウザが公式サポートサイトからファイルを取得すると、サイトの配信元である
+GitHub Pages に接続元の IP アドレスやブラウザのヘッダーが届きます。
+[GitHub はセキュリティのために IP アドレスを記録します](https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages)。
+どちらのページも解析サービスや第三者の追跡用スクリプトを使いません。
+
 ### スマホからの PC 版ライセンス登録
 
-PC の登録用 QR コードを読み取ると、スマホのブラウザが
-`https://support.nyanreal.jp/spatial-wall/register/` を開きます。サイトのホスティング事業者には、
-接続元の IP アドレスやブラウザのヘッダーなど通常のリクエスト情報が届きます。
+PC の登録用 QR コードのリンクをスマホで開くと、ブラウザが
+`https://support.nyanreal.jp/spatial-wall/register/` を読み込みます。
+PNG を選んだりカメラを使ったりすると、同サイトから QR 読み取り用のプログラムも取得します。
 PC のローカルアドレス、証明書の指紋、5 分間有効な招待はリンクの `#` 以降にあり、
 サイトへのリクエストには含まれません。ページを開くと、この部分をアドレスバーから消去します。
 
@@ -289,11 +327,11 @@ PC のローカルアドレス、証明書の指紋、5 分間有効な招待は
 
 ### 公式ブラウザ入口とAndroidアプリの取得
 
-スマホのブラウザは `https://support.nyanreal.jp/spatial-wall/remote/` から、
-オープンソースの入口と固定の接続用プログラムを取得します。初回の読込とservice workerの
-更新確認では、このサイトへ通信します。サイトのホスティング事業者には、接続元IPアドレスや
-ブラウザのHTTPヘッダーなど通常のWebリクエスト情報が届きます。本体PCのLAN通信とは別の経路です。
-入口に解析サービスや第三者のスクリプトは含めていません。
+リモコン用の招待をインストール済みの Android・iPhone アプリで直接開く場合は、
+ブラウザ版のページを読み込まずに LAN 内でペアリングできます。ブラウザで開く場合は、
+`https://support.nyanreal.jp/spatial-wall/remote/` から入口と接続用プログラムを取得します。
+初回の読み込みにはインターネット接続が必要です。オフライン用にページを保存した後も、
+ブラウザが更新を確認するため同サイトに接続することがあります。
 
 Androidのホーム画面にリモコンをインストールすると、ChromeはWebアプリの作成や更新のため、
 公開されているアプリ名・アイコン・固定の起動URLをGoogleのWebAPKサービスへ送ることがあります。
@@ -302,8 +340,8 @@ Androidのホーム画面にリモコンをインストールすると、Chrome�
 入口に必要なファイルをすべて保存すると、次回からオフラインでも開けます。
 キャッシュに含めるのは固定の入口ファイルだけで、LANの応答、画面、登録用の招待、
 アクセス資格は含めません。実際のリモコン操作画面は接続先PCから取得して検証し、
-入口の保存資格から分離して実行します。操作や画面データはそのPCへ直接送られ、
-サポートサイトを中継しません。
+入口が保存した認証情報から分離して実行します。操作や画面データはブラウザと PC が
+LAN 内で直接やり取りし、サポートサイトは中継しません。
 
 QRのPCアドレスと短時間有効な招待はURLのフラグメント部分にあり、サイトへのリクエストには
 送信されません。入口はモジュールを読み込む前にアドレスバーからフラグメントを取り除きます。
@@ -324,9 +362,11 @@ Androidでインストールする際、Google Play プロテクトがスキャ�
 アプリをGoogleに送信することがあります。[Google Play プロテクトの説明](https://support.google.com/googleplay/answer/2812853?hl=ja)
 
 AndroidのSpatial Wall用PC登録は、アプリ専用のAndroid Keystore鍵で暗号化し、バックアップから
-除外します。PCの公開の識別情報・端末のアクセス資格・権限を含み、表示名とPCアドレスは別の
-ローカル設定に保存します。通常の再接続で生体認証は求めません。保存の消去・喪失後は再登録が
-必要です。これらは後述のRDP資格ストアとは別に管理します。
+除外します。登録情報には PC の公開の識別情報、端末のアクセス資格、権限のほか、
+単独 RDP 用に PC から受け取った試用の終了日時または署名済みの購入ライセンスを含みます。
+表示名と PC アドレスは別のローカル設定に保存します。通常の再接続で生体認証は求めません。
+保存した登録情報を削除したり失ったりした場合は、再登録が必要です。これらは後述の
+RDP 接続先の認証情報とは別に管理します。
 
 ### 取り込む情報と、その行き先
 
@@ -372,11 +412,10 @@ USB 経由で、メガネが報告する情報（機種、ファームウェア�
 
 ### メガネブリッジの RDP 接続
 
-本通知の他の記述における「本アプリ」は Spatial Wall 本体を指します。
-メガネブリッジでは、ローカルネットワーク内の PC への直接 RDP 接続が可能です。
-**インターネット上の外部サーバーと通信するのは、お客様が指定し、接続操作を行った
-RD Gateway に接続する場合のみです。** Spatial Wall 本体の外部通信を行わない方針は
-変わりません。RDP は TLS を使用し、接続先 PC と Gateway の証明書を、Android の
+Android アプリでは、ローカルネットワーク内の PC への直接 RDP 接続が可能です。
+RDP クライアントがインターネット上の外部サーバーと通信するのは、お客様が指定して
+接続操作を行った RD Gateway がインターネット上にある場合のみです。
+RDP は TLS を使用し、接続先 PC と Gateway の証明書を、Android の
 システム CA およびお客様が端末に登録した CA に照らして検証します。
 
 指定した PC と、設定した場合は Gateway に、それぞれのログインに必要な認証情報を
@@ -400,6 +439,10 @@ RD Gateway に接続する場合のみです。** Spatial Wall 本体の外部�
 
 Spatial Wallは、利用者が選んだコンピューターにiPhoneを接続します。開発者が運営するアカウントや中継サービスはなく、広告・解析用のSDKも使用しません。画面、音声、入力、認証情報、頭や端末の動きは、これらの接続を通じて開発者に送られることはありません。
 
+リモコン用の招待をアプリで直接開くと、ローカルネットワーク内でペアリングします。Safariで開くと、ブラウザは `support.nyanreal.jp` からリモコンのページを取得します。配信元のGitHub Pagesには接続元のIPアドレスやブラウザのヘッダーが届きます。サイトへのリクエストには招待やPCのローカルアドレスは含まれません。
+
+リモートデスクトップを単独で利用できるか確認するため、登録したPCから試用の終了日時または署名済みの購入ライセンスを暗号化したローカル接続で受け取り、このiPhone専用のキーチェーンに保存します。
+
 Spatial WallのPCを登録すると、iPhoneはローカルネットワークでそのPCに接続します。キーボードやポインターなどの操作をPCに送り、PCから画面や再生音声を受け取ります。メガネを使う場合やiPhoneをVRコントローラーにする場合は、機器の状態や姿勢をPCに送ることもあります。別売のXREAL Eyeを使うと、頭の位置を求めるため、周囲の映像をiPhone内で処理します。
 
 リモートデスクトップ（RDP）では、選んだWindows PCと、設定した場合はRD Gatewayに、それぞれのログインに必要な認証情報を送ります。接続先のPCには操作が届き、画面と再生音声が返ります。Gatewayはインターネット上にある場合があります。iPhoneのマイク、カメラ、ファイル、クリップボードをリモートデスクトップに転送する機能はありません。
@@ -409,10 +452,6 @@ Spatial WallのPCを登録すると、iPhoneはローカルネットワークで
 診断情報には端末・ソフトウェアの版、接続情報、最近の動作が含まれることがあります。「コピー」を選ぶとレポートをクリップボードに置きます。内容を確認し、共有するかを選べます。ベータテスト中は、AppleのTestFlightから開発者にインストール状況、機種、利用状況、クラッシュ情報が共有されます。フィードバックを送ると、入力したコメントや添付したスクリーンショットも開発者に届きます。メール招待では、招待先のメールアドレスが開発者に表示されます。詳しくはAppleの[TestFlightとプライバシー](https://www.apple.com/jp/legal/privacy/data/ja/test-flight/)をご覧ください。
 
 データに関するお問い合わせやご依頼は、開発者の info@8796.jp へお送りください。
-
-### 本通知の変更
-
-本通知を更新した場合、上部の「Last updated」の日付を更新します。
 
 ### お問い合わせ
 

@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=e5cc6e14ae">
   <script src="/assets/site.js?v=bcaf5b692b" defer></script>
-  <script src="/assets/spatial-wall-search-en.js?v=f88c811d85" defer></script>
+  <script src="/assets/spatial-wall-search-en.js?v=212c00fa01" defer></script>
   <script src="/assets/spatial-wall.js?v=13d8490ae1" defer></script>
 </head>
 <body>
@@ -161,20 +161,25 @@ can both join, and sound can come from where each window sits.</p>
   one is heard from the direction of its window. No per-app setup.</li>
 </ul>
 <p><strong>The Spatial Wall desktop app contacts no server on the internet.</strong> It makes no automatic update check
-and sends no usage or crash data. Network communication is limited to these
-local paths:</p>
+and sends no usage or crash data. The desktop app uses only these local connections.</p>
 <ul>
+<li><strong>PC license registration by phone</strong> — your phone sends the license directly to the PC over an encrypted LAN connection. The PC verifies the license.</li>
 <li><strong>Phone remote and glasses bridge</strong> — devices on the same LAN</li>
+<li><strong>Standalone RDP on your phone</strong> — the PC sends the trial deadline or purchase license to the paired app on the same LAN.</li>
 <li><strong>XREAL One-family device link</strong> — direct communication with the glasses over TCP/IP through USB Ethernet</li>
 <li><strong>Tab audio from the Chrome extension</strong> — loopback on the same PC (<code>127.0.0.1</code>)</li>
 <li><strong>Local control from Stream Deck and similar tools</strong> — loopback on the same PC (<code>127.0.0.1</code>)</li>
 </ul>
 <p>The RDP client on Android or iPhone contacts an internet server only when you connect
 through an RD Gateway you specify. Direct RDP connections are limited to the LAN.</p>
-<p>The phone's browser separately loads the official remote entry and checks its
-updates from the support website. After offline preparation, the remote can run
-without internet access. When you choose to download the Android app, the browser
-gets the signed APK directly from your registered PC on the LAN.</p>
+<p><strong>If you open the registration page or remote in your phone’s browser</strong>, the browser loads
+the page from <code>support.nyanreal.jp</code>. The registration page downloads the QR reader when you
+use a purchase QR code. The browser remote also checks the site for updates. The hosting provider
+receives your public IP address and browser headers. Displaying a QR code on your PC alone
+does not contact the site.</p>
+<p>You can skip the web pages by registering your license on the PC or opening a remote invitation
+directly in the installed phone app.
+When you choose to download the Android app, the browser gets the signed APK directly from your registered PC on the LAN.</p>
 <p>Spatial Wall never sends support information automatically. Anything you post to GitHub Issues is public.</p>
 <p><strong>Supported glasses for direct PC connections</strong> include XREAL (One Pro / 1 Pro+ / One / 1S / Air 2 Pro / Air 2 / Air),
 ROG XREAL R1, xbx a01 / a01+, RayNeo Air, Rokid (Max / Air),
@@ -298,11 +303,13 @@ You can close the first window to decide later. Your trial will wait until you s
 <p><strong>Send a license from your phone</strong></p>
 <ol>
 <li>At first launch or after the trial ends, select <strong>Register a license with your phone</strong>. You can skip the trial. During the trial, open <strong>About</strong> → <strong>Register a purchased license</strong> to find the same button.</li>
+<li>Read how your phone connects to the official website and select <strong>Show registration QR code</strong>. To register offline, select <strong>Register on this PC</strong>.</li>
 <li>Connect your phone to the same network as the PC. Scan the registration QR code on your PC and open the official registration page in a supported browser such as Safari.</li>
 <li>Choose the QR image (PNG) from your purchase message or paste the license text. If the purchase QR code is on another screen, you can also scan it with the camera.</li>
 <li>Check that the destination address matches the one on your PC and select <strong>Send license to PC</strong>. On the PC, check the license serial number and select <strong>Register</strong>.</li>
 </ol>
-<p>The PC’s registration QR code is valid for five minutes. To try again, select <strong>Show a new QR code</strong> on your PC.
+<p>Your phone reads images and camera frames locally. The website receives neither the images nor the license text.
+The PC’s registration QR code is valid for five minutes. To try again, select <strong>Show a new QR code</strong> on your PC.
 This gives the phone no remote access. To <a href="#phone-remote">pair a phone</a>, use the invitation QR code under <strong>Remote</strong>.</p>
 <p><strong>Purchase and delivery.</strong> Check <a href="/spatial-wall/en/trial/#purchase">availability and pricing</a> for a one-time license.
 After you buy a license on BOOTH, the shop sends it to you in a private message.
@@ -711,8 +718,9 @@ Control+Shift+P on macOS. The glasses show whether the view pointer is on or off
 <h3 id="phone-remote-remote">Phone remote ("Remote")</h3>
 <ol>
 <li>Connect the phone and PC to the same network. The PC can use Ethernet while the phone uses Wi-Fi.</li>
-<li>On the PC, open <strong>Remote</strong> and turn on <strong>Accept remote control from a phone</strong>. It is off by default.
-   The QR code that appears is a single-use invitation to register a device with this PC.</li>
+<li>On the PC, open <strong>Remote</strong> → <strong>Phone remote</strong> and turn on <strong>Accept remote control from a phone</strong>. It is off by default.</li>
+<li>Read how the browser connects to the official website and select <strong>Show remote QR code</strong>.
+   The single-use invitation refreshes automatically while visible. After scanning, you can select <strong>Hide QR code</strong>.</li>
 <li>Follow the steps below to register your browser or app. Allow local network access if prompted.
    Try the phone's touchpad. If the pointer on the PC moves, you are connected.</li>
 </ol>
@@ -726,7 +734,7 @@ If you received a beta invitation by email, accept it in TestFlight and install 
 Then use the iPhone camera to scan a fresh QR code on your PC. Check the PC and permissions in the app
 and tap <strong>Register and connect</strong>. If Safari opens, choose <strong>Copy one-use invitation</strong> and <strong>Open in iPhone app</strong>.
 Under <strong>PC invitation</strong> in the app, tap <strong>Paste</strong> and confirm the PC.</p>
-<p><strong>If you cannot scan the QR code</strong>, choose <strong>Pair with code</strong> on the PC.
+<p><strong>To pair without a QR code</strong>, choose <strong>Pair with code</strong> on the PC. You can leave the QR code hidden.
 Enter the PC address, port and six-digit code on the official remote page or the app's screen for adding a PC.
 On iPhone, choose <strong>Spatial Wall</strong> &gt; <strong>Add a PC</strong> from the home screen.
 Invitations and codes are single-use and expire after 60 seconds. If one expires or the PC revokes your registration,
@@ -800,7 +808,7 @@ VITURE One requires a supported adapter for head tracking. Under <strong>Setting
 A regular Chrome tab works, as does the home screen remote.</p>
 <ol>
 <li>Open the <a href="https://support.nyanreal.jp/spatial-wall/remote/">browser remote</a> and connect
-   to your saved PC. On first use, scan the PC's QR code to register the browser.</li>
+   to your saved PC. On first use, <a href="#phone-remote">register the browser as a phone remote</a>.</li>
 <li>Select <strong>Android app</strong> at the top, then <strong>Get app from PC</strong>. Once the browser has verified the download,
    select <strong>Save APK</strong>. The APK comes directly from that PC's Spatial Wall installation.</li>
 <li>Open the saved <code>SpatialWall.apk</code> from Downloads and confirm the installation or update in Android.

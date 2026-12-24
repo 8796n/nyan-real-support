@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=e5cc6e14ae">
   <script src="/assets/site.js?v=bcaf5b692b" defer></script>
-  <script src="/assets/spatial-wall-search-ja.js?v=b56cc76afa" defer></script>
+  <script src="/assets/spatial-wall-search-ja.js?v=d493c399bd" defer></script>
   <script src="/assets/spatial-wall.js?v=13d8490ae1" defer></script>
 </head>
 <body>
@@ -158,19 +158,24 @@
 <li><strong>Audio Wall</strong> — 再生中のアプリを自動で見つけ、そのウィンドウがある方向から
   音が鳴るように混ぜます。アプリごとの設定は要りません。</li>
 </ul>
-<p><strong>Spatial Wall 本体はインターネット上の外部サーバーとは通信しません。</strong> 更新の自動確認や、利用状況・
-クラッシュ情報の送信も行いません。ネットワーク通信を使う機能は、次のローカル経路だけです。</p>
+<p><strong>Spatial Wall の PC 版はインターネット上の外部サーバーと通信しません。</strong> 更新の自動確認や、利用状況・
+クラッシュ情報の送信も行いません。PC 版の通信は、次のローカル経路に限られます。</p>
 <ul>
+<li><strong>スマホからのライセンス登録</strong> — 同じ LAN 上のスマホから暗号化されたライセンスを直接受信し、PC で検証</li>
 <li><strong>スマホリモコン / メガネブリッジ</strong> — 同じ LAN 上の端末との通信</li>
+<li><strong>スマホアプリの単独 RDP</strong> — 同じ LAN 上の登録済みアプリに試用期限または購入ライセンスを送信</li>
 <li><strong>XREAL One 系との接続</strong> — USB Ethernet 経由の TCP/IP 通信でメガネ本体と直接通信</li>
 <li><strong>Chrome 拡張からのタブ音声</strong> — 同じ PC 内のループバック（<code>127.0.0.1</code>）</li>
 <li><strong>Stream Deck などからのローカル操作</strong> — 同じ PC 内のループバック（<code>127.0.0.1</code>）</li>
 </ul>
 <p>Android・iPhone アプリの RDP クライアントは、お客様が指定して接続操作を行った
 <strong>RD Gateway に接続する場合のみ、インターネット上の外部サーバーと通信します。</strong>
-Gateway を使わない直接 RDP 接続は LAN 内に限ります。本体の通信方針は変わりません。</p>
-<p>スマホのブラウザは別途、公式リモコン入口の取得と更新確認のためサポートサイトへ通信します。
-オフライン利用の準備後は、インターネットなしでリモコンを利用できます。
+Gateway を使わない直接 RDP 接続は LAN 内に限ります。</p>
+<p><strong>スマホのブラウザでライセンス登録やリモコンを使う場合</strong>は、スマホが公式サイト（<code>support.nyanreal.jp</code>）
+からページを取得します。購入用 QR コードを読み取るときは読み取り用のプログラムも取得します。
+ブラウザ版リモコンは更新確認のためにもサイトに接続します。サイトの配信事業者には接続元の IP アドレスや
+ブラウザのヘッダーが届きます。PC に QR コードを表示するだけでは、公式サイトには接続しません。</p>
+<p>PC だけでライセンスを登録する場合や、リモコンの招待からスマホアプリを直接開く場合は、公式ページの取得は不要です。
 Androidアプリの取得を選ぶと、ブラウザがLAN内の登録済みPCから署名済みAPKを直接取得します。</p>
 <p>問い合わせ用の情報は、自動で送信されません。GitHub Issues に投稿した内容は公開されます。</p>
 <p><strong>PC 直結の対応メガネ</strong>　XREAL（One Pro / 1 Pro+ / One / 1S / Air 2 Pro / Air 2 / Air）、
@@ -296,11 +301,13 @@ Spatial Wall を再起動します。</p>
 <p><strong>スマホからPCにライセンスを送る</strong></p>
 <ol>
 <li>初回画面か試用終了画面で［スマホでライセンスを登録］を選びます。試用を開始する必要はありません。試用中は「バージョン情報」→［購入済みライセンスを登録する］から同じボタンを選べます。</li>
+<li>公式サイトへの接続についての説明を読み、［登録用QRコードを表示］を押します。インターネットを使わずに登録するには［PCだけで登録する］を選びます。</li>
 <li>PCと同じネットワークのスマホで、PCに表示された登録用QRコードを読み取ります。Safariなどの対応ブラウザで公式サイトの登録ページを開きます。</li>
 <li>購入メッセージのQR画像（PNG）を選ぶか、ライセンス文字列を貼り付けます。別の画面に購入用QRコードがあれば、カメラで読み取ることもできます。</li>
 <li>送信先のアドレスがPCの表示と一致することを確認し、［PCにライセンスを送る］を押します。PCで発行番号を確認し、［登録］を押します。</li>
 </ol>
-<p>PCの登録用QRコードは5分間有効です。やり直すときはPCで［新しいQRコードを表示］を押してください。
+<p>画像とカメラ映像はスマホ内で読み取ります。画像・映像・ライセンス文字列は公式サイトへ送りません。
+PCの登録用QRコードは5分間有効です。やり直すときはPCで［新しいQRコードを表示］を押してください。
 この操作でスマホにリモコンの権限は付きません。<a href="#phone-remote">スマホを登録する</a>には「リモコン操作」の招待QRコードを使います。</p>
 <p><strong>購入と再送</strong>　買い切りライセンスの販売状況や価格は<a href="/spatial-wall/trial/#purchase">購入案内</a>でご確認ください。
 BOOTHで購入すると、ショップから個別メッセージでライセンスが届きます。
@@ -692,8 +699,9 @@ GNOMEではSpatial Wallの起動中、標準のカスタムショートカット
 <h3 id="phone-remote-remote">スマホリモコン（「リモコン操作」）</h3>
 <ol>
 <li>スマホと PC を同じネットワークにつなぎます。PC が有線 LAN、スマホが Wi-Fi でも使えます。</li>
-<li>PC の「リモコン操作」で <strong>スマホからの操作を受け付ける</strong> をオンにします。初期状態はオフです。
-   表示される QR コードは、この PC に端末を登録するための使い切りの招待です。</li>
+<li>PC の「リモコン操作」→「スマホリモコン」で <strong>スマホからの操作を受け付ける</strong> をオンにします。初期状態はオフです。</li>
+<li>公式サイトへの接続についての説明を読み、［リモコン用QRコードを表示］を押します。
+   PC に表示される使い切りの招待は、表示中に自動で更新されます。読み取ったら［QRコードを隠す］で非表示にできます。</li>
 <li>下の手順でブラウザまたはアプリを登録します。ローカルネットワークへのアクセスを求められたら許可してください。
    スマホのタッチパッドで PC のカーソルが動けば接続できています。</li>
 </ol>
@@ -707,7 +715,7 @@ GNOMEではSpatial Wallの起動中、標準のカスタムショートカット
 その後、PC に表示された新しい QR コードを iPhone のカメラで読み、アプリで接続先と権限を確認して
 <strong>登録して接続</strong> を押します。Safari が開いた場合は <strong>使い切りの招待リンクをコピー</strong> →
 <strong>iPhoneアプリで開く</strong> を選び、アプリの「PCからの招待」で <strong>ペースト</strong> して確認します。</p>
-<p><strong>QR コードを読み取れないとき</strong>は、PC で <strong>コードでペアリング</strong> を押します。
+<p><strong>QR コードを使わないとき</strong>は、QR コードを表示せずに PC で <strong>コードでペアリング</strong> を押します。
 ブラウザの公式入口またはアプリの PC 追加画面に、PC のアドレス、ポート、6 桁のコードを入力します。
 iPhone ではホームの「Spatial Wall」→「PCを追加」から入力できます。
 招待と 6 桁のコードはどちらも 1 回限りで、60 秒で期限が切れます。
@@ -777,7 +785,7 @@ Bluetooth を許可し、使用するアダプターを選んでください。<
 Chromeの通常のタブでも、ホーム画面に追加したリモコンでも操作できます。</p>
 <ol>
 <li><a href="https://support.nyanreal.jp/spatial-wall/remote/">ブラウザ版リモコン</a>を開いて、登録済みのPCに接続します。
-   ブラウザを初めて使う場合は、PCのQRを読み取って登録します。</li>
+   ブラウザを初めて使う場合は、<a href="#phone-remote">スマホリモコンの手順</a>で登録します。</li>
 <li>画面上部の<strong>Androidアプリ</strong>→<strong>PCからアプリを取得</strong>を押します。ブラウザが検証を終えたら<strong>APKを保存</strong>を押します。
    接続中のPCのSpatial Wallに同梱されたAPKがスマホに保存されます。</li>
 <li>ダウンロード一覧から <code>SpatialWall.apk</code> を開き、Androidの画面でインストールまたは更新を確認します。

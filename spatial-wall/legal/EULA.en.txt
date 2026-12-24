@@ -1,7 +1,7 @@
 ﻿nyan Real / Spatial Wall
 END USER LICENSE AGREEMENT
 
-Last updated: 2026-10-26
+First edition · 2026-12-24
 Copyright holder: 8796n <info@8796.jp>
 
 This Agreement sets out the terms on which 8796n ("the Licensor") licenses the
@@ -105,10 +105,25 @@ Article 6 (Privacy)
 
 The Spatial Wall desktop application does not communicate with any external
 server on the internet. It performs no automatic update checks and sends no
-usage statistics, crash reports, advertising traffic or analytics. Desktop
-networking is limited to features inside the Customer's own network: the phone
-remote, integration with the glasses bridge, and receiving tab audio
-from the browser extension.
+usage statistics, crash reports, advertising traffic or analytics. The desktop
+application requires no internet connection for the trial, registration and
+verification of a purchased licence, or everyday use.
+
+The desktop application uses networking only within the Customer's PC, on
+the local network or over a direct link to the glasses. This includes licence
+registration by phone, remote control, integration with the glasses bridge,
+receiving tab audio from the browser extension and communicating with other
+software on the same PC.
+
+Licence registration by phone and the browser remote are optional. The
+desktop application explains which site the browser contacts and why before
+the Customer chooses whether to display either QR code. When the Customer
+opens either page, the browser retrieves the page and the necessary software
+from the official support site (support.nyanreal.jp). The browser remote also
+checks that site for updates. The hosting provider receives request information
+such as the source IP address. The device and PC exchange licence data and
+remote commands directly over an encrypted local connection. They do not send
+licence data, QR images, screen content, audio or commands to the support site.
 
 The glasses bridge's RDP client communicates with an external server on
 the internet only when the Customer explicitly connects to a specified RD
