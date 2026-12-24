@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {takeInvitation, normalizeLicense, sendLicense} from './transport.mjs';
+import {watchInvitationNavigation} from './invitation-navigation.mjs';
 
 const words = {
   en: {
@@ -97,16 +98,7 @@ function closeSession(result) {
   show(result === 'received' ? 'received' : 'closed', result);
 }
 addEventListener('pagehide', () => closeSession('link'));
-// Opening another invitation in this tab may change only the fragment. Discard
-// the old destination, license and CSP before entry.js reads the new link.
-let reloading = false;
-function changeInvitation() {
-  if (reloading) return;
-  reloading = true;
-  closeSession('link');
-  location.reload();
-}
-addEventListener('hashchange', changeInvitation);
+const navigation = watchInvitationNavigation(window, () => closeSession('link'));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && mode === 'camera') show('choose');
 });
@@ -211,7 +203,7 @@ input.oninput = () => {
 };
 $('send').onclick = async () => {
   if (!invitation || (mode !== 'review' && mode !== 'paste')) return;
-  if (location.hash) return changeInvitation();
+  if (navigation.changed()) return;
   const license = mode === 'paste' ? normalizeLicense(input.value) : selected;
   if (!license) {
     message = 'badLicense';
@@ -231,10 +223,14 @@ $('send').onclick = async () => {
   }
 };
 
-try { invitation = takeInvitation(); } catch { invitation = null; }
-if (!invitation || window.top !== window) closeSession('link');
-else if (typeof WebTransport !== 'function') closeSession('unsupported');
-else {
+function start() {
+  // A failed capture may leave the original hash in place. Never reload it in a loop.
+  if (typeof window.takeLicenseLink !== 'function' || window.top !== window) return closeSession('link');
+  invitation = takeInvitation();
+  if (navigation.changed()) return;
+  if (!invitation) return closeSession('link');
+  if (typeof WebTransport !== 'function') return closeSession('unsupported');
   $('host').textContent = invitation.host;
   show('choose');
 }
+start();
