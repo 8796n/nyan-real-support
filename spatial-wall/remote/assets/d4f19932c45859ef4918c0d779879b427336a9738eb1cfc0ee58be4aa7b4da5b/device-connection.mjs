@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 8796n <info@8796.jp>
-import { lanServer, validGrants } from './connection-data.mjs';
+import { lanServer, validGrants, validLicenseLink } from './connection-data.mjs';
 import { fetchIdentityPin, verifyPinnedIdentity } from './identity.mjs';
 import { openOrderedChannel, requestBinary } from './transport.mjs';
 import { openPinnedTransport, PERMISSION_TIMEOUT_MS } from './pinned-transport.mjs';
@@ -110,7 +110,7 @@ export async function chooseAddress(device, { signal } = {}) {
 // The caller supplies a successfully persisted, verified registration. Credentials
 // and sessions stay in the parent; events contain only existing UI protocol data.
 // phoneName is this phone's name for the PC list; onRegistration/onPcName report what the PC says.
-export function createDeviceConnection({ device, events, phoneName = '', onRegistration, onPcName, onReconnectRequired }) {
+export function createDeviceConnection({ device, events, phoneName = '', onRegistration, onPcName, onReconnectRequired, onLicenseRegistration }) {
   const server = lanServer(device?.host, device?.port);
   const leaf = copyPin(device.certificateHash);
   if (!leaf) throw Error('Missing PC certificate');
@@ -129,6 +129,7 @@ export function createDeviceConnection({ device, events, phoneName = '', onRegis
   const deviceName = validDeviceName(phoneName) ? JSON.stringify({ t: 'device_name', name: phoneName }) : '';
   let authorization = 'Device ' + hex(device.id) + '.' + hex(secret), closed = false;
   const owners = { control: null, controller: null };
+  const supportsLicenseRegistration = typeof onLicenseRegistration === 'function';
   const operations = new Set();
   let previewPending = false, apkPending = false;
   async function transport(run) {
@@ -233,8 +234,23 @@ export function createDeviceConnection({ device, events, phoneName = '', onRegis
             }
           }
           if (!current(name, owner, active)) return;
+          let message;
+          try { message = JSON.parse(text); } catch { return; }
+          const type = message?.t;
+          // A one-use registration link belongs only to the trusted launcher.
+          // Even unsolicited, malformed or repeated replies never enter the frame.
+          if (type === 'notice_registration') {
+            const id = active.licenseNotice;
+            if (name !== 'control' || !id || message.id !== id) return;
+            active.licenseNotice = null;
+            const link = validLicenseLink(message.link, host) ? message.link : '';
+            onLicenseRegistration(link, () => {
+              if (current(name, owner, active) && !active.finished)
+                active.channel.sendText(JSON.stringify({t:'notice_register_cancel', id}));
+            });
+            return;
+          }
           try {
-            const message = JSON.parse(text), type = message?.t;
             if (type === 'busy' || type === 'replaced') { owner.wanted = false; active.busy = true; }
             // The PC can change this registration's grants; keep them for the app handoff check.
             if (name === 'control' && type === 'device' && validGrants(message.grants) && (message.grants & 1)) {
@@ -272,6 +288,18 @@ export function createDeviceConnection({ device, events, phoneName = '', onRegis
     if (name === 'controller' && (typeof text !== 'string' || text.length > 4096 || encoder.encode(text).length > 4096)) {
       stop(name); return false;
     }
+    // Correlate only a successfully queued request on this authenticated
+    // control stream. A reconnect cannot inherit its predecessor's request.
+    if (name === 'control' && supportsLicenseRegistration && active.authenticated &&
+        typeof text === 'string' && text.includes('notice_register')) {
+      let message;
+      try { message = JSON.parse(text); } catch {}
+      if (message?.t === 'notice_register' && Number.isSafeInteger(message.id) && message.id > 0) {
+        if (!active.channel.sendText(text)) return false;
+        active.licenseNotice = message.id;
+        return true;
+      }
+    }
     return active.channel.sendText(text);
   }
   function close() {
@@ -280,7 +308,7 @@ export function createDeviceConnection({ device, events, phoneName = '', onRegis
     for (const cancel of operations) cancel.abort();
     stop('control'); stop('controller'); secret.fill(0); authorization = '';
   }
-  return Object.freeze({ close, downloadApk,
+  return Object.freeze({ close, downloadApk, supportsLicenseRegistration,
     async appInvitation(signal) {
       const bytes = await oneReply('/app-invite-v2', 66, signal);
       try {

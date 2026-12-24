@@ -10,12 +10,13 @@ const { channel, textSize, validSetting, settingsSnapshot } = globalThis.Spatial
 // start/stop/send are ordered; send must return true only after queue admission.
 // preview returns the existing JSON text and observes the supplied AbortSignal.
 export async function createRemoteFrame({ container, envelopeText, htmlBytes, productKey, storage, controllerAllowed = false,
-    hooks, onReady, onClose }) {
+    supportsLicenseRegistration = false, hooks, onReady, onClose }) {
   for (const name of ['start', 'stop', 'send', 'preview']) {
     if (typeof hooks?.[name] !== 'function') throw Error('Missing remote frame hook');
   }
   if (typeof onReady !== 'function' || typeof onClose !== 'function') throw Error('Missing frame lifecycle');
   if (typeof controllerAllowed !== 'boolean') throw Error('Invalid controller capability');
+  if (typeof supportsLicenseRegistration !== 'boolean') throw Error('Invalid license registration capability');
   const verified = await verifyRemoteUi(envelopeText, htmlBytes, productKey);
   const doc = container.ownerDocument, win = doc.defaultView;
   const source = await createFrameSource(win);
@@ -138,7 +139,8 @@ export async function createRemoteFrame({ container, envelopeText, htmlBytes, pr
     // An opaque origin requires '*'. Source, nonce, fixed URL, one transfer and
     // load lifecycle checks bind this port to the child we created.
     iframe.contentWindow.postMessage({ type: 'spatial-frame-init', nonce }, '*', [ports.port2]);
-    bridge.send('initialize', JSON.stringify({ html: verified.html, settings: settingsSnapshot(storage), controllerAllowed }));
+    bridge.send('initialize', JSON.stringify({ html: verified.html, settings: settingsSnapshot(storage),
+      controllerAllowed, supportsLicenseRegistration }));
   }
   function announce(event) {
     if (closed || event.source !== iframe.contentWindow || event.origin !== 'null' ||

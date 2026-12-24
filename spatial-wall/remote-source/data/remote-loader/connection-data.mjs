@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 8796n <info@8796.jp>
 const ENTRY = 'https://support.nyanreal.jp/spatial-wall/remote/';
+const LICENSE_ENTRY = 'https://support.nyanreal.jp/spatial-wall/register/';
 const FIELDS = 'cert,grants,host,invite,port,spki,v';
 export function validGrants(grants) { return Number.isInteger(grants) && grants >= 1 && grants <= 3; }
 
@@ -33,6 +34,32 @@ export function decodeBase64url(text, minimum, maximum) {
   }
   return bytes;
 }
+
+// The registration page and the trusted remote launcher accept the same QR
+// fragment. Never normalize, percent-decode, log or persist its contents.
+export function parseLicenseFragment(fragment) {
+  if (typeof fragment !== 'string' || fragment.length > 180) return null;
+  const fields = /^#v=1&host=([.0-9]{7,15})&port=([1-9][0-9]{0,4})&cert=([\w-]{43})&invite=([\w-]{43})$/.exec(fragment);
+  if (!fields) return null;
+  try {
+    const host = fields[1], port = Number(fields[2]);
+    lanServer(host, port);
+    const cert = decodeBase64url(fields[3], 32, 32);
+    if (!cert.some(Boolean)) return null;
+    const invite = decodeBase64url(fields[4], 32, 32);
+    return invite.some(Boolean) ? Object.freeze({ host, port, cert, invite }) : null;
+  } catch { return null; }
+}
+
+export function validLicenseLink(link, connectedHost) {
+  if (typeof link !== 'string' || link.length > LICENSE_ENTRY.length + 180 ||
+      !link.startsWith(LICENSE_ENTRY)) return false;
+  const ticket = parseLicenseFragment(link.slice(LICENSE_ENTRY.length));
+  if (!ticket) return false;
+  ticket.invite.fill(0);
+  return ticket.host === connectedHost;
+}
+
 export async function validateSpki(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.length < 1 || bytes.length > 256) throw Error('Invalid PC identity');
   const snapshot = new Uint8Array(bytes);

@@ -42,6 +42,11 @@ const WORDS = {
     'handoff-app':'Hand off to app', handoffLoading:'Preparing…',
     handoffReady:'Within a minute, choose Open in Android app and confirm the PC in the app.',
     handoffFailed:'Could not prepare the handoff. Update Spatial Wall on the PC and try again.',
+    licenseTitle:'Register a license on this PC',
+    licenseNotice:'This tab will switch from the remote to the registration page at support.nyanreal.jp. Internet access is required. The site receives neither your images nor your license. Your license goes directly to the connected PC over an encrypted local connection. Confirm registration on the PC.',
+    licenseSupport:'Use Safari on iOS 26.4 or later, or Chrome 116 or later on Android or a PC.',
+    licenseOpen:'Open registration page', licenseClose:'Close',
+    licenseFailed:'Registration is unavailable. Check the PC and choose “Register by phone” there to get a new QR code.',
     apkFailed:'Could not verify or download the app. Update Spatial Wall on the PC and try again.',
     'entry-source':'Source', 'entry-license':'MIT license',
     'local-note':'Registrations are stored in this browser only. Removing them here does not remove this device from the PC.',
@@ -94,6 +99,11 @@ const WORDS = {
     'handoff-app':'アプリに引き継ぐ', handoffLoading:'準備しています…',
     handoffReady:'1分以内に「Androidアプリで開く」を選び、アプリで接続先のPCを確認してください。',
     handoffFailed:'引き継げませんでした。PCのSpatial Wallを最新にして、もう一度お試しください。',
+    licenseTitle:'接続中のPCにライセンスを登録',
+    licenseNotice:'このタブでリモコンを終了し、インターネット経由で公式サイト（support.nyanreal.jp）の登録ページを開きます。画像やライセンス情報はサイトに送信されません。ライセンスは暗号化し、接続中のPCにLAN経由で直接送ります。最後にPCで登録を確定してください。',
+    licenseSupport:'iPhoneではSafari 26.4以降、AndroidやPCではChrome 116以降をお使いください。',
+    licenseOpen:'登録ページを開く', licenseClose:'閉じる',
+    licenseFailed:'登録ページを開けません。PCの状態を確認し、PCで［スマホで登録］を選んで新しいQRコードを表示してください。',
     apkFailed:'アプリを取得・検証できませんでした。PCのSpatial Wallを最新にして、もう一度お試しください。',
     'entry-source':'ソース', 'entry-license':'MITライセンス',
     'local-note':'登録はこのブラウザにだけ保存されます。ここで削除してもPC側の登録は残ります。',
@@ -264,11 +274,41 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     render(); return true;
   }
   function cancel(key = 'cancelled') {
+    clearLicense();
     const old = active; active = null; old?.abort.abort(); frame?.close(); frame = null;
     clearTimeout(old?.appTimer); if (old) old.appUrl = null;
     if (old?.apkUrl) win.URL.revokeObjectURL(old.apkUrl);
     $('android-menu').hidePopover?.();
     $('code').value = ''; status(key); render();
+  }
+  // Keep the invitation out of the DOM and storage. Only a user action in
+  // this top-level document can open the official registration page.
+  const licenseDialog = $('license-dialog');
+  let license = null;
+  function clearLicense(decline = false) {
+    const pending = license;
+    license = null;
+    if (licenseDialog.open) licenseDialog.close();
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    if (decline) pending.decline();
+  }
+  function showLicense(op, link, decline) {
+    clearLicense(true);
+    $('license-title').textContent = text('licenseTitle');
+    $('license-notice').textContent = text(link ? 'licenseNotice' : 'licenseFailed');
+    $('license-support').textContent = link ? text('licenseSupport') : '';
+    $('license-cancel').textContent = text(link ? 'cancel' : 'licenseClose');
+    $('license-open').textContent = text('licenseOpen');
+    $('license-open').hidden = !link;
+    if (link) {
+      // PhoneLicenseReceiver enforces its own five-minute lifetime even
+      // when the browser suspends timers while the phone is asleep.
+      const lifetime = 5 * 60 * 1000;
+      license = { op, link, decline, expires: Date.now() + lifetime,
+        timer: setTimeout(() => showLicense(op, ''), lifetime) };
+    }
+    licenseDialog.showModal();
   }
   function reload(selection) {
     try { win.sessionStorage.setItem(SELECTED, selection); }
@@ -358,11 +398,16 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
         onReady() { if (current(op)) { op.ready = true; status('connected'); render(); } },
         onControlChange(open) {
           if (!current(op)) return;
+          if (!open) clearLicense();
           op.controlOpen = open; render();
           if (open) void edit(d => {
             d.addresses = withAddress(d.addresses, host, port, Date.now());
             d.certificateHash = certificateHash;
           });
+        },
+        onLicenseRegistration(link, decline) {
+          // A rejected duplicate must not close or cancel the first offer.
+          if (current(op) && op.controlOpen && !license) showLicense(op, link, decline);
         },
         onReconnectRequired() { if (current(op)) cancel('rescan'); },
         onRegistration(value) { if (value !== grants) { grants = value; void edit(d => { d.grants = value; }); } },
@@ -515,6 +560,15 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   listen($('cancel'),'click',() => cancel()); listen($('disconnect'),'click',() => cancel('disconnected'));
   listen($('download-app'),'click',() => { void prepareApk(); });
   listen($('handoff-app'),'click',() => { void handoffApp(); });
+  listen(licenseDialog,'cancel',event => { event.preventDefault(); clearLicense(true); });
+  listen($('license-cancel'),'click',() => clearLicense(true));
+  listen($('license-open'),'click',event => {
+    if (!event.isTrusted || doc.hidden || !licenseDialog.open || !license || !current(license.op)) return;
+    const { op, link, expires } = license;
+    if (Date.now() >= expires) { showLicense(op, ''); return; }
+    clearLicense();
+    win.location.assign(link);
+  });
   listen($('change-pc'),'click',() => reload('choose'));
   listen($('remove-all'),'click',() => {
     if (active) return;

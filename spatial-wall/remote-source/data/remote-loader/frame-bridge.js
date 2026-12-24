@@ -123,6 +123,7 @@
   // is exposed to the UI. The snapshot contains only non-secret preferences.
   function client(port, mount, ended) {
     let initialized = false, mounted = false, callbacks = null, controllerAllowed = false, bootBytes = 0;
+    let supportsLicenseRegistration = false;
     const boot = [];
     const requests = new Map();
     let settings = {};
@@ -137,10 +138,12 @@
       if (kind === 'initialize') {
         if (initialized) throw Error('Frame already initialized');
         const data = JSON.parse(payload);
-        if (Object.keys(data).sort().join(',') !== 'controllerAllowed,html,settings' || typeof data.html !== 'string' ||
-            typeof data.controllerAllowed !== 'boolean') throw Error('Invalid frame initialization');
+        if (Object.keys(data).sort().join(',') !== 'controllerAllowed,html,settings,supportsLicenseRegistration' ||
+            typeof data.html !== 'string' || typeof data.controllerAllowed !== 'boolean' ||
+            typeof data.supportsLicenseRegistration !== 'boolean') throw Error('Invalid frame initialization');
         textSize(data.html, 1024 * 1024); validateSettings(data.settings);
         initialized = true; settings = { ...data.settings }; controllerAllowed = data.controllerAllowed;
+        supportsLicenseRegistration = data.supportsLicenseRegistration;
         await mount(data.html, host);
         if (bridge.closed) return;
         if (!callbacks) throw Error('Frame did not bind its callbacks');
@@ -192,6 +195,7 @@
     }
     const host = Object.freeze({
       get controllerAllowed() { return controllerAllowed; },
+      get supportsLicenseRegistration() { return supportsLicenseRegistration; },
       bind(events) {
         if (!initialized || callbacks || ['open', 'close', 'text', 'cursor', 'controllerText', 'controllerClose']
             .some(k => typeof events[k] !== 'function')) { bridge.close(); return; }

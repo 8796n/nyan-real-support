@@ -3,14 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-YW3TWttMLvt4dPBsqbe4flC7ntHTFNorzbnhuRfwxC0=' 'sha256-RWi8bTOJaHJcwR58TPNVuoVaQqVvTlh3TcmeU8GrJ44=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http: https: 'unsafe-webtransport-hashes'; frame-src blob:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-7P8aTWvJzVBieyvFJCqM5AJlEPgS+ZAdnxAZQCevcto=' 'sha256-RWi8bTOJaHJcwR58TPNVuoVaQqVvTlh3TcmeU8GrJ44=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http: https: 'unsafe-webtransport-hashes'; frame-src blob:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#101216">
-<script src="./assets/25fc6c577429c94d5a0fa5018f4415331d0ce97638b7db327c00c8d17ce88a77/entry-capture.js"></script>
+<script src="./assets/d4f19932c45859ef4918c0d779879b427336a9738eb1cfc0ee58be4aa7b4da5b/entry-capture.js"></script>
 <title>Spatial Wall Remote</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./assets/25fc6c577429c94d5a0fa5018f4415331d0ce97638b7db327c00c8d17ce88a77/icon-192.png" type="image/png" sizes="192x192">
-<link rel="stylesheet" href="./assets/25fc6c577429c94d5a0fa5018f4415331d0ce97638b7db327c00c8d17ce88a77/entry.css">
-<script type="module" src="./assets/25fc6c577429c94d5a0fa5018f4415331d0ce97638b7db327c00c8d17ce88a77/entry.mjs"></script>
+<link rel="icon" href="./assets/d4f19932c45859ef4918c0d779879b427336a9738eb1cfc0ee58be4aa7b4da5b/icon-192.png" type="image/png" sizes="192x192">
+<link rel="stylesheet" href="./assets/d4f19932c45859ef4918c0d779879b427336a9738eb1cfc0ee58be4aa7b4da5b/entry.css">
+<script type="module" src="./assets/d4f19932c45859ef4918c0d779879b427336a9738eb1cfc0ee58be4aa7b4da5b/entry.mjs"></script>
 </head><body>
 <main id="panel">
   <header><h1>Spatial Wall Remote</h1><label><span class="sr-only">Language</span><select id="language"><option value="en">English</option><option value="ja">日本語</option></select></label></header>
@@ -51,7 +51,7 @@
   <footer>
     <p id="offline-status" role="status" aria-live="polite"></p>
     <p id="local-note"></p>
-    <p><a id="entry-source" href="https://github.com/8796n/nyan-real-support/tree/main/spatial-wall/remote-source" target="_blank" rel="noopener noreferrer">Source</a> · <a id="entry-license" href="./assets/25fc6c577429c94d5a0fa5018f4415331d0ce97638b7db327c00c8d17ce88a77/LICENSE" target="_blank" rel="noopener noreferrer">MIT license</a> · <a id="runtime-notice" href="./assets/25fc6c577429c94d5a0fa5018f4415331d0ce97638b7db327c00c8d17ce88a77/remote-pairing-wasm.txt" target="_blank" rel="noopener noreferrer">Wasm licenses</a> · <a id="boring-notice" href="./assets/25fc6c577429c94d5a0fa5018f4415331d0ce97638b7db327c00c8d17ce88a77/boringssl.txt" target="_blank" rel="noopener noreferrer">BoringSSL licenses</a> · <a id="qr-notice" href="./assets/25fc6c577429c94d5a0fa5018f4415331d0ce97638b7db327c00c8d17ce88a77/qr-LICENSE.txt" target="_blank" rel="noopener noreferrer">QR reader license</a></p>
+    <p><a id="entry-source" href="https://github.com/8796n/nyan-real-support/tree/main/spatial-wall/remote-source" target="_blank" rel="noopener noreferrer">Source</a> · <a id="entry-license" href="./assets/d4f19932c45859ef4918c0d779879b427336a9738eb1cfc0ee58be4aa7b4da5b/LICENSE" target="_blank" rel="noopener noreferrer">MIT license</a> · <a id="runtime-notice" href="./assets/d4f19932c45859ef4918c0d779879b427336a9738eb1cfc0ee58be4aa7b4da5b/remote-pairing-wasm.txt" target="_blank" rel="noopener noreferrer">Wasm licenses</a> · <a id="boring-notice" href="./assets/d4f19932c45859ef4918c0d779879b427336a9738eb1cfc0ee58be4aa7b4da5b/boringssl.txt" target="_blank" rel="noopener noreferrer">BoringSSL licenses</a> · <a id="qr-notice" href="./assets/d4f19932c45859ef4918c0d779879b427336a9738eb1cfc0ee58be4aa7b4da5b/qr-LICENSE.txt" target="_blank" rel="noopener noreferrer">QR reader license</a></p>
     <button id="remove-all" class="text danger" type="button" disabled>Remove all from this browser</button>
   </footer>
   <noscript>JavaScript is required to connect securely. / 安全に接続するには JavaScript が必要です。</noscript>
@@ -69,4 +69,13 @@
   </div>
   <div id="viewport"></div>
 </div>
+<dialog id="license-dialog" aria-labelledby="license-title" aria-describedby="license-notice license-support">
+  <h2 id="license-title"></h2>
+  <p id="license-notice"></p>
+  <p id="license-support" class="hint"></p>
+  <div class="actions">
+    <button id="license-cancel" type="button" autofocus></button>
+    <button id="license-open" type="button" class="primary" hidden></button>
+  </div>
+</dialog>
 </body></html>

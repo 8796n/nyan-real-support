@@ -54,6 +54,10 @@ footer { margin-top:24px; color:var(--faint); font-size:.8rem; } footer a { colo
   padding:8px; border:1px solid var(--line-strong); border-radius:16px; background:var(--surface); color:var(--text); }
 #android-menu button, #android-menu .button { display:flex; width:100%; margin:4px 0; }
 #android-menu p { margin:4px 4px 8px; color:var(--muted); font-size:.875rem; }
+#license-dialog { width:min(440px, calc(100vw - 32px)); padding:20px; border-radius:16px;
+  background:var(--surface); border:1px solid var(--line-strong); color:var(--text); }
+#license-dialog::backdrop { background:rgb(0 0 0 / .6); }
+#license-dialog .actions { margin-top:16px; justify-content:flex-end; }
 #viewport { flex:1; min-height:0; padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #viewport iframe { border:0; width:100%; height:100%; display:block; }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
