@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import {takeInvitation, normalizeLicense, sendLicense} from './transport.mjs';
 import {watchInvitationNavigation} from './invitation-navigation.mjs';
+import {captureQrFrame, decodeQrFrame, startQrCamera} from './qr-camera.mjs';
 
 const words = {
   en: {
@@ -52,7 +53,7 @@ const words = {
 const $ = id => document.getElementById(id);
 const preview = $('preview'), input = $('license'), file = $('file');
 const session = new AbortController();
-let invitation, mode, message, selected = '', revision = 0, frameRequest;
+let invitation, mode, message, selected = '', revision = 0, stopCamera;
 $('language').value = /^ja\b/i.test(navigator.language) ? 'ja' : 'en';
 
 function translate() {
@@ -67,12 +68,8 @@ $('language').onchange = translate;
 function show(next, note = '', license = '') {
   // Invalidate any pending photo, camera permission, or decode before switching views.
   revision++;
-  if (frameRequest !== undefined) {
-    preview.cancelVideoFrameCallback(frameRequest);
-    frameRequest = undefined;
-  }
-  for (const track of preview.srcObject?.getTracks() ?? []) track.stop();
-  preview.srcObject = null;
+  stopCamera?.();
+  stopCamera = undefined;
   input.value = file.value = '';
   selected = license;
   mode = next;
@@ -114,33 +111,9 @@ async function readPNG(file) {
   const bitmap = await createImageBitmap(file);
   try {
     if (bitmap.width !== width || bitmap.height !== height) throw Error();
-    return frame(bitmap, width, height);
+    return captureQrFrame(bitmap, width, height);
   } finally {
     bitmap.close();
-  }
-}
-
-function frame(source, width, height, canvas = document.createElement('canvas')) {
-  const scale = Math.min(1, 768 / Math.max(width, height));
-  width = Math.max(1, Math.round(width * scale));
-  height = Math.max(1, Math.round(height * scale));
-  if (canvas.width !== width) canvas.width = width;
-  if (canvas.height !== height) canvas.height = height;
-  const ctx = canvas.getContext('2d', {willReadFrequently:true});
-  ctx.fillStyle = 'white';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-  return ctx.getImageData(0, 0, canvas.width, canvas.height);
-}
-
-async function decode(pixels, id) {
-  try {
-    const {readQR} = await import('./qr.mjs');
-    if (id === revision) return await readQR(pixels);
-  } catch {
-    if (id === revision) show('choose', 'noDecoder');
-  } finally {
-    pixels.data.fill(0);
   }
 }
 
@@ -156,43 +129,20 @@ file.onchange = async () => {
   if (!png || mode !== 'choose') return;
   show('file', 'reading');
   const id = revision;
+  let pixels;
   try {
-    const result = await decode(await readPNG(png), id);
+    pixels = await readPNG(png);
+    const result = await decodeQrFrame(pixels, () => id === revision);
     if (revision === id) review(result);
   } catch {
-    if (revision === id) show('choose', 'badImage');
+    if (revision === id) show('choose', pixels ? 'noDecoder' : 'badImage');
   }
 };
 
-$('scan').onclick = async () => {
+$('scan').onclick = () => {
+  if (mode !== 'choose' || navigation.changed()) return;
   show('camera');
-  const id = revision;
-  const failed = () => { if (revision === id) show('choose', 'noCamera'); };
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio:false, video:{facingMode:'environment', width:{ideal:1280}, height:{ideal:720}},
-    });
-    if (revision !== id) {
-      for (const track of stream.getTracks()) track.stop();
-      return;
-    }
-    preview.srcObject = stream;
-    stream.getVideoTracks()[0].onended = failed;
-    await preview.play();
-    const canvas = document.createElement('canvas');
-    // Request the next frame only after the previous decode has finished.
-    const scan = async () => {
-      if (id !== revision) return;
-      frameRequest = undefined;
-      try {
-        const result = await decode(frame(preview, preview.videoWidth, preview.videoHeight, canvas), id);
-        if (id !== revision) return;
-        if (result) review(result);
-        else frameRequest = preview.requestVideoFrameCallback(scan);
-      } catch { failed(); }
-    };
-    if (id === revision) frameRequest = preview.requestVideoFrameCallback(scan);
-  } catch { failed(); }
+  stopCamera = startQrCamera(preview, {onResult:review, onError:key => show('choose', key)});
 };
 
 $('back').onclick = () => show('choose');
