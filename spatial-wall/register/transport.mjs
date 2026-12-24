@@ -1,34 +1,17 @@
 // SPDX-License-Identifier: MIT
 import { supportsPin, openPinnedTransport, PERMISSION_TIMEOUT_MS } from './pinned-transport.mjs';
-
-const encode = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/, '');
-
-function decode(text) {
-  const bytes = Uint8Array.from(atob(text.replaceAll('-','+').replaceAll('_','/')), c => c.charCodeAt(0));
-  if (encode(bytes) !== text || !bytes.some(Boolean)) throw Error('Invalid encoding');
-  return bytes;
-}
-
-function privateAddress(host) {
-  const parts = host.split('.');
-  if (parts.length !== 4 || parts.some(p => !/^(0|[1-9][0-9]{0,2})$/.test(p) || Number(p) > 255)) return false;
-  const [a,b] = parts.map(Number);
-  return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254);
-}
+import { parseLicenseFragment, decodeBase64url, encodeBase64url as encode } from './connection-data.mjs';
 
 export function takeInvitation() {
   try {
-    const link = globalThis.takeLicenseLink?.();
-    if (!link || link.length > 180) return null;
-    const fields = /^#v=1&host=([.0-9]{7,15})&port=([1-9][0-9]{0,4})&cert=([\w-]{43})&invite=([\w-]{43})$/.exec(link);
-    if (!fields || !privateAddress(fields[1]) || Number(fields[2]) > 65535) return null;
-    const host = fields[1], port = Number(fields[2]);
-    const cert = decode(fields[3]), invite = decode(fields[4]);
+    const ticket = parseLicenseFragment(globalThis.takeLicenseLink?.());
+    if (!ticket) return null;
+    const {host, port} = ticket;
     const policy = document.createElement('meta');
     policy.httpEquiv = 'Content-Security-Policy';
     policy.content = "connect-src 'self' https://" + host + ':' + port + " 'unsafe-webtransport-hashes'";
     document.head.append(policy);
-    return Object.freeze({host, port, cert, invite});
+    return ticket;
   } catch { return null; }
 }
 
@@ -38,7 +21,7 @@ export function normalizeLicense(text) {
   const value = text.replace(/[ \t\r\n]/g, '');
   if (!/^[\w-]{179}$/.test(value)) return '';
   try {
-    const bytes = decode(value);
+    const bytes = decodeBase64url(value, 134, 134);
     const header = 'SpatialWall-License\0\x01\x01';
     const valid = bytes.length === 134 && bytes.subarray(0, header.length).every((b,i) => b === header.charCodeAt(i));
     bytes.fill(0);
