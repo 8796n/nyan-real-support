@@ -21,7 +21,7 @@ const words = {
     invalid:'The PC could not verify this license. Check your purchase message and try again.',
     revoked:'This license has been revoked. Choose a different license.',
     expired:'Open a new registration QR code on your PC and scan it again.',
-    unsupported:'This browser cannot connect. Open the latest Safari or Chrome, or register directly on your PC.',
+    unsupported:'This browser cannot connect. Scan a new QR code using Safari 26.4 or later on iPhone or Chrome 116 or later on Android. You can also register directly on your PC.',
     failed:'Check your PC for the result. If needed, connect both devices to the same network and scan a new QR code on your PC.',
   },
   ja: {
@@ -43,7 +43,7 @@ const words = {
     invalid:'PCでライセンスを確認できませんでした。購入時のメッセージを確認して、もう一度お試しください。',
     revoked:'このライセンスは失効しています。別のライセンスを選んでください。',
     expired:'PCの登録用QRコードを新しく表示して、もう一度読み取ってください。',
-    unsupported:'このブラウザでは接続できません。最新のSafariかChromeを開くか、PCで直接登録してください。',
+    unsupported:'このブラウザでは接続できません。iPhoneではSafari 26.4以降、AndroidではChrome 116以降で新しいQRコードを読み取ってください。PCだけでも登録できます。',
     failed:'PCで送信結果をご確認ください。届いていないときはスマホとPCを同じネットワークにつなぎ、PCに表示した新しいQRコードを読み取ってください。',
   },
 };
