@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=e5cc6e14ae">
   <script src="/assets/site.js?v=bcaf5b692b" defer></script>
-  <script src="/assets/spatial-wall-search-ja.js?v=474a7aa163" defer></script>
+  <script src="/assets/spatial-wall-search-ja.js?v=fc6783069b" defer></script>
   <script src="/assets/spatial-wall.js?v=13d8490ae1" defer></script>
 </head>
 <body>
@@ -172,7 +172,8 @@
 <strong>RD Gateway に接続する場合のみ、インターネット上の外部サーバーと通信します。</strong>
 Gateway を使わない直接 RDP 接続は LAN 内に限ります。</p>
 <p><strong>スマホのブラウザでライセンス登録やリモコンを使う場合</strong>は、スマホが公式サイト（<code>support.nyanreal.jp</code>）
-からページを取得します。購入用 QR コードを読み取るときは読み取り用のプログラムも取得します。
+からページを取得します。登録ページで購入用 QR コードを使う場合や、ブラウザ版リモコンを開く場合は、
+QR コードの読み取り用プログラムも同サイトから取得します。カメラ映像は端末内で処理します。
 ブラウザ版リモコンは更新確認のためにもサイトに接続します。サイトの配信事業者には接続元の IP アドレスや
 ブラウザのヘッダーが届きます。PC に QR コードを表示するだけでは、公式サイトには接続しません。</p>
 <p>PC だけでライセンスを登録する場合や、リモコンの招待からスマホアプリを直接開く場合は、公式ページの取得は不要です。
@@ -713,9 +714,12 @@ iPhone では <strong>iOS 17 以降</strong> で Spatial Wall アプリも使え
 <li>下の手順でブラウザまたはアプリを登録します。ローカルネットワークへのアクセスを求められたら許可してください。
    スマホのタッチパッドで PC のカーソルが動けば接続できています。</li>
 </ol>
-<p><strong>ブラウザで使う場合</strong>　PC の QR コードをスマホのカメラで読み取ります。
-<a href="https://support.nyanreal.jp/spatial-wall/remote/">公式リモコン入口</a>で接続先と権限を確認し、<strong>登録して接続</strong> を押します。
-メガネをスマホにつなぐ場合はアプリが必要です。Android アプリは登録したブラウザから入手できます（次の「メガネブリッジ」参照）。</p>
+<p><strong>ブラウザで使う場合</strong>　スマホで<a href="https://support.nyanreal.jp/spatial-wall/remote/">公式リモコンページ</a>を開き、
+［QRコードを読み取る］を押します。カメラの使用を求められたら許可し、PC の招待 QR コードにカメラを向けます。
+接続先の PC と権限を確認し、［登録して接続］を押します。</p>
+<p>映像はスマホ内で処理します。読み取りが終わったとき、中止したとき、ページが非表示になったときにカメラは停止します。
+ページにカメラの使用を許可しない場合は、スマホの標準カメラで PC の QR コードを読み取り、リンクを開くこともできます。</p>
+<p>メガネをスマホにつなぐ場合はアプリが必要です。Android アプリは登録したブラウザから入手できます（次の「メガネブリッジ」参照）。</p>
 <p><strong>アプリで使う場合</strong>　先に Spatial Wall アプリをインストールします。
 iPhone でテストの招待メールを受け取った方は、TestFlight で招待を承諾してインストールします。
 PC に表示された新しい QR コードをスマホのカメラで読み、アプリで接続先と権限を確認して

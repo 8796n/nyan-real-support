@@ -70,8 +70,8 @@ or together on the PC, which also closes the affected control, video and audio c
 
 Before showing a license or remote QR code, the PC explains when the browser
 uses the internet and lets you decide whether to display the code. Displaying
-it does not contact the site. You can also open the browser remote yourself
-to pair with a six-digit code.
+it does not contact the site. You can also open the remote page directly
+to scan the PC's invitation QR code or enter a six-digit code.
 
 GitHub Pages hosts the support site. When a browser requests files from the
 site, GitHub receives the source IP address and browser headers.
@@ -99,10 +99,17 @@ the phone no control over the PC.
 
 If the remote invitation opens directly in the installed Android or iPhone
 app, the app can pair with the PC locally without loading the browser page.
-If the link opens in a browser, the browser loads
-`https://support.nyanreal.jp/spatial-wall/remote/` and its connection tools.
+When you open the browser remote, the browser loads the page, QR reader and
+connection tools from `https://support.nyanreal.jp/spatial-wall/remote/`.
 The browser uses the internet for the first load and can check the site for
 updates even after saving the page for offline use.
+
+The page requests camera access only when you tap **Scan QR code**.
+It reads the PC's invitation on your device. Camera images stay on your device
+and are never sent to the PC or the support site. The camera stops when the
+scan finishes, you cancel, or the page is hidden. You can also use your
+phone's built-in camera app to open the invitation without giving the page
+camera access. Check the PC and permissions before you tap **Register and connect**.
 
 If you install the remote on your Android home screen, Chrome may send the
 public app name, icons and fixed launch URL to Google's WebAPK service to create
@@ -116,7 +123,7 @@ obtained from the connected PC, verified, and run separately from the entry's
 saved credentials. The browser and PC exchange commands and screen data
 directly over the local network. The support site does not relay this traffic.
 
-The QR's local PC address and short-lived invitation are in the URL fragment,
+When you open a QR link, the PC's local address and short-lived invitation are in the URL fragment,
 which is not sent in the website request. The entry removes the fragment from the
 address bar before loading its modules. Saved PC addresses, public identities,
 permissions and device access credentials remain in that browser profile's local
@@ -302,8 +309,8 @@ QRの招待または6桁コードによる登録でPCを確認し、再接続で
 
 ライセンス登録用とリモコン用の QR コードを表示する前に、PC がブラウザの通信先と
 目的を説明します。どちらもご自身で表示を選べます。コードを表示するだけでは
-公式サイトに接続しません。6 桁のコードでペアリングする場合は、ブラウザでリモコンの
-ページを直接開くこともできます。
+公式サイトに接続しません。ブラウザでリモコンのページを直接開き、PC の招待 QR コードを
+読み取るか、6 桁のコードを入力することもできます。
 
 ブラウザが公式サポートサイトからファイルを取得すると、サイトの配信元である
 GitHub Pages に接続元の IP アドレスやブラウザのヘッダーが届きます。
@@ -329,9 +336,15 @@ PC のローカルアドレス、証明書の指紋、5 分間有効な招待は
 
 リモコン用の招待をインストール済みの Android・iPhone アプリで直接開く場合は、
 ブラウザ版のページを読み込まずに LAN 内でペアリングできます。ブラウザで開く場合は、
-`https://support.nyanreal.jp/spatial-wall/remote/` から入口と接続用プログラムを取得します。
+`https://support.nyanreal.jp/spatial-wall/remote/` からページと QR 読み取り用・接続用のプログラムを取得します。
 初回の読み込みにはインターネット接続が必要です。オフライン用にページを保存した後も、
 ブラウザが更新を確認するため同サイトに接続することがあります。
+
+リモコンのページがカメラの使用を求めるのは、［QRコードを読み取る］を押したときだけです。
+PC の招待は端末内で読み取り、カメラ映像は PC にも公式サイトにも送りません。
+読み取りが終わったとき、中止したとき、ページが非表示になったときにカメラは停止します。
+ページにカメラの使用を許可せず、スマホの標準カメラで招待を開くこともできます。
+接続先の PC と権限を確認し、［登録して接続］を押してください。
 
 Androidのホーム画面にリモコンをインストールすると、ChromeはWebアプリの作成や更新のため、
 公開されているアプリ名・アイコン・固定の起動URLをGoogleのWebAPKサービスへ送ることがあります。
@@ -343,7 +356,7 @@ Androidのホーム画面にリモコンをインストールすると、Chrome�
 入口が保存した認証情報から分離して実行します。操作や画面データはブラウザと PC が
 LAN 内で直接やり取りし、サポートサイトは中継しません。
 
-QRのPCアドレスと短時間有効な招待はURLのフラグメント部分にあり、サイトへのリクエストには
+QR コードのリンクを開く場合、PC のアドレスと短時間有効な招待は URL のフラグメント部分にあり、サイトへのリクエストには
 送信されません。入口はモジュールを読み込む前にアドレスバーからフラグメントを取り除きます。
 保存したPCアドレス・公開の識別情報・権限・端末のアクセス資格は、そのブラウザプロファイルの
 ローカル保存領域に残ります。同じサイトの信頼されたコードや、プロファイルへアクセスできる人は

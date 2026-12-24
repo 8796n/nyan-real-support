@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=e5cc6e14ae">
   <script src="/assets/site.js?v=bcaf5b692b" defer></script>
-  <script src="/assets/spatial-wall-search-en.js?v=7d7552cc18" defer></script>
+  <script src="/assets/spatial-wall-search-en.js?v=fc92a732cf" defer></script>
   <script src="/assets/spatial-wall.js?v=13d8490ae1" defer></script>
 </head>
 <body>
@@ -174,7 +174,8 @@ and sends no usage or crash data. The desktop app uses only these local connecti
 through an RD Gateway you specify. Direct RDP connections are limited to the LAN.</p>
 <p><strong>If you open the registration page or remote in your phone’s browser</strong>, the browser loads
 the page from <code>support.nyanreal.jp</code>. The registration page downloads the QR reader when you
-use a purchase QR code. The browser remote also checks the site for updates. The hosting provider
+use a purchase QR code. The browser remote includes the QR reader and checks the site for updates.
+Both pages process camera images on your device. The hosting provider
 receives your public IP address and browser headers. Displaying a QR code on your PC alone
 does not contact the site.</p>
 <p>You can skip the web pages by registering your license on the PC or opening a remote invitation
@@ -732,9 +733,13 @@ You can also use the Spatial Wall app on <strong>iOS 17 or later</strong>.</p>
 <li>Follow the steps below to register your browser or app. Allow local network access if prompted.
    Try the phone's touchpad. If the pointer on the PC moves, you are connected.</li>
 </ol>
-<p><strong>In a browser</strong>, scan the PC's QR code with your phone's camera. Check the PC and permissions
-on the <a href="https://support.nyanreal.jp/spatial-wall/remote/">official remote page</a> and tap <strong>Register and connect</strong>.
-You need the app to connect glasses to the phone. On Android, you can get the app from the registered browser
+<p><strong>In a browser</strong>, open the <a href="https://support.nyanreal.jp/spatial-wall/remote/">official remote page</a>
+on your phone and tap <strong>Scan QR code</strong>. Allow camera access if prompted and point the camera at
+the invitation QR code on your PC. Check the PC and permissions, then tap <strong>Register and connect</strong>.</p>
+<p>The page processes camera images on your phone. The camera stops when the scan finishes, you cancel,
+or the page is hidden. If you prefer to keep camera access off for the page, scan the PC's QR code
+with your phone's built-in camera app and open the link.</p>
+<p>You need the app to connect glasses to the phone. On Android, you can get the app from the registered browser
 (see "Glasses bridge" below).</p>
 <p><strong>To use the app</strong>, install Spatial Wall first. If you received an iPhone beta invitation by email,
 accept it in TestFlight and install Spatial Wall.
