@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=e5cc6e14ae">
   <script src="/assets/site.js?v=bcaf5b692b" defer></script>
-  <script src="/assets/spatial-wall-search-ja.js?v=bb4492c4ea" defer></script>
+  <script src="/assets/spatial-wall-search-ja.js?v=afbbfac7dd" defer></script>
   <script src="/assets/spatial-wall.js?v=13d8490ae1" defer></script>
 </head>
 <body>
@@ -302,10 +302,12 @@ Spatial Wall を再起動します。</p>
 <li>［登録］を押し、「バージョン情報」に発行番号が表示されることを確認します。試用終了後も、保存済みのウォール配置・較正・スマホのペアリングを引き継げます。</li>
 </ol>
 <p><strong>スマホからPCにライセンスを送る</strong></p>
+<p>iPhoneでは <strong>Safari 26.4以降</strong>（iOS 26.4以降）、Androidでは <strong>Chrome 116以降</strong> を使います。
+対応する版に更新できない場合は、上の手順でPCに直接登録できます。</p>
 <ol>
 <li>初回画面、試用中の「バージョン情報」、または試用終了画面で［スマホでライセンスを登録］を選びます。未登録ならPCの登録画面からも同じボタンでスマホに切り替えられます。</li>
 <li>公式サイトへの接続についての説明を読み、［登録用QRコードを表示］を押します。インターネットを使わずに登録するには［PCだけで登録する］を選びます。</li>
-<li>PCと同じネットワークのスマホで、PCに表示された登録用QRコードを読み取ります。Safariなどの対応ブラウザで公式サイトの登録ページを開きます。</li>
+<li>PCと同じネットワークのスマホで、PCに表示された登録用QRコードを読み取り、上記のブラウザで公式サイトの登録ページを開きます。</li>
 <li>購入メッセージのQR画像（PNG）を選ぶか、ライセンス文字列を貼り付けます。別の画面に購入用QRコードがあれば、カメラで読み取ることもできます。</li>
 <li>送信先のアドレスがPCの表示と一致することを確認し、［PCにライセンスを送る］を押します。PCで発行番号を確認し、［登録］を押します。</li>
 </ol>
@@ -700,6 +702,8 @@ GNOMEではSpatial Wallの起動中、標準のカスタムショートカット
 <p><a id="phone-remote"></a></p>
 <p><a id="_24"></a></p>
 <h3 id="phone-remote-remote">スマホリモコン（「リモコン操作」）</h3>
+<p>ブラウザ版リモコンには、Android または PC の <strong>Chrome / Chromium 156 以降</strong> が必要です。
+iPhone では <strong>iOS 17 以降</strong> で Spatial Wall アプリを使います。iPhone・iPad のブラウザでは操作できません。</p>
 <ol>
 <li>スマホと PC を同じネットワークにつなぎます。PC が有線 LAN、スマホが Wi-Fi でも使えます。</li>
 <li>PC の「リモコン操作」→「スマホリモコン」で <strong>スマホからの操作を受け付ける</strong> をオンにします。初期状態はオフです。</li>
@@ -710,10 +714,9 @@ GNOMEではSpatial Wallの起動中、標準のカスタムショートカット
 </ol>
 <p><strong>Android</strong>　アプリを入れずに使うには、PC の QR コードを読み取り、
 <a href="https://support.nyanreal.jp/spatial-wall/remote/">公式リモコン入口</a>で <strong>登録して接続</strong> を押します。
-ブラウザ版は Android または PC の Chrome / Chromium 156 以降に対応します。
 メガネをスマホにつなぐ場合は、登録したブラウザから Android アプリを入手します（次の「メガネブリッジ」参照）。
 アプリが入っていれば、QR コードから直接アプリを開いて登録できます。</p>
-<p><strong>iPhone</strong>　iOS 17 以降のアプリを使います。iPhone・iPad のブラウザではリモコンを操作できません。
+<p><strong>iPhone</strong>　先に Spatial Wall アプリをインストールします。
 テストの招待メールを受け取った方は、TestFlight で招待を承諾し、Spatial Wall をインストールします。
 その後、PC に表示された新しい QR コードを iPhone のカメラで読み、アプリで接続先と権限を確認して
 <strong>登録して接続</strong> を押します。Safari が開いた場合は <strong>使い切りの招待リンクをコピー</strong> →
