@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import { supportsPin, openPinnedTransport, PERMISSION_TIMEOUT_MS } from './pinned-transport.mjs';
+
 const encode = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/, '');
 
 function decode(text) {
@@ -44,39 +46,22 @@ export function normalizeLicense(text) {
   } catch { return ''; }
 }
 
-// Require explicit hash support even on browsers that expose WebTransport
-// but ignore unknown option members. Invalid URL, no network activity.
-function supportsPin() {
-  if (!globalThis.isSecureContext || typeof WebTransport !== 'function') return false;
-  const marker = {};
-  try {
-    const probe = new WebTransport(':', {get serverCertificateHashes() { throw marker; }});
-    probe.closed.catch(() => {});
-    probe.close();
-    return false;
-  } catch (e) { return e === marker; }
-}
-
 const inFlight = new WeakSet();
 export async function sendLicense(ticket, text, {signal} = {}) {
   const value = normalizeLicense(text);
   if (!value) return 'invalid';
   if (!ticket || !ticket.invite.some(Boolean)) return 'expired';
-  if (!supportsPin()) return 'unsupported';
+  if (!globalThis.isSecureContext || !supportsPin()) return 'unsupported';
   if (inFlight.has(ticket)) return 'failed';
   inFlight.add(ticket);
   let transport, frame, timer, cancel, finished = false;
   try {
     signal?.throwIfAborted();
-    transport = new WebTransport('https://' + ticket.host + ':' + ticket.port + '/remote-v2', {
-      serverCertificateHashes: [{algorithm:'sha-256', value:ticket.cert.slice()}]
-    });
-    transport.closed.catch(() => {});
-    // One outer deadline allows the browser's local network permission prompt.
+    transport = openPinnedTransport('https://' + ticket.host + ':' + ticket.port + '/remote-v2', ticket.cert);
     const stop = new Promise((_, reject) => {
       cancel = () => reject(new DOMException('Cancelled','AbortError'));
       signal?.addEventListener('abort', cancel, {once:true});
-      timer = setTimeout(() => reject(Error('Deadline')), 45000);
+      timer = setTimeout(() => reject(Error('Deadline')), PERMISSION_TIMEOUT_MS);
     });
     const exchange = async () => {
       await transport.ready;
