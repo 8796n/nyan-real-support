@@ -6,14 +6,14 @@ import { createRemoteFrame } from './ui-frame.mjs';
 // productKey and settings storage belong to the official parent. Only signed UI
 // bytes and the existing narrow, credential-free hooks reach the opaque frame.
 export async function mountDeviceFrame({ device, container, storage, productKey, signal, onReady, onClose, onControlChange,
-  phoneName, onRegistration, onPcName }) {
+  phoneName, onRegistration, onPcName, onReconnectRequired }) {
   if (typeof onReady !== 'function' || typeof onClose !== 'function') throw Error('Missing frame lifecycle');
   let frame, connection, closed = false;
   const events = Object.fromEntries(['open', 'close', 'text', 'cursor', 'controllerText', 'controllerClose']
     .map(name => [name, (...args) => {
       if (closed) return;
       if (name === 'open' || name === 'close') onControlChange?.(name === 'open');
-      frame?.events[name](...args);
+      return frame?.events[name](...args);
     }]));
   function close() {
     if (closed) return;
@@ -23,7 +23,7 @@ export async function mountDeviceFrame({ device, container, storage, productKey,
   signal?.addEventListener('abort', close, { once: true });
   try {
     if (signal?.aborted) throw new DOMException('Connection cancelled', 'AbortError');
-    connection = createDeviceConnection({ device, events, phoneName, onRegistration, onPcName });
+    connection = createDeviceConnection({ device, events, phoneName, onRegistration, onPcName, onReconnectRequired });
     const payload = await connection.loadUi(signal);
     if (closed) throw new DOMException('Connection cancelled', 'AbortError');
     frame = await createRemoteFrame({ container, ...payload, productKey, storage, hooks: connection.hooks,

@@ -127,7 +127,10 @@ Web アプリの manifest は、このパスをインストール時の識別子
 `https://support.nyanreal.jp` を許可しているため、別ホストで運用するには
 PC 側の origin policy も意図して変更する必要があります。
 このソースをビルドするだけで、別 origin に既存 PC の操作権限が与えられるわけではありません。
-公式入口の対象は対応 Chromium ブラウザで、iOS ブラウザには対応していません。
+公式入口での QR 登録と操作には、iPhone の Safari 26.4 以降、または Android・PC の
+Chrome / Chromium 116 以降を使います。ブラウザでの 6 桁コード登録には Android・PC の
+Chrome / Chromium 156 以降が必要です。証明書の更新で再接続できない場合は、同じ PC で
+新しい QR コードを表示して読み取ります。ブラウザは保存済みの公開鍵で PC を確認します。
 
 ## 許諾
 

@@ -60,8 +60,8 @@ export async function createRemoteFrame({ container, envelopeText, htmlBytes, pr
     for (const name of ['control', 'controller']) { try { hooks.stop(name); } catch {} }
     iframe.remove(); source.revoke(); onClose();
   }
-  function send(kind, payload = '') {
-    return !!(ready && !closed && bridge?.send(kind, payload));
+  function send(kind, payload = '', processed) {
+    return !!(ready && !closed && bridge?.send(kind, payload, processed));
   }
   function startPreview() {
     if (preview) throw Error('A preview is already pending');
@@ -159,7 +159,9 @@ export async function createRemoteFrame({ container, envelopeText, htmlBytes, pr
   container.append(iframe);
   return Object.freeze({ iframe, close, events: Object.freeze({
     open: () => send('open'), close: (note = '') => send('control-close', note),
-    text: text => send('text', text), cursor: bytes => send('cursor', bytes),
+    text: text => send('text', text),
+    // The ordered network reader takes the next packet once the frame has applied this cursor.
+    cursor: bytes => new Promise(processed => { if (!send('cursor', bytes, processed)) processed(); }),
     controllerText: text => send('controller-text', text), controllerClose: () => send('controller-close'),
   }) });
 }

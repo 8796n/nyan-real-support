@@ -80,7 +80,7 @@ bool remote_registration::observe(uint64_t now_ms)
 }
 bool remote_registration::invite_current(uint64_t now_ms)
 {
-    if (have_invite_ && now_ms - invite_opened_ >= 60000) clear_invite();
+    if (have_invite_ && now_ms - invite_opened_ >= pairing_window::lifetime_ms) clear_invite();
     return have_invite_;
 }
 bool remote_registration::start_code(uint8_t grants, uint64_t now_ms)
@@ -97,6 +97,19 @@ bool remote_registration::start_code(uint8_t grants, uint64_t now_ms)
     OPENSSL_cleanse(code.data(), code.size());
     return started;
 }
+bool remote_registration::code_active(uint64_t now_ms)
+{
+    if (!observe(now_ms) || !configured_ || !devices_.ready()) return false;
+    invite_current(now_ms);
+    return window_.current(now_ms);
+}
+uint64_t remote_registration::next_deadline_ms(bool visible) const
+{
+    const auto code = window_.next_deadline_ms(visible);
+    if (!visible || !have_invite_) return code;
+    const auto qr = invite_opened_ + pairing_window::lifetime_ms;
+    return code && code < qr ? code : qr;
+}
 bool remote_registration::display_code(uint64_t now_ms, code_bytes &out, unsigned &seconds_left)
 {
     out.fill(0); seconds_left = 0;
@@ -112,7 +125,7 @@ bool remote_registration::invitation(uint8_t grants, uint64_t now_ms, bytes32 &o
         invite_opened_ = now_ms; invite_grants_ = grants; have_invite_ = true;
     }
     out = invite_;
-    seconds_left = static_cast<unsigned>((60000 - (now_ms - invite_opened_) + 999) / 1000);
+    seconds_left = static_cast<unsigned>((pairing_window::lifetime_ms - (now_ms - invite_opened_) + 999) / 1000);
     return true;
 }
 remote_registration::response remote_registration::failure(unsigned status) const
@@ -130,7 +143,7 @@ remote_registration::app_invite *remote_registration::find_app_invite(const uint
         const bool parent_current = std::any_of(saved.begin(), saved.end(), [&](const auto &record) {
             return record.device == pending.parent && record.verifier == pending.verifier && record.grants == pending.grants;
         });
-        if (now_ms - pending.opened >= 60000 || !parent_current)
+        if (now_ms - pending.opened >= pairing_window::lifetime_ms || !parent_current)
             OPENSSL_cleanse(&pending, sizeof(pending));
         else if (token && CRYPTO_memcmp(pending.token.data(), token, pending.token.size()) == 0)
             found = &pending;

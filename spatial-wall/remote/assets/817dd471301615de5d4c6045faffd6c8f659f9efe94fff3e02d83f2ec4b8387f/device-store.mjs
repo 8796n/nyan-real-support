@@ -6,7 +6,10 @@ import { lanServer, encodeBase64url, decodeBase64url, validateSpki, validGrants 
 export const DEVICE_STORE_KEY = 'spatial-wall.devices.v3';
 export const MAX_ADDRESSES = 8;
 const KEY = DEVICE_STORE_KEY, MAX_DEVICES = 16, MAX_BYTES = 32768;
+// Existing v3 entries may predate caching the short-lived WebTransport certificate.
+// A pin is only a route to the PC. Its long-lived SPKI remains the identity.
 const FIELDS = 'addresses,grants,id,name,secret,spki';
+const PINNED_FIELDS = 'addresses,certificateHash,grants,id,name,secret,spki';
 const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 function unhex(value, size) {
   if (typeof value !== 'string' || value.length !== size * 2 || !/^[0-9a-f]+$/.test(value)) throw Error();
@@ -37,14 +40,22 @@ function snapshot(device) {
   if (!validGrants(device?.grants) ||
       !(device.id instanceof Uint8Array) || device.id.length !== 16 || !device.id.some(b => b) ||
       !(device.secret instanceof Uint8Array) || device.secret.length !== 32 || !device.secret.some(b => b)) throw Error();
-  return { addresses: addressList(device.addresses), grants: device.grants, id: hex(device.id),
+  const record = { addresses: addressList(device.addresses), grants: device.grants, id: hex(device.id),
     name: pcName(device.name), secret: hex(device.secret), spki: encodeBase64url(device.spki) };
+  const pin = device.certificateHash;
+  if (pin !== undefined) {
+    if (!(pin instanceof Uint8Array) || pin.length !== 32 || !pin.some(b => b)) throw Error();
+    record.certificateHash = hex(pin);
+  }
+  return record;
 }
 async function validate(record) {
-  if (!record || Object.keys(record).sort().join(',') !== FIELDS) throw Error();
+  const fields = record && Object.keys(record).sort().join(',');
+  if (fields !== FIELDS && fields !== PINNED_FIELDS) throw Error();
   const secret = unhex(record.secret, 32);
   try {
     const device = { ...record, id: unhex(record.id, 16), secret, spki: decodeBase64url(record.spki, 1, 256) };
+    if (fields === PINNED_FIELDS) device.certificateHash = unhex(record.certificateHash, 32);
     snapshot(device);
     await validateSpki(device.spki);
     return device;
@@ -109,7 +120,7 @@ export async function saveDevice(storage, device, now = Date.now()) {
   } catch { throw Error('PC registration could not be saved'); }
   finally { saved?.secret.fill(0); if (current) wipe(current.devices); }
 }
-// Changes what the PC reports or what worked (grants, name, addresses), never the credential.
+// Changes what the PC reports or what worked (grants, name, addresses, pin), never the credential.
 export async function editDevice(storage, spki, edit) {
   const key = encodeBase64url(await validateSpki(spki));
   let current;
@@ -120,6 +131,7 @@ export async function editDevice(storage, spki, edit) {
     const values = { grants: device.grants, name: device.name, addresses: device.addresses.map(a => ({ ...a })) };
     edit(values);
     Object.assign(device, { grants: values.grants, name: values.name, addresses: values.addresses });
+    if (values.certificateHash !== undefined) device.certificateHash = values.certificateHash;
     write(storage, current.text, current.devices);
   } catch { throw Error('PC registration could not be updated'); }
   finally { if (current) wipe(current.devices); }

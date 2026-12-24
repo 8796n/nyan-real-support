@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 8796n <info@8796.jp>
 import { lanServer, validGrants } from './connection-data.mjs';
-import { fetchIdentityPin } from './identity.mjs';
-import { openOrderedChannel } from './transport.mjs';
+import { fetchIdentityPin, verifyPinnedIdentity } from './identity.mjs';
+import { openOrderedChannel, requestBinary } from './transport.mjs';
+import { openPinnedTransport, PERMISSION_TIMEOUT_MS } from './pinned-transport.mjs';
 import { MAX_UI_BYTES, verifyApkManifest, verifyPayloadHash } from './verify-ui.mjs';
 const UI_LIMIT = 4 + 8192 + MAX_UI_BYTES, PREVIEW_LIMIT = 2 * 1024 * 1024;
 const APK_CHUNK = 1024 * 1024;
@@ -33,22 +34,74 @@ function deadline(signal, milliseconds = 5000) {
   };
 }
 
-// The first saved address whose PC proves the saved identity. All are asked at once, so an
-// address on another network costs no waiting; no credential is sent before the proof.
 // Same rule as the PC: 1..96 UTF-8 bytes without control characters.
 export function validDeviceName(name) {
   return typeof name === 'string' && name.length > 0 && encoder.encode(name).length <= 96 &&
     !/[\u0000-\u001f\u007f]/.test(name) && name.isWellFormed();
 }
 
+// Read from the official HTTPS parent, once per authenticated phone control connection.
+function watchPhoneBattery(send, signal) {
+  const nav = globalThis.navigator, hints = nav?.userAgentData;
+  const phone = hints ? hints.platform === 'Android' && hints.mobile
+    : /Android.*\bMobile\b/i.test(nav?.userAgent || '');
+  if (!phone || !globalThis.isSecureContext) return;
+  let battery, pending = false, previous;
+  function report() {
+    if (signal.aborted) return;
+    const level = battery?.level;
+    const percent = Number.isFinite(level) && level >= 0 && level <= 1 ? Math.round(level * 100) : null;
+    const wire = JSON.stringify({ t:'phone_battery', percent, charging:percent !== null && battery.charging === true });
+    if (wire !== previous && send(wire)) previous = wire;
+  }
+  async function refresh() {
+    if (signal.aborted || pending) return;
+    if (!battery && typeof nav.getBattery === 'function') {
+      pending = true;
+      try {
+        const sample = await nav.getBattery();
+        if (signal.aborted) return;
+        battery = sample;
+        battery.addEventListener('levelchange', report, { signal });
+        battery.addEventListener('chargingchange', report, { signal });
+      } catch { battery = undefined; }
+      finally { pending = false; }
+    }
+    report();
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); }, { signal });
+  void refresh();
+}
+
+function remoteUrl(server, port) {
+  const url = new URL(server);
+  url.protocol = 'https:'; url.port = String(port); url.pathname = '/remote-v2';
+  return url.href;
+}
+function copyPin(pin) {
+  if (pin === undefined) return undefined;
+  if (!(pin instanceof Uint8Array) || pin.length !== 32 || !pin.some(Boolean)) throw Error('Invalid PC certificate');
+  return new Uint8Array(pin);
+}
+// Race saved addresses, cancel losers, and bind the result to the proven PC.
 export async function chooseAddress(device, { signal } = {}) {
+  signal?.throwIfAborted();
+  const pin = copyPin(device.certificateHash);
   const spki = new Uint8Array(device.spki), runs = device.addresses.map(() => new AbortController());
   const abort = () => { for (const run of runs) run.abort(); };
   signal?.addEventListener('abort', abort, { once: true });
   try {
-    return await Promise.any(device.addresses.map(async (address, index) => {
-      await fetchIdentityPin(lanServer(address.host, address.port) + '/identity-v2', spki, { signal: runs[index].signal });
-      return { host: address.host, port: address.port };
+    return await Promise.any(device.addresses.map(async ({ host, port }, index) => {
+      const run = deadline(runs[index].signal, pin ? PERMISSION_TIMEOUT_MS : undefined);
+      try {
+        const server = lanServer(host, port);
+        // Only a saved-PC lookup in a browser that supports code pairing omits the pin.
+        const { certificateHash } = pin === undefined
+          ? await fetchIdentityPin(server + '/identity-v2', spki, { signal: run.signal })
+          : await verifyPinnedIdentity(remoteUrl(server, port), spki, pin, run);
+        run.check();
+        return { host, port, certificateHash };
+      } finally { run.dispose(); }
     }));
   } catch { throw Error('No saved address reached this PC'); }
   finally { abort(); signal?.removeEventListener('abort', abort); }
@@ -57,8 +110,11 @@ export async function chooseAddress(device, { signal } = {}) {
 // The caller supplies a successfully persisted, verified registration. Credentials
 // and sessions stay in the parent; events contain only existing UI protocol data.
 // phoneName is this phone's name for the PC list; onRegistration/onPcName report what the PC says.
-export function createDeviceConnection({ device, events, phoneName = '', onRegistration, onPcName }) {
+export function createDeviceConnection({ device, events, phoneName = '', onRegistration, onPcName, onReconnectRequired }) {
   const server = lanServer(device?.host, device?.port);
+  const leaf = copyPin(device.certificateHash);
+  if (!leaf) throw Error('Missing PC certificate');
+  const endpoint = remoteUrl(server, device.port);
   if (globalThis.isSecureContext === false || typeof WebTransport !== 'function' || !crypto?.subtle)
     throw Error('Secure WebTransport is unavailable');
   if (!validGrants(device.grants) || !(device.grants & 1) ||
@@ -76,17 +132,15 @@ export function createDeviceConnection({ device, events, phoneName = '', onRegis
   const operations = new Set();
   let previewPending = false, apkPending = false;
   async function transport(run) {
-    const pin = await run.wait(fetchIdentityPin(server + '/identity-v2', spki, { signal: run.signal }));
+    const pin = await verifyPinnedIdentity(endpoint, spki, leaf, run);
     run.check();
-    const url = new URL(server); url.protocol = 'https:'; url.port = String(port); url.pathname = '/remote-v2';
-    const wt = new WebTransport(url.href, { serverCertificateHashes: [{ algorithm: 'sha-256', value: pin.certificateHash }] });
-    wt.closed.catch(() => {});
+    const wt = openPinnedTransport(endpoint, pin.certificateHash);
     try { await run.wait(wt.ready); return wt; }
     catch (error) { wt.close(); throw error; }
   }
   async function oneReply(route, maximum, signal, shared, milliseconds) {
-    const cancel = new AbortController(), run = deadline(cancel.signal, milliseconds), reply = deferred();
-    let wt = shared, channel, value, sent = false;
+    const cancel = new AbortController(), run = deadline(cancel.signal, milliseconds);
+    let wt = shared;
     const abort = () => cancel.abort();
     operations.add(cancel);
     signal?.addEventListener('abort', abort, { once: true });
@@ -94,21 +148,9 @@ export function createDeviceConnection({ device, events, phoneName = '', onRegis
     try {
       run.check();
       if (!wt) wt = await transport(run);
-      run.check();
-      channel = openOrderedChannel(wt, { maxTextBytes: 256, maxBinaryBytes: maximum,
-        maxPendingBytes: 1024, maxPendingMessages: 4,
-        onText() { throw Error('Unexpected text response'); }, onPong() {},
-        onBinary(bytes) {
-          if (!sent || value) throw Error('Unexpected additional response');
-          value = bytes;
-        },
-        onClose(error) { error || !value ? reply.reject(Error('Incomplete PC response')) : reply.resolve(value); },
-      });
-      await run.wait(channel.ready); sent = true;
-      if (!channel.sendText(route + '\n' + authorization)) throw Error('PC request rejected');
-      return await run.wait(reply.promise);
+      return await requestBinary(wt, route + '\n' + authorization, maximum, run);
     } finally {
-      channel?.stop(); if (!shared) wt?.close();
+      if (!shared) wt?.close();
       run.dispose(); operations.delete(cancel); signal?.removeEventListener('abort', abort);
     }
   }
@@ -141,7 +183,7 @@ export function createDeviceConnection({ device, events, phoneName = '', onRegis
   function stop(name) {
     const owner = owners[name];
     if (!owner) return;
-    owners[name] = null; owner.wanted = false; clearTimeout(owner.retry);
+    owners[name] = null; owner.wanted = false;
     owner.active?.abort.abort(); owner.active?.channel?.stop(); owner.active?.wt?.close();
     if (name === 'control' && owner.active && !owner.active.notified) {
       owner.active.notified = true; events.close();
@@ -160,7 +202,12 @@ export function createDeviceConnection({ device, events, phoneName = '', onRegis
       if (!current(name, owner, active)) return;
       if (name === 'control') {
         if (!active.notified) { active.notified = true; events.close(); }
-        if (owner.wanted) owner.retry = setTimeout(() => { if (!closed && owners[name] === owner) void launch(name, owner); }, 1200);
+        // A previously authenticated stream dropping is the recovery signal.
+        // Failed authentication or certificate rotation needs user action.
+        if (owner.wanted && current(name, owner, active)) {
+          if (active.authenticated) void launch(name, owner);
+          else { owner.wanted = false; onReconnectRequired?.(); }
+        }
       } else {
         owners[name] = null;
         // The UI handles busy by selecting another hand. A second close event
@@ -179,7 +226,11 @@ export function createDeviceConnection({ device, events, phoneName = '', onRegis
           if (!sent || !current(name, owner, active)) throw Error('Unexpected channel response');
           if (!active.authenticated) {
             run.check(); active.authenticated = true; first.resolve();
-            if (name === 'control') { if (deviceName) active.channel.sendText(deviceName); events.open(); }
+            if (name === 'control') {
+              if (deviceName) active.channel.sendText(deviceName);
+              watchPhoneBattery(text => active.channel.sendText(text), active.abort.signal);
+              events.open();
+            }
           }
           if (!current(name, owner, active)) return;
           try {
@@ -195,7 +246,7 @@ export function createDeviceConnection({ device, events, phoneName = '', onRegis
         },
         onBinary(bytes) {
           if (!active.authenticated || !current(name, owner, active)) throw Error('Unexpected cursor response');
-          events.cursor(bytes);
+          return events.cursor(bytes);
         },
       });
       await run.wait(active.channel.ready); sent = true;
@@ -211,7 +262,7 @@ export function createDeviceConnection({ device, events, phoneName = '', onRegis
     if (name === 'controller' && hand !== 'left' && hand !== 'right') throw Error('Invalid controller hand');
     if (owners[name]?.wanted && (name === 'control' || owners[name].hand === hand)) return;
     stop(name);
-    const owner = { wanted: true, hand, active: null, retry: null }; owners[name] = owner;
+    const owner = { wanted: true, hand, active: null }; owners[name] = owner;
     // Synchronous queue admission lets a following UI stop cancel pending I/O.
     void launch(name, owner);
   }

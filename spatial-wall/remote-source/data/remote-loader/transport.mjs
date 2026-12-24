@@ -22,6 +22,29 @@ function limit(value, minimum, maximum, name) {
   return value;
 }
 
+// A one-shot route must send exactly one bounded binary frame followed by EOF.
+// Ownership of the session (which can also carry the control stream) stays with the caller.
+export async function requestBinary(transport, preface, maximum, run) {
+  const reply = deferred();
+  reply.promise.catch(() => {});
+  let channel, value, sent = false;
+  try {
+    run.check();
+    channel = openOrderedChannel(transport, { maxTextBytes: 256, maxBinaryBytes: maximum,
+      maxPendingBytes: 1024, maxPendingMessages: 4,
+      onText() { throw Error('Unexpected text response'); }, onPong() {},
+      onBinary(bytes) {
+        if (!sent || value) throw Error('Unexpected additional response');
+        value = bytes;
+      },
+      onClose(error) { error || !value ? reply.reject(Error('Incomplete PC response')) : reply.resolve(value); },
+    });
+    await run.wait(channel.ready); sent = true;
+    if (!channel.sendText(preface)) throw Error('PC request rejected');
+    return await run.wait(reply.promise);
+  } finally { channel?.stop(); }
+}
+
 // Call after transport.ready. One handle owns one stream, never the whole session.
 // send* returns queue acceptance, not delivery; onClose reports failed delivery.
 // Wire: u32BE body length (including kind), u8 kind, UTF-8/binary or empty Ping/Pong.

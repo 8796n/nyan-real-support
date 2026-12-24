@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 8796n <info@8796.jp>
 
+import { openPinnedTransport } from './pinned-transport.mjs';
+import { requestBinary } from './transport.mjs';
+
 export const IDENTITY_MANIFEST_BYTES = 161;
 const DOMAIN = new TextEncoder().encode('Spatial Wall identity v2\0');
 const MAX_VALIDITY_SECONDS = 14 * 24 * 60 * 60;
@@ -45,6 +48,27 @@ export async function verifyIdentityManifest(bytes, savedSpki, nonce,
     throw new Error('PC identity signature is invalid');
   }
   return { certificateHash: bytes.slice(57, 89), expiresAt: Number(expiry) };
+}
+
+// Before sending an invitation or a saved device secret, require the long-lived
+// PC key to sign a fresh challenge AND the same leaf used for this connection.
+// This one-shot session ends with its stream. The caller opens a new session
+// pinned to the verified leaf, never falling back to HTTP on a pin failure.
+export async function verifyPinnedIdentity(url, savedSpki, certificateHash, run) {
+  run.check();
+  const spki = copySpki(savedSpki);
+  const nonce = crypto.getRandomValues(new Uint8Array(32));
+  const challenge = Array.from(nonce, b => b.toString(16).padStart(2, '0')).join('');
+  const transport = openPinnedTransport(url, certificateHash);
+  const pin = new Uint8Array(certificateHash);
+  try {
+    await run.wait(transport.ready);
+    const bytes = await requestBinary(transport, '/identity-v2?challenge=' + challenge + '\nIdentity',
+      IDENTITY_MANIFEST_BYTES, run);
+    const proof = await run.wait(verifyIdentityManifest(bytes, spki, nonce));
+    if (!pin.every((b, i) => proof.certificateHash[i] === b)) throw Error('PC certificate does not match');
+    return proof;
+  } finally { transport.close(); }
 }
 
 // The owner selects a fixed LAN endpoint and remains responsible for saving pins.

@@ -64,7 +64,9 @@
       clearInterval(timer);
       if (notify) { try { port.postMessage({ close: true }); } catch {} }
       port.onmessage = port.onmessageerror = null;
-      port.close(); pending.clear(); bytes = 0;
+      port.close();
+      for (const message of pending.values()) message.processed?.();
+      pending.clear(); bytes = 0;
       ended();
     }
     const timer = setInterval(() => {
@@ -82,7 +84,8 @@
         if (keys === 'ack' && Number.isSafeInteger(m.ack)) {
           const first = pending.keys().next().value;
           if (m.ack !== first) throw Error('Unexpected frame acknowledgement');
-          bytes -= pending.get(first).size; pending.delete(first); return;
+          const message = pending.get(first);
+          bytes -= message.size; pending.delete(first); message.processed?.(); return;
         }
         if (keys !== 'id,kind,payload' || !Number.isSafeInteger(m.id) || m.id !== incoming + 1)
           throw Error('Invalid frame sequence');
@@ -100,14 +103,14 @@
     };
     port.start();
     return Object.freeze({
-      send(kind, payload = '') {
+      send(kind, payload = '', processed) {
         if (closed) return false;
         try {
           const size = payloadSize(kind, payload);
           if (pending.size >= LIMITS.count || bytes + size > LIMITS.bytes || next === Number.MAX_SAFE_INTEGER)
             throw Error('Frame send overflow');
           if (payload instanceof Uint8Array) payload = new Uint8Array(payload);
-          pending.set(++next, { size, at: Date.now() }); bytes += size;
+          pending.set(++next, { size, at: Date.now(), processed }); bytes += size;
           port.postMessage({ id: next, kind, payload });
           return true;
         } catch { close(); return false; }
@@ -152,7 +155,7 @@
         case 'open': if (payload !== '') throw Error('Invalid open'); callbacks.open(); break;
         case 'control-close': textSize(payload, 256); callbacks.close(payload); break;
         case 'text': callbacks.text(payload); break;
-        case 'cursor': callbacks.cursor(payload); break;
+        case 'cursor': await callbacks.cursor(payload); break;
         case 'controller-text': callbacks.controllerText(payload); break;
         case 'controller-close': if (payload !== '') throw Error('Invalid close'); callbacks.controllerClose(); break;
         case 'preview': case 'vibration-result': {

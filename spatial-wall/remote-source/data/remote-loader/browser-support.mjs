@@ -1,20 +1,26 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 8796n <info@8796.jp>
-export const MIN_CHROMIUM_MAJOR = 156;
+import { supportsPin } from './pinned-transport.mjs';
+export const MIN_CHROMIUM_MAJOR = 116;
+export const MIN_CODE_CHROMIUM_MAJOR = 156;
 
 export function isIOS(nav) {
   return /iPad|iPhone|iPod|CriOS|FxiOS|EdgiOS/i.test(nav.userAgent || '') ||
     nav.platform === 'MacIntel' && nav.maxTouchPoints > 1;
 }
 
-// Compatibility admission, not an attestation of a modified browser. Unknown
-// engines and iOS WebKit are rejected before any credential or LAN operation.
-export function supportsSecureRemote(win) {
+// Compatibility admission only. The transport pin and signed PC identity
+// are checked independently of the browser's reported version.
+function supported(win, code) {
   try {
     const nav = win.navigator, ua = nav.userAgent || '';
-    if (!win.isSecureContext || typeof win.WebTransport !== 'function' || !win.crypto?.subtle || !win.WebAssembly ||
-        isIOS(nav) ||
-        /; wv\)/.test(ua) || /Android/.test(ua) && /Version\/4\.0/.test(ua)) return false;
+    if (!win.isSecureContext || typeof win.WebTransport !== 'function' || !win.crypto?.subtle || !win.WebAssembly) return false;
+    if (isIOS(nav)) {
+      if (code || /CriOS|FxiOS|EdgiOS|OPiOS|Chrome\/|Chromium\//i.test(ua)) return false;
+      const safari = /\bVersion\/([1-9]\d{0,3})\.(\d+)(?:\.\d+)* (?:Mobile\/\S+ )?Safari\/\d/.exec(ua);
+      return !!safari && (+safari[1] > 26 || +safari[1] === 26 && +safari[2] >= 4) && supportsPin(win);
+    }
+    if (/; wv\)/.test(ua) || /Android/.test(ua) && /Version\/4\.0/.test(ua)) return false;
     let version;
     if (nav.userAgentData !== undefined) {
       const data = nav.userAgentData;
@@ -27,18 +33,14 @@ export function supportsSecureRemote(win) {
       version = /(?:^|[ ;])(?:Chrome|Chromium|HeadlessChrome)\/([1-9][0-9]{0,3})\./.exec(ua)?.[1];
     }
     if (!version || !/^[1-9][0-9]{0,3}$/.test(version) || String(Number(version)) !== version ||
-        Number(version) < MIN_CHROMIUM_MAJOR) return false;
-    // Dictionary conversion precedes URL validation. Recognizing this member
-    // must propagate our getter's exception; ignoring it fails the invalid URL.
-    // Neither case starts a valid network connection or sends a credential.
-    const marker = {};
-    try {
-      const transport = new win.WebTransport(':', { get serverCertificateHashes() { throw marker; } });
-      transport.closed?.catch(() => {}); transport.close();
-    } catch (error) { return error === marker; }
-    return false;
+        Number(version) < (code ? MIN_CODE_CHROMIUM_MAJOR : MIN_CHROMIUM_MAJOR)) return false;
+    return supportsPin(win);
   } catch { return false; }
 }
+
+export function supportsSecureRemote(win) { return supported(win, false); }
+// Only this mode needs cross-origin HTTP access to local public endpoints.
+export function supportsCodePairing(win) { return supported(win, true); }
 
 export async function localNetworkPermission(win) {
   try {

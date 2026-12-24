@@ -6,16 +6,32 @@
 # job wins; otherwise the copy scripts/setup-macos.sh keeps under
 # deps/macos-tools/ goes first. Nothing is installed here.
 
+# setup downloads these releases. Reject older patches in the same release
+# lines even when they are still on PATH or staged by a previous setup.
+nyan_python_version=3.14.11
+nyan_node_version=24.24.0
+
 # tomllib (transport licence audit) and hashlib.file_digest (Android RDP fetch)
 # both arrived in Python 3.11; the Command Line Tools still ship 3.9.
 nyan_python_ok() {
-	"$1" -c 'import tomllib, hashlib; hashlib.file_digest' >/dev/null 2>&1
+	"$1" -c '
+import sys, tomllib, hashlib
+hashlib.file_digest
+pin = tuple(map(int, sys.argv[1].split(".")))
+sys.exit(sys.version_info[:2] == pin[:2] and sys.version_info[:3] < pin)
+' "$nyan_python_version" >/dev/null 2>&1
 }
 
 # What tools/test-remote-load.js needs. CMake registers that test (remote-page)
 # only when it finds node, so a Mac without one silently ran one test fewer.
 nyan_node_ok() {
-	"$1" -e 'require("node:assert/strict"); require("node:vm")' >/dev/null 2>&1
+	"$1" -e '
+require("node:assert/strict"); require("node:vm");
+const [major, minor, patch] = process.versions.node.split(".").map(Number);
+const [target, minMinor, minPatch] = process.argv[1].split(".").map(Number);
+if (major === target && (minor < minMinor || (minor === minMinor && patch < minPatch)))
+    process.exit(1);
+' "$nyan_node_version" >/dev/null 2>&1
 }
 
 # nyan_use_tool NAME CHECK DIR...: keep PATH when NAME on it passes CHECK,

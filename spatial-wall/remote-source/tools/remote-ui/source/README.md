@@ -127,8 +127,11 @@ The web app manifest uses this path as both its installed identity and launch UR
 `index.html` with `file://`. The current product accepts its official origin,
 `https://support.nyanreal.jp`; changing hosts requires deliberate corresponding
 PC origin-policy changes. Building these sources alone does not authorize another
-origin to control an installed PC. The official entry currently targets supported
-Chromium browsers; iOS browsers are not supported.
+origin to control an installed PC. QR registration and control require Safari 26.4
+or later on iPhone, or Chrome/Chromium 116 or later on Android or desktop.
+Six-digit code pairing in the browser requires Chrome/Chromium 156 or later on
+Android or desktop. If a saved connection fails after certificate rotation, scan
+a fresh QR code from the same PC. The browser verifies its saved public key.
 
 ## License
 

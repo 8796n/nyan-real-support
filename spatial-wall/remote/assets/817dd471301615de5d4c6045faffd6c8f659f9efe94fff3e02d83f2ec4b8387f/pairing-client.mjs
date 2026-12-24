@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 8796n <info@8796.jp>
 import { createPairing } from './pairing.mjs';
+import { verifyPinnedIdentity } from './identity.mjs';
+import { openPinnedTransport, PERMISSION_TIMEOUT_MS } from './pinned-transport.mjs';
 import { openOrderedChannel } from './transport.mjs';
 import { validGrants } from './connection-data.mjs';
 const encoder = new TextEncoder();
@@ -51,8 +53,8 @@ function supported() {
 
 // One deadline covers HTTP bodies, crypto checks, ready, stream creation and the
 // enrollment reply. A signal/deadline wins even if a transport ignores abort.
-function attempt(signal) {
-  const controller = new AbortController(), deadline = performance.now() + TIMEOUT;
+function attempt(signal, timeoutMs = TIMEOUT) {
+  const controller = new AbortController(), deadline = performance.now() + timeoutMs;
   let rejectStopped;
   const stopped = new Promise((_, reject) => { rejectStopped = reject; });
   stopped.catch(() => {});
@@ -62,7 +64,7 @@ function attempt(signal) {
   };
   const abort = () => cancel(new DOMException('Pairing cancelled', 'AbortError'));
   const timeout = () => cancel(new DOMException('Pairing timed out', 'TimeoutError'));
-  const timer = setTimeout(timeout, TIMEOUT);
+  const timer = setTimeout(timeout, timeoutMs);
   signal?.addEventListener('abort', abort, { once: true });
   if (signal?.aborted) abort();
   function check() {
@@ -145,9 +147,7 @@ async function enroll(url, authorization, hash, grants, leaf, run) {
   reply.catch(() => {});
   try {
     run.check();
-    transport = new WebTransport(url, { serverCertificateHashes: [{ algorithm: 'sha-256', value: leaf.slice() }] });
-    // Attach rejection handling immediately, including failure before ready.
-    transport.closed.catch(() => {});
+    transport = openPinnedTransport(url, leaf);
     await run.wait(transport.ready);
     channel = openOrderedChannel(transport, {
       maxTextBytes: 256, maxBinaryBytes: MAX_REPLY, maxPendingBytes: 1024, maxPendingMessages: 4,
@@ -220,8 +220,9 @@ export async function enrollWithInvite({ server, invite, certificateHash, spki, 
       throw Error('Invalid QR identity or grants');
     spki = new Uint8Array(spki);
     const name = labelBytes(label);
-    run = attempt(signal);
-    const hash = await identity(spki, run);
+    run = attempt(signal, PERMISSION_TIMEOUT_MS);
+    await verifyPinnedIdentity(urls.enroll, spki, leaf, run);
+    const hash = new Uint8Array(await run.wait(crypto.subtle.digest('SHA-256', spki)));
     enrollment = new Uint8Array(32 + name.length); enrollment.set(invitation); enrollment.set(name, 32);
     return await enroll(urls.enroll, 'Invite ' + base64url(enrollment), hash, grants, leaf, run);
   } finally { invitation.fill(0); enrollment?.fill(0); run?.close(); }

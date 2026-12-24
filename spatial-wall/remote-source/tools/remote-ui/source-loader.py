@@ -13,7 +13,7 @@ LOADER = (
     'connection-data.mjs', 'device-store.mjs', 'pairing-client.mjs', 'pairing.mjs',
     'device-frame.mjs', 'device-connection.mjs', 'ui-frame.mjs', 'frame-bridge.js',
     'frame.js', 'frame.html', 'frame-source.mjs', 'identity.mjs', 'transport.mjs',
-    'verify-ui.mjs', 'browser-support.mjs', 'offline.mjs', 'service-worker.js.in', 'product-key.pem',
+    'verify-ui.mjs', 'browser-support.mjs', 'pinned-transport.mjs', 'offline.mjs', 'service-worker.js.in', 'product-key.pem',
     'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
 )
 CORE = (

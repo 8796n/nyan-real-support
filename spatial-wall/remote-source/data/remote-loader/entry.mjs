@@ -6,7 +6,7 @@ import { chooseAddress, validDeviceName } from './device-connection.mjs';
 import { enrollWithInvite, pairWithCode } from './pairing-client.mjs';
 import { mountDeviceFrame } from './device-frame.mjs';
 import { importProductKey } from './verify-ui.mjs';
-import { isIOS, supportsSecureRemote, localNetworkPermission } from './browser-support.mjs';
+import { isIOS, supportsSecureRemote, supportsCodePairing, localNetworkPermission } from './browser-support.mjs';
 import { watchOffline } from './offline.mjs';
 const SELECTED = 'spatial-wall.selected-pc.v2';
 // This phone's name in every PC's device list. Not a credential.
@@ -14,6 +14,8 @@ const PHONE_NAME = 'spatial-wall.phone-name.v1';
 const WORDS = {
   en: {
     intro:'Scan the QR on your PC, or register with a six-digit code.',
+    qrIntro:'Scan the QR code on your PC to register in this browser. Six-digit codes in the browser require Chrome 156 or later on Android or a PC.',
+    qrReady:'Check the PC address below before connecting in this browser.',
     'invite-title':'Register with this PC', 'saved-title':'Saved PCs',
     'pair-title':'Register with a code', 'label-title':'This device’s name on the PC', 'host-title':'PC address', 'port-title':'Port', 'code-title':'Six-digit code',
     register:'Register and connect', 'browser-pair':'Register and connect', 'open-app':'Open in Android app',
@@ -38,7 +40,8 @@ const WORDS = {
     'local-note':'Registrations are stored in this browser only. Removing them here does not remove this device from the PC.',
     'remove-all':'Remove all from this browser', cancel:'Cancel', disconnect:'Disconnect', 'change-pc':'Choose another PC',
     connect:'Connect', forget:'Remove', label:'Phone browser', loading:'Loading…', ready:'',
-    unsupported:'Open this page in Chrome 156 or later on Android or a PC.',
+    unsupported:'For browser control, use Safari on iOS 26.4 or later, or Chrome 116 or later on Android or a PC.',
+    rescan:'Display a new QR code on the PC and scan it to reconnect. You can keep the saved PC.',
     networkPrompt:'Select Connect and allow access to your local network.',
     networkDenied:'Allow local network access for this site in browser settings, then select Connect.',
     offlineUpdate:'An update is ready. Close every remote tab and home-screen window, then reopen.',
@@ -48,7 +51,7 @@ const WORDS = {
     storeError:'Saved registrations cannot be read. Choose Remove all from this browser, then register again.',
     toolsError:'Could not load. Go online and reopen this page.',
     registering:'Registering…', connecting:'Connecting…', connected:'Connected.', cancelled:'Cancelled.',
-    failed:'Could not connect. Check the PC and network. If the PC removed this device, register again.',
+    failed:'Could not connect. Check the PC and network, then scan a new QR code. If the PC removed this device, remove the saved PC here and register again.',
     saveError:'Registration could not be saved. Check browser storage and register again.',
     removed:'Removed from this browser.', changed:'Registrations changed in another tab, so the connection was closed.',
     invalidInput:'Check the PC address (for example 192.168.1.7), the port and the six-digit code.',
@@ -57,6 +60,8 @@ const WORDS = {
   },
   ja: {
     intro:'PCに表示されたQRを読み取るか、6桁コードで登録します。',
+    qrIntro:'PCのQRコードを読み取ると、このブラウザで登録できます。ブラウザでの6桁コード登録にはAndroidまたはPCのChrome 156以降が必要です。',
+    qrReady:'接続先のPCのアドレスを確認して、このブラウザで接続してください。',
     'invite-title':'このPCに登録', 'saved-title':'登録済みのPC',
     'pair-title':'コードで登録', 'label-title':'PCの一覧に出すこの端末の名前', 'host-title':'PCのアドレス', 'port-title':'ポート', 'code-title':'6桁コード',
     register:'登録して接続', 'browser-pair':'登録して接続', 'open-app':'Androidアプリで開く',
@@ -81,7 +86,8 @@ const WORDS = {
     'local-note':'登録はこのブラウザにだけ保存されます。ここで削除してもPC側の登録は残ります。',
     'remove-all':'このブラウザの登録をすべて削除', cancel:'キャンセル', disconnect:'切断', 'change-pc':'別のPCを選ぶ',
     connect:'接続', forget:'削除', label:'スマホのブラウザ', loading:'読み込んでいます…', ready:'',
-    unsupported:'AndroidまたはPCのChrome 156以降で開いてください。',
+    unsupported:'ブラウザで操作するには、iOS 26.4以降のSafari、またはAndroidやPCのChrome 116以降で開いてください。',
+    rescan:'PCに新しいQRコードを表示して読み取り、再接続してください。登録済みのPCを削除する必要はありません。',
     networkPrompt:'「接続」を押して、LAN内のPCへのアクセスを許可してください。',
     networkDenied:'ブラウザのサイト設定でローカルネットワークへのアクセスを許可してから、「接続」を押してください。',
     offlineUpdate:'更新があります。リモコンのタブとホーム画面から開いたリモコンをすべて閉じて、開き直してください。',
@@ -91,7 +97,7 @@ const WORDS = {
     storeError:'登録を読み込めません。「このブラウザの登録をすべて削除」を押してから登録し直してください。',
     toolsError:'読み込めませんでした。インターネットに接続して開き直してください。',
     registering:'登録しています…', connecting:'接続しています…', connected:'接続しました。', cancelled:'キャンセルしました。',
-    failed:'接続できませんでした。PCとネットワークを確認してください。PC側で削除された場合は登録し直してください。',
+    failed:'接続できませんでした。PCとネットワークを確認して、新しいQRコードを読み取ってください。PC側でこの端末を削除した場合は、このブラウザでも登録済みのPCを削除し、登録し直してください。',
     saveError:'登録を保存できませんでした。ブラウザの保存領域を確認して、登録し直してください。',
     removed:'このブラウザから削除しました。', changed:'別のタブで登録が変わったため、接続を閉じました。',
     invalidInput:'PCのアドレス（例: 192.168.1.7）、ポート、6桁コードを確認してください。',
@@ -119,6 +125,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   let blocked = false, productKey, module, revision = 0;
   let offlineStatus = 'offlineUnavailable', stopOffline;
   const listeners = [], supported = supportsSecureRemote(win);
+  const codePairing = supported && supportsCodePairing(win);
   const ios = isIOS(win.navigator), android = /Android/i.test(win.navigator.userAgent);
   // The remote's preferences, kept here; when it saves its theme, this page follows at once.
   const settingsStorage = Object.freeze({
@@ -128,14 +135,15 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       if (key === 'nyanRemoteTheme') win.SpatialRemoteEntryTheme?.apply(value);
     },
   });
-  let iosEndpoint = null, iosInvite = null, iosInviteTimer;
-  function clearIOSInvite() { iosInvite = null; clearTimeout(iosInviteTimer); }
+  let iosEndpoint = null, iosInvite = null, invitationTimer, copying = false;
   const text = key => WORDS[language][key];
   const wipe = values => { for (const device of values) device.secret.fill(0); };
   function listen(target, name, callback) { target.addEventListener(name, callback); listeners.push(() => target.removeEventListener(name, callback)); }
   function status(key) { if (!disposed) { message = key; $('status').textContent = text(key); } }
   function current(op) { return !disposed && active === op && !op.abort.signal.aborted; }
-  function clearInvitation() { invitation?.invite.fill(0); invitation = null; }
+  function clearInvitation() {
+    invitation?.invite.fill(0); invitation = null; iosInvite = null; clearTimeout(invitationTimer);
+  }
   const sameKey = (a, b) => encodeBase64url(a) === encodeBase64url(b);
   const knownPc = () => invitation ? devices.find(d => sameKey(d.spki, invitation.spki)) : null;
   const when = ms => new Date(ms).toLocaleString(language === 'ja' ? 'ja-JP' : 'en-US',
@@ -154,17 +162,23 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       'register','browser-pair','open-app','local-note','remove-all','cancel','disconnect','change-pc',
       'android-title','android-menu-button','download-app','download-note','entry-source','entry-license',
       'ios-testflight','ios-testflight-note']) $(key).textContent = text(key);
+    $('pair-box').hidden = !codePairing || constrained?.http === false;
+    $('phone-name').hidden = $('local-note').hidden = $('remove-all').hidden = !supported;
+    $('intro').hidden = !supported && !ios;
+    if (invitation) $('intro').textContent = text('qrReady');
+    else if (!codePairing) $('intro').textContent = text('qrIntro');
     $('ios-app').hidden = !ios;
     if (ios) {
       const canCopy = !!iosInvite && typeof win.navigator.clipboard?.writeText === 'function';
-      $('intro').textContent = text(canCopy || message === 'iosCopied' ? 'iosInviteIntro' : 'iosIntro');
+      $('ios-hint').hidden = !supported;
+      $(supported ? 'ios-hint' : 'intro').textContent = text(canCopy || message === 'iosCopied' ? 'iosInviteIntro' : 'iosIntro');
       $('ios-open').textContent = text('iosOpen'); $('ios-copy').textContent = text('iosCopy'); $('ios-copy').hidden = !canCopy;
-      $('ios-pc').hidden = !iosEndpoint; $('ios-pc').textContent = iosEndpoint ? iosEndpoint.host + ':' + iosEndpoint.port : '';
-      $('pair-box').hidden = $('phone-name').hidden = $('local-note').hidden = $('remove-all').hidden = true;
+      $('ios-open').disabled = $('ios-copy').disabled = !!active || copying;
+      $('ios-pc').hidden = !iosEndpoint || !!invitation; $('ios-pc').textContent = iosEndpoint ? iosEndpoint.host + ':' + iosEndpoint.port : '';
     }
     $('status').textContent = text(message);
     // Offline caching is silent unless the user has to act on it: an update, or a cache that failed.
-    $('offline-status').textContent = ios ? '' : text(offlineStatus) || '';
+    $('offline-status').textContent = supported ? text(offlineStatus) || '' : '';
     $('runtime-notice').textContent = text('runtimeNotice'); $('boring-notice').textContent = text('boringNotice');
     $('invite').hidden = !invitation;
     if (invitation) {
@@ -173,10 +187,11 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       $('app-note').textContent = text(invitation.grants & 2 ? 'app-note' : 'glassesMissing');
     }
     $('browser-pair').textContent = text(knownPc() ? 'connect' : 'browser-pair');
-    $('browser-pair').disabled = !!active || blocked || !supported || !productKey || !invitation || !(invitation.grants & 1);
+    $('browser-pair').hidden = !supported;
+    $('browser-pair').disabled = !!active || copying || blocked || !supported || !productKey || !invitation || !(invitation.grants & 1);
     $('open-app').hidden = $('app-note').hidden = $('android-app').hidden = !android;
     $('open-app').disabled = !android || !!active || !invitation;
-    $('register').disabled = !!active || blocked || !supported || !module || !productKey;
+    $('register').disabled = !!active || blocked || $('pair-box').hidden || !module || !productKey;
     $('remove-all').disabled = !!active;
     $('host').readOnly = $('port').readOnly = !!constrained;
     $('change-pc').hidden = !constrained; $('change-pc').disabled = !!active;
@@ -207,7 +222,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       row.className = 'saved-pc'; name.textContent = device.name || first.host + ':' + first.port;
       connect.type = remove.type = 'button'; connect.textContent = text('connect'); remove.textContent = text('forget');
       connect.className = 'primary'; remove.className = 'text danger';
-      connect.disabled = !!active || blocked || !supported || !productKey; remove.disabled = !!active;
+      connect.disabled = !!active || copying || blocked || !supported || !productKey; remove.disabled = !!active;
       connect.addEventListener('click', () => select(device));
       remove.addEventListener('click', () => { void removeSaved(device); });
       row.append(name, connect, remove); $('saved').append(row);
@@ -229,7 +244,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     catch { if (!disposed && revision === generation) { blocked = true; status('storeError'); } return false; }
     if (disposed || revision !== generation) { wipe(saved); return false; }
     wipe(devices); devices = saved; blocked = false;
-    if (!devices.length) $('pair-box').open = true; // nothing saved: the code form is the way in
+    if (!devices.length && codePairing && !invitation) $('pair-box').open = true;
     render(); return true;
   }
   function cancel(key = 'cancelled') {
@@ -244,45 +259,58 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     catch { status('selectionError'); return; }
     cancel(); clearInvitation(); win.location.reload();
   }
-  function constrain(addresses) {
-    const servers = addresses.map(a => lanServer(a.host, a.port));
-    if (constrained) return servers.every(server => constrained.has(server));
-    const origins = addresses.flatMap(({ host, port }) => {
+  function constrain(addresses, allowHttp) {
+    const origins = new Set(addresses.flatMap(({ host, port }) => {
       const http = new URL(lanServer(host, port)), https = new URL(http); https.protocol = 'https:'; https.port = String(port);
-      return [http.origin, https.origin];
-    });
+      return allowHttp ? [http.origin, https.origin] : [https.origin];
+    }));
+    // A QR must never inherit permission to fetch via HTTP or to contact other saved addresses.
+    if (constrained) return allowHttp === constrained.http && (allowHttp || origins.size === constrained.origins.size) &&
+      [...origins].every(origin => constrained.origins.has(origin));
     const policy = doc.createElement('meta'); policy.httpEquiv = 'Content-Security-Policy';
-    policy.content = `connect-src 'self' ${[...new Set(origins)].join(' ')} 'unsafe-webtransport-hashes'`;
-    doc.head.append(policy); constrained = new Set(servers);
+    policy.content = `connect-src 'self' ${[...origins].join(' ')} 'unsafe-webtransport-hashes'`;
+    doc.head.append(policy); constrained = { origins, http:allowHttp };
     $('host').value = addresses[0].host; $('port').value = String(addresses[0].port); render(); return true;
   }
   function begin(key) {
-    if (disposed || active || blocked || !supported || !productKey) return null;
+    if (disposed || active || copying || blocked || !supported || !productKey) return null;
     const op = { abort:new AbortController(), ready:false }; active = op; status(key); render(); return op;
   }
-  // extra: an address not saved yet (a QR for a saved PC); it is saved once it worked.
-  async function connect(op, device, extra = []) {
+  // A QR supplies exactly one address and pin. Never try that pin at other saved addresses.
+  async function connect(op, device, endpoint) {
     if (!current(op)) return;
     status('connecting');
     const spki = new Uint8Array(device.spki);
-    const address = await api.chooseAddress({ ...device, addresses: [...extra, ...device.addresses] }, { signal: op.abort.signal });
+    const addresses = endpoint ? [{ host:endpoint.host, port:endpoint.port }] : device.addresses;
+    const pin = endpoint ? endpoint.certificateHash : codePairing ? undefined : device.certificateHash;
+    if ((endpoint || !codePairing) && !pin) throw Error('Missing PC certificate');
+    // Verifying the PC needs only its public identity. The credential stays here until verification succeeds.
+    const address = await api.chooseAddress({ spki, addresses, certificateHash:pin }, { signal: op.abort.signal });
     if (!current(op)) return;
-    op.reached = true; op.label = device.name || address.host + ':' + address.port;
+    const { host, port, certificateHash } = address;
+    if (!(certificateHash instanceof Uint8Array) || certificateHash.length !== 32 || !certificateHash.some(b => b))
+      throw Error('Missing verified PC certificate');
+    op.label = device.name || host + ':' + port;
     let grants = device.grants, name = device.name;
     const edit = change => queueEdit(() => api.editDevice(win.localStorage, spki, change));
     op.mounting = true;
     let mounted;
     try {
-      mounted = await api.mountDeviceFrame({ device:{ ...device, ...address }, phoneName:phoneName(),
+      mounted = await api.mountDeviceFrame({ device:{ ...device, host, port, certificateHash }, phoneName:phoneName(),
         container:$('viewport'), storage:settingsStorage, productKey, signal:op.abort.signal,
         onReady() { if (current(op)) { op.ready = true; status('connected'); render(); } },
         onControlChange(open) {
-          if (current(op)) { op.controlOpen = open; render(); }
-          if (open) void edit(d => { d.addresses = withAddress(d.addresses, address.host, address.port, Date.now()); });
+          if (!current(op)) return;
+          op.controlOpen = open; render();
+          if (open) void edit(d => {
+            d.addresses = withAddress(d.addresses, host, port, Date.now());
+            d.certificateHash = certificateHash;
+          });
         },
+        onReconnectRequired() { if (current(op)) cancel('rescan'); },
         onRegistration(value) { if (value !== grants) { grants = value; void edit(d => { d.grants = value; }); } },
         onPcName(value) { if (value && value !== name) { name = value; void edit(d => { d.name = value; }); } },
-        // A failed mount is reported by the throw below, so the caller can still register again.
+        // Let the caller handle a failed mount exactly once.
         onClose() { if (current(op) && !op.mounting) cancel(op.ready ? 'disconnected' : 'failed'); },
       });
     } finally { op.mounting = false; }
@@ -325,8 +353,10 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     render();
   }
   function select(device) {
-    if (active) return;
-    if (!constrain(device.addresses)) { reload(encodeBase64url(device.spki)); return; }
+    if (active || copying || !supported || blocked || !productKey) return;
+    if (knownPc() === device) { void register(true); return; }
+    if (!codePairing && !device.certificateHash) { status('rescan'); return; }
+    if (!constrain(device.addresses, codePairing)) { reload(encodeBase64url(device.spki)); return; }
     const op = begin('connecting'); if (!op) return;
     void connect(op, device).catch(() => { if (current(op)) cancel('failed'); });
   }
@@ -338,19 +368,19 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       endpoint = { host, port:Number(portText) }; lanServer(host, endpoint.port);
       if (!qr) {
         const value = $('code').value; $('code').value = '';
-        if (value.length !== 6 || !/^[0-9]{6}$/.test(value) || !module) throw Error();
+        if (!codePairing || value.length !== 6 || !/^[0-9]{6}$/.test(value) || !module) throw Error();
         password = new TextEncoder().encode(value);
       }
       const known = qr ? knownPc() : null;
-      if (!constrain(known ? [endpoint, ...known.addresses] : [endpoint])) { reload('choose'); return; }
+      if (!constrain([endpoint], !qr)) { reload('choose'); return; }
       if (known) {
-        // The same PC at a new address: no new registration while the saved one still works.
-        // Only when the PC was reached but refused it (removed on the PC) register again.
+        // A failed verification or mount does not prove revocation. Never enroll on that error.
         op = begin('connecting'); if (!op) return;
-        try { await connect(op, known, [{ ...endpoint, last:0 }]); clearInvitation(); render(); return; }
-        catch { if (!current(op)) return; if (!op.reached) { cancel('failed'); return; } }
-        status('registering');
-      } else { op = begin('registering'); if (!op) return; }
+        await connect(op, known, invitation);
+        if (current(op)) clearInvitation();
+        return;
+      }
+      op = begin('registering'); if (!op) return;
       const options = { server:lanServer(host,endpoint.port), label:phoneName() || text('label'), signal:op.abort.signal };
       result = qr ? await api.enrollWithInvite({ ...options, ...invitation }) : await api.pairWithCode({ ...options, module, code:password });
       if (!current(op)) return;
@@ -360,7 +390,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       catch { if (current(op)) cancel('saveError'); return; }
       if (!await refresh()) { if (current(op)) cancel('storeError'); return; }
       const saved = devices.find(d => sameKey(d.spki, result.spki));
-      if (current(op)) await connect(op, saved);
+      if (current(op)) await connect(op, saved, { ...endpoint, certificateHash:result.certificateHash });
     } catch { if (op ? current(op) : !disposed) { if (op) cancel('failed'); else status('invalidInput'); } }
     finally { password?.fill(0); result?.secret.fill(0); render(); }
   }
@@ -383,7 +413,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   }
   function dispose() {
     if (disposed) return;
-    cancel(); disposed = true; ++revision; clearInvitation(); clearIOSInvite(); wipe(devices); devices = [];
+    cancel(); disposed = true; ++revision; clearInvitation(); wipe(devices); devices = [];
     stopOffline?.();
     for (const remove of listeners) remove();
   }
@@ -414,24 +444,26 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     catch { blocked = true; status('storeError'); render(); }
   });
   listen($('ios-copy'),'click',async () => {
-    if (!ios || !iosInvite || disposed || $('ios-copy').hidden) return;
+    if (!ios || !iosInvite || disposed || $('ios-copy').hidden || $('ios-copy').disabled) return;
+    copying = true; render();
     try {
       await win.navigator.clipboard.writeText(iosInvite);
-      clearIOSInvite(); status('iosCopied'); render();
+      clearInvitation(); status('iosCopied');
     } catch { status('iosCopyFailed'); }
+    finally { copying = false; render(); }
   });
   listen($('ios-open'),'click',() => {
-    if (!ios || disposed) return;
+    if (!ios || disposed || $('ios-open').disabled) return;
     // iOS custom schemes have no package binding. Only the public endpoint may travel here.
     const url = iosEndpoint ? `nyanreal://connect?host=${iosEndpoint.host}&port=${iosEndpoint.port}` : 'nyanreal://connect';
-    clearIOSInvite(); status('iosOpening'); render(); win.location.assign(url);
+    iosInvite = null; status('iosOpening'); render(); win.location.assign(url);
   });
   listen($('open-app'),'click',() => {
     if ($('open-app').disabled) return;
     const url = androidIntent(invitation); clearInvitation(); cancel('app'); win.location.assign(url);
   });
   listen(win,'storage',event => {
-    if (ios || event.storageArea !== win.localStorage || event.key !== null && event.key !== DEVICE_STORE_KEY) return;
+    if (!supported || event.storageArea !== win.localStorage || event.key !== null && event.key !== DEVICE_STORE_KEY) return;
     cancel('changed'); void refresh();
   });
   listen(win,'pagehide',dispose);
@@ -446,40 +478,42 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       if (ios && !disposed) {
         iosEndpoint = { host:parsed.host, port:parsed.port };
         iosInvite = value; // The validated official HTTPS link stays in this closure until an explicit copy.
-        iosInviteTimer = setTimeout(() => { clearIOSInvite(); render(); }, 60000);
       }
-      if (disposed || ios) parsed.invite.fill(0); else invitation = parsed;
+      if (disposed || !supported && !android) parsed.invite.fill(0); else invitation = parsed;
+      // The PC's pairing_window::lifetime_ms is an upper bound from scanning. It may expire sooner.
+      if (invitation || iosInvite) invitationTimer = setTimeout(() => {
+        const pending = !!invitation;
+        clearInvitation();
+        if (pending && !active && !copying && !blocked) status('invalidLink');
+        render();
+      }, 60000);
     }
   } catch { hadLink = true; status('invalidLink'); }
-  // Native registration uses its own Keychain. Skip browser credentials, Wasm and LAN access.
-  if (ios) {
-    if (message === 'loading') status('ready');
+  // An unsupported browser can still hand off to a native app. Do not read browser credentials.
+  if (!supported || disposed) {
+    if (message === 'loading') status('unsupported');
     render(); return { dispose };
   }
   try { selection = win.sessionStorage.getItem(SELECTED); win.sessionStorage.removeItem(SELECTED); } catch {}
   if (selection === 'choose') $('pair-box').open = true;
   await refresh();
   if (disposed) return { dispose };
-  if (!hadLink && !blocked) status(supported ? 'loading' : 'unsupported');
-  if (!supported && !blocked) status('unsupported');
+  stopOffline = api.watchOffline(win, key => { if (!disposed) { offlineStatus = key; render(); } });
+  if (codePairing) void api.loadModule().then(value => { if (!disposed) { module = value; render(); } }, () => { if (!disposed) { status('toolsError'); render(); } });
+  try { productKey = await api.loadKey(); }
+  catch { if (!disposed) { status('toolsError'); render(); } return { dispose }; }
+  if (disposed) return { dispose };
+  if (!blocked && message === 'loading') status('ready');
   render();
-  if (supported) {
-    stopOffline = api.watchOffline(win, key => { if (!disposed) { offlineStatus = key; render(); } });
-    void api.loadModule().then(value => { if (!disposed) { module = value; render(); } }, () => { if (!disposed) { status('toolsError'); render(); } });
-    try { productKey = await api.loadKey(); }
-    catch { if (!disposed) { status('toolsError'); render(); } return { dispose }; }
-    if (!disposed) {
-      if (!blocked && message === 'loading') status('ready'); render();
-      if (!hadLink && !blocked) {
-        const selected = selection ? devices.find(d => encodeBase64url(d.spki) === selection) : devices.length === 1 ? devices[0] : null;
-        if (selected) {
-          const generation = revision;
-          const permission = await localNetworkPermission(win);
-          if (!disposed && !active && !blocked && revision === generation && devices.includes(selected)) {
-            if (permission === 'granted') select(selected);
-            else { status(permission === 'denied' ? 'networkDenied' : 'networkPrompt'); render(); }
-          }
-        }
+  if (!hadLink && !blocked) {
+    const selected = selection ? devices.find(d => encodeBase64url(d.spki) === selection) : devices.length === 1 ? devices[0] : null;
+    if (selected && !codePairing && !selected.certificateHash) status('rescan');
+    else if (selected) {
+      const generation = revision;
+      const permission = await localNetworkPermission(win);
+      if (!disposed && !active && !blocked && revision === generation && devices.includes(selected)) {
+        if (permission === 'granted') select(selected);
+        else { status(permission === 'denied' ? 'networkDenied' : 'networkPrompt'); render(); }
       }
     }
   }

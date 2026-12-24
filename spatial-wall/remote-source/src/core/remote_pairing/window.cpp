@@ -34,12 +34,18 @@ void pairing_window::cancel()
 bool pairing_window::current(uint64_t now_ms)
 {
     if (!active_) return false;
-    if (now_ms < last_time_ || now_ms - opened_ >= 60000) {
+    if (now_ms < last_time_ || now_ms - opened_ >= lifetime_ms) {
         cancel();
         return false;
     }
     last_time_ = now_ms;
     return true;
+}
+
+uint64_t pairing_window::next_deadline_ms(bool visible) const
+{
+    if (!active_) return 0;
+    return opened_ + (visible ? ((last_time_ - opened_) / 1000 + 1) * 1000 : lifetime_ms);
 }
 
 bool pairing_window::matches(const bytes32 &nonce) const
@@ -58,7 +64,7 @@ bool pairing_window::display_code(uint64_t now_ms, code_bytes &out, unsigned &se
 {
     if (!current(now_ms)) return false;
     out = code_;
-    seconds_left = static_cast<unsigned>((60000 - (now_ms - opened_) + 999) / 1000);
+    seconds_left = static_cast<unsigned>((lifetime_ms - (now_ms - opened_) + 999) / 1000);
     return true;
 }
 

@@ -38,6 +38,8 @@ public:
     bool configure(const uint8_t *spki, size_t size, const bytes32 &leaf_hash);
     void cancel();
     bool start_code(uint8_t grants, uint64_t now_ms);
+    bool code_active(uint64_t now_ms);
+    uint64_t next_deadline_ms(bool visible) const;
     bool display_code(uint64_t now_ms, code_bytes &out, unsigned &seconds_left);
     // Reuses the same live invitation. Expiry, consumption or a grant change
     // creates a fresh 60-second invitation, without disconnecting saved devices.
