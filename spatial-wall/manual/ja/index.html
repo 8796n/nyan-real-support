@@ -15,7 +15,7 @@
   <title>nyan Real / Spatial Wall ユーザーマニュアル · Spatial Wall · nyan Real Support</title>
   <link rel="icon" href="/assets/app-icon.png">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=bc2c1ab70d">
-  <script src="/assets/spatial-wall-search-ja.js?v=bfb2154b42" defer></script>
+  <script src="/assets/spatial-wall-search-ja.js?v=36c5eb6edb" defer></script>
   <script src="/assets/spatial-wall.js?v=4315ce3949" defer></script>
 </head>
 <body>
@@ -593,8 +593,9 @@ Windows 側の斜め移動補正と干渉しています。</p>
 <p><a id="_18"></a></p>
 <h3 id="output">出力先</h3>
 <p>「Audio Wall」の「音声の出力先」で、Spatial Wall の音を再生するデバイスを選びます。
-「メガネに自動」にすると、メガネの USB オーディオを検出したときに 1 回だけ
-切り替えます。特定のデバイスを選んだ場合は、そのデバイスが未接続の間も選択を
+「メガネに自動」にすると、メガネの音声出力先を検出したときに 1 回だけ
+その出力先に切り替えます。xbx a01 / a01+ では DP オーディオが対象です。
+特定のデバイスを選んだ場合は、そのデバイスが未接続の間も選択を
 覚えていて、見つかり次第戻ります。</p>
 <p>音量とミュートは上部の操作パネルで変更します。メガネブリッジが出力中は、
 この操作がスマホのメディア音量に切り替わります。</p>
@@ -904,8 +905,9 @@ macOS でも、コンパスは表示されず、この項目もありません�
   ケーブルでは検出できません。</li>
 <li>XREAL One 系では、メガネ側の USB Ethernet（TCP/IP）が有効である必要があります。
   無効だと 3DoF が機能しません（メガネ内に案内が表示されます）。</li>
-<li>XREAL Air 系 / xbx a01 系では、DP オーディオモードになると USB のセンサー接続が
-  消え、センサーデータを取得できません。メガネを USB オーディオへ切り替えてください。</li>
+<li>XREAL Air 系では、DP オーディオを使うと USB のセンサー接続が切れます。
+  メガネを USB オーディオに切り替えてください。</li>
+<li>xbx a01 / a01+ は DP オーディオ専用です。音声モードの切り替えはありません。</li>
 </ul>
 <p><a id="_34"></a></p>
 <h3 id="nothing-shows-in-the-glasses-or-the-desktop-vanished">メガネに何も映らない / デスクトップが消えた</h3>
