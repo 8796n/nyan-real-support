@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=e5cc6e14ae">
   <script src="/assets/site.js?v=bcaf5b692b" defer></script>
-  <script src="/assets/spatial-wall-search-en.js?v=8cbe2d43b8" defer></script>
+  <script src="/assets/spatial-wall-search-en.js?v=df8b1e4325" defer></script>
   <script src="/assets/spatial-wall.js?v=13d8490ae1" defer></script>
 </head>
 <body>
@@ -240,9 +240,13 @@ The GNOME package is incompatible with the Pi.</p>
 It does not fix these display issues.</p>
 <h3 id="macos">macOS</h3>
 <p>Open the Apple menu and choose <strong>About This Mac</strong>. If you see an Apple chip, choose
-the Apple silicon ZIP. If you see an Intel processor, choose the Intel ZIP.
-Extract the Developer ID–signed, Apple-notarized app from the ZIP and move
-<code>Spatial Wall.app</code> to your Applications folder before opening it.</p>
+the Apple silicon DMG. If you see an Intel processor, choose the Intel DMG.
+We sign the app with Developer ID and Apple notarizes it.</p>
+<ol>
+<li>If you're updating, first click the Spatial Wall icon in the menu bar and choose <strong>Quit</strong>.</li>
+<li>Open the DMG and drag <code>Spatial Wall.app</code> onto <strong>Applications</strong> in the same window. Choose <strong>Replace</strong> if you're updating.</li>
+<li>Once the copy finishes, eject the disk image in Finder and open Spatial Wall from your <strong>Applications</strong> folder.</li>
+</ol>
 <p>Some features need permission from macOS. If one is missing, a prompt appears at the
 top of the main window. Press <strong>Allow</strong>, then turn on Spatial Wall in the list that
 opens. If turning it on changes nothing, restart Spatial Wall.</p>
