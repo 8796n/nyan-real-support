@@ -19,13 +19,16 @@ SOURCE_ASSETS = (
 )
 GENERATED = ('pairing-core.mjs', 'pairing-core.wasm', 'remote-pairing-wasm.txt', 'boringssl.txt')
 ICON_ASSETS = ('icon-192.png', 'icon-512.png')
-FORMAT = 'spatial-wall.loader.v5'
+QR_ASSETS = ('qr-camera.mjs', 'qr.mjs', 'qr.wasm', 'qr-LICENSE.txt')
+FORMAT = 'spatial-wall.loader.v6'
 LEGACY_FORMAT = 'spatial-wall.loader.v2'
 
 def immutable_asset_names(format_name):
     if format_name == FORMAT:
-        return SOURCE_ASSETS + GENERATED + ICON_ASSETS
+        return SOURCE_ASSETS + GENERATED + ICON_ASSETS + QR_ASSETS
     # Identify only complete previous inventories when replacing a published or staged release.
+    if format_name == 'spatial-wall.loader.v5':
+        return SOURCE_ASSETS + GENERATED + ICON_ASSETS
     v4 = tuple(name for name in SOURCE_ASSETS if name != 'invitation-navigation.mjs') + GENERATED
     if format_name == 'spatial-wall.loader.v4':
         return v4 + ICON_ASSETS
@@ -82,6 +85,18 @@ def checked_wasm(directory):
             raise ValueError('Wasm notices differ from their reviewed originals')
     return data
 
+def checked_qr():
+    directory = ROOT / 'data/license-web'
+    files = {name: (directory / name).read_bytes() if name == 'qr.wasm' else text_bytes(directory / name)
+             for name in QR_ASSETS}
+    wasm = files['qr.wasm']
+    integrity = b"integrity: 'sha256-" + base64.b64encode(hashlib.sha256(wasm).digest()) + b"'"
+    if not wasm.startswith(b'\0asm\1\0\0\0') or files['qr.mjs'].count(integrity) != 1:
+        raise ValueError('QR decoder differs from the verified reader')
+    if files['qr-LICENSE.txt'] != text_bytes(ROOT / 'src/vendor/quirc/LICENSE'):
+        raise ValueError('QR decoder notice differs from its reviewed original')
+    return files
+
 def content_type(name):
     return {'.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
             '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -91,6 +106,12 @@ def content_type(name):
 def release_files(wasm_directory=WASM):
     raw = {name: text_bytes(SOURCE / name) for name in SOURCE_ASSETS}
     raw.update({name: (SOURCE / name).read_bytes() for name in ICON_ASSETS})
+    # The remote must work offline without depending on the registration page's release.
+    raw.update(checked_qr())
+    camera = b"from '../license-web/qr-camera.mjs'"
+    if raw['entry.mjs'].count(camera) != 1:
+        raise ValueError('Unexpected shared QR camera import')
+    raw['entry.mjs'] = raw['entry.mjs'].replace(camera, b"from './qr-camera.mjs'")
     # Verify exact build bytes first, then use the same LF text format as public Git blobs.
     raw.update({name: data if name.endswith('.wasm') else data.replace(b'\r\n', b'\n')
                 for name, data in checked_wasm(wasm_directory).items()})
@@ -112,7 +133,8 @@ def release_files(wasm_directory=WASM):
     if index.count(script_policy) != 1:
         raise ValueError('Unexpected parent script policy')
     index = index.replace(script_policy, script_policy + b' '.join(hashes) + b' ')
-    for name in ('entry-capture.js', 'entry.css', 'entry.mjs', 'icon-192.png', 'LICENSE', 'remote-pairing-wasm.txt', 'boringssl.txt'):
+    for name in ('entry-capture.js', 'entry.css', 'entry.mjs', 'icon-192.png', 'LICENSE',
+                 'remote-pairing-wasm.txt', 'boringssl.txt', 'qr-LICENSE.txt'):
         before, after = ('./' + name).encode(), ('./' + prefix + name).encode()
         if index.count(before) != 1:
             raise ValueError('Unexpected entry asset reference: ' + name)

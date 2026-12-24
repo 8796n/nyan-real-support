@@ -16,6 +16,8 @@
   <header><h1>Spatial Wall Remote</h1><label><span class="sr-only">Language</span><select id="language"><option value="en">English</option><option value="ja">日本語</option></select></label></header>
   <p id="intro" class="hint">Scan the QR code on your PC.</p>
   <div class="status-row"><p id="status" role="status" aria-live="polite">Loading…</p><button id="cancel" type="button" hidden>Cancel</button></div>
+  <button id="scan" class="primary" type="button" hidden disabled>Scan QR code</button>
+  <video id="preview" hidden muted playsinline aria-describedby="status"></video>
   <section id="invite" hidden><h2 id="invite-title"></h2><p id="invite-host"></p><p id="invite-grants" class="hint"></p>
     <div class="actions"><button id="browser-pair" class="primary" type="button" disabled>Register and connect</button><button id="open-app" type="button" hidden disabled>Open in Android app</button></div>
     <p id="app-note" class="hint" hidden></p>
@@ -35,6 +37,7 @@
     </div>
   </section>
   <details id="pair-box" hidden><summary id="pair-title">Register with a code</summary>
+    <p id="code-note" class="hint"></p>
     <form id="pair-form">
       <div class="endpoint"><label><span id="host-title">PC address</span><input id="host" inputmode="decimal" placeholder="192.168.1.7" required autocomplete="off"></label>
       <label><span id="port-title">Port</span><input id="port" inputmode="numeric" value="8797" required autocomplete="off"></label></div>
@@ -48,7 +51,7 @@
   <footer>
     <p id="offline-status" role="status" aria-live="polite"></p>
     <p id="local-note"></p>
-    <p><a id="entry-source" href="https://github.com/8796n/nyan-real-support/tree/main/spatial-wall/remote-source" target="_blank" rel="noopener noreferrer">Source</a> · <a id="entry-license" href="./LICENSE" target="_blank" rel="noopener noreferrer">MIT license</a> · <a id="runtime-notice" href="./remote-pairing-wasm.txt" target="_blank" rel="noopener noreferrer">Wasm licenses</a> · <a id="boring-notice" href="./boringssl.txt" target="_blank" rel="noopener noreferrer">BoringSSL licenses</a></p>
+    <p><a id="entry-source" href="https://github.com/8796n/nyan-real-support/tree/main/spatial-wall/remote-source" target="_blank" rel="noopener noreferrer">Source</a> · <a id="entry-license" href="./LICENSE" target="_blank" rel="noopener noreferrer">MIT license</a> · <a id="runtime-notice" href="./remote-pairing-wasm.txt" target="_blank" rel="noopener noreferrer">Wasm licenses</a> · <a id="boring-notice" href="./boringssl.txt" target="_blank" rel="noopener noreferrer">BoringSSL licenses</a> · <a id="qr-notice" href="./qr-LICENSE.txt" target="_blank" rel="noopener noreferrer">QR reader license</a></p>
     <button id="remove-all" class="text danger" type="button" disabled>Remove all from this browser</button>
   </footer>
   <noscript>JavaScript is required to connect securely. / 安全に接続するには JavaScript が必要です。</noscript>

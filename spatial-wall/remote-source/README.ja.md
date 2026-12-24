@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-このディレクトリには MIT 許諾のブラウザ入口、ペアリング用 WebAssembly のソース、
+このディレクトリには MIT 許諾のブラウザ入口、ペアリングと QR 読み取り用 WebAssembly のソース、
 それらを再ビルドする道具を元と同じ相対パスで収めています。
 実行ファイルを配る `remote/` とは分けて公開します。サービスワーカーは
 このソース一式をダウンロード・キャッシュしません。
@@ -20,6 +20,8 @@ APK は PC アプリに同梱されます。
 
 - `data/remote-loader/`: 加工前の JavaScript・HTML・CSS、サービスワーカーの雛形、
   ホーム画面用アイコン、検証用公開鍵、MIT 許諾全文。
+- `data/license-web/`、`tools/license-web/`、`src/vendor/quirc/` に、共通のカメラ処理、
+  QR 読み取り処理とデコーダのビルドに必要なファイルを収録しています。読み取りは端末内で行います。
 - `src/core/remote_pairing/` と `src/core/ws_message_validation.h`: 共通 C++ ペアリングと、
   既存の静的ライブラリをコンパイルする補助ヘッダー。
   Wasm の公開 API はペアリングだけで、未使用のサーバー用 object は link されません。
@@ -74,6 +76,7 @@ SDK の activate や global PATH の変更は不要です。ビルド補助は�
 
 ```powershell
 & tools/remote-pairing-wasm/build.ps1
+python tools/license-web/build-qr.py --check
 python tools/remote-ui/stage-loader.py
 python tools/remote-ui/stage-loader.py --check
 ```
@@ -93,6 +96,7 @@ Windows の SDK で記録した runtime notice の hash は、この SDK でも�
 python3 scripts/setup-remote-pairing.py
 python3 tools/remote-pairing-wasm/setup-emsdk-macos.py
 tools/remote-pairing-wasm/build-macos.sh
+python3 tools/license-web/build-qr.py --check
 python3 tools/remote-ui/stage-loader.py
 python3 tools/remote-ui/stage-loader.py --check
 ```
@@ -104,7 +108,10 @@ python3 tools/remote-ui/stage-loader.py --check
 
 既存の共通 C++ core を native と Wasm の双方へビルドし、両 role の相互試験、
 誤ったコード・context・MAC・proof の拒否、実際に link した runtime の許諾を検査します。
-その後で入力・出力の hash を記録します。stage は変更済みソースや出力を拒否し、
+その後で入力・出力の hash を記録します。
+QR の検査ではデコーダを再ビルドし、同梱の `qr.wasm` と照合用ハッシュ、quirc の許諾表示を検査します。
+デコーダを編集したら `tools/license-web/build-qr.py` を `--check` なしで実行し、
+`data/license-web/` の該当ファイルを更新します。stage は変更済みソースや出力を拒否し、
 `build/remote-loader/site/` に内容の hash で識別する配信用ファイルを作ります。
 生成物は `build/`、取得した依存は `deps/` 内に限定します。これらのコマンドは公開しません。
 
@@ -135,7 +142,7 @@ Chrome / Chromium 156 以降が必要です。証明書の更新で再接続で�
 ## 許諾
 
 この配布内の自作ソースは同梱の [MIT 許諾](LICENSE) です。
-依存の許諾は [BoringSSL](licenses/boringssl.txt) と
+依存の許諾は [quirc の ISC 許諾](src/vendor/quirc/LICENSE)、[BoringSSL](licenses/boringssl.txt) と
 [Wasm runtime](licenses/remote-pairing-wasm.txt) を参照してください。
 上流の著作者表示・LLVM 例外も含めて、ビルドの配布時に保持します。
 デスクトップ本体には別の使用許諾が適用されます。

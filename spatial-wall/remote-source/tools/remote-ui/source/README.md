@@ -2,8 +2,8 @@
 
 [日本語](README.ja.md)
 
-This directory contains the MIT-licensed browser entry, its WebAssembly pairing
-source, and the tools needed to rebuild them. It preserves their original relative
+This directory contains the MIT-licensed browser entry, the source for its WebAssembly
+pairing library and QR scanner, and the tools to rebuild them. It preserves their original relative
 paths. The files are published separately from the executable `remote/` release;
 the service worker does not download or cache this source tree.
 
@@ -21,6 +21,8 @@ before offering the file to save. The APK is distributed with the PC application
 
 - `data/remote-loader/`: unbundled JavaScript, HTML, CSS, the service worker template,
   home screen icons, public verification key, and MIT license.
+- `data/license-web/`, `tools/license-web/` and `src/vendor/quirc/` contain the shared
+  camera module, QR reader and decoder build inputs. Scanning runs on the device.
 - `src/core/remote_pairing/` and `src/core/ws_message_validation.h`: the shared C++
   pairing library and the header needed to compile its existing static target.
   The Wasm entry exports only the pairing API; unused server objects are not linked.
@@ -73,6 +75,7 @@ is unnecessary; the helper supplies a local `EM_CONFIG` and restores it afterwar
 
 ```powershell
 & tools/remote-pairing-wasm/build.ps1
+python tools/license-web/build-qr.py --check
 python tools/remote-ui/stage-loader.py
 python tools/remote-ui/stage-loader.py --check
 ```
@@ -92,6 +95,7 @@ The runtime notice hashes recorded from the Windows SDK match this SDK.
 python3 scripts/setup-remote-pairing.py
 python3 tools/remote-pairing-wasm/setup-emsdk-macos.py
 tools/remote-pairing-wasm/build-macos.sh
+python3 tools/license-web/build-qr.py --check
 python3 tools/remote-ui/stage-loader.py
 python3 tools/remote-ui/stage-loader.py --check
 ```
@@ -104,6 +108,9 @@ native fixture, and reads `scripts/macos-build-env.sh` to find Python and Node.j
 The helper builds the existing C++ core for native and Wasm, checks both protocol
 roles across native/Wasm, rejects wrong codes, contexts, MACs, and proofs, and
 verifies the linked runtime notices. It records the input and output hashes.
+The QR check rebuilds the decoder and compares it with the included `qr.wasm`,
+its integrity hash and the quirc notice. After editing the decoder, run
+`tools/license-web/build-qr.py` without `--check` to update those files in `data/license-web/`.
 Staging refuses changed sources or outputs and creates a content-addressed release
 under `build/remote-loader/site/`. All generated files stay under `build/` and
 downloaded dependencies under `deps/`. These commands do not publish a site.
@@ -136,8 +143,8 @@ a fresh QR code from the same PC. The browser verifies its saved public key.
 ## License
 
 Our source files in this distribution use the included [MIT license](LICENSE).
-Dependencies retain their own terms: see
-[BoringSSL notices](licenses/boringssl.txt) and
+Dependencies retain their own terms. See the
+[quirc ISC license](src/vendor/quirc/LICENSE), [BoringSSL notices](licenses/boringssl.txt) and
 [Wasm runtime notices](licenses/remote-pairing-wasm.txt), including full upstream
 copyright notices and LLVM exceptions. Retain these when distributing the build.
 The desktop application has separate end-user terms.

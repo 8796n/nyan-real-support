@@ -9,16 +9,22 @@ import { importProductKey } from './verify-ui.mjs';
 import { isIOS, supportsSecureRemote, supportsCodePairing, localNetworkPermission } from './browser-support.mjs';
 import { watchOffline } from './offline.mjs';
 import { watchInvitationNavigation } from './invitation-navigation.mjs';
+import { startQrCamera } from './qr-camera.mjs';
 const SELECTED = 'spatial-wall.selected-pc.v2';
 // This phone's name in every PC's device list. Not a credential.
 const PHONE_NAME = 'spatial-wall.phone-name.v1';
 const WORDS = {
   en: {
-    intro:'Scan the QR on your PC, or register with a six-digit code.',
-    qrIntro:'Scan the QR code on your PC to register in this browser. Six-digit codes in the browser require Chrome 156 or later on Android or a PC.',
+    intro:'Scan the QR code shown in Remote on your PC. Camera images stay on this device.',
+    scan:'Scan QR code', scanning:'Point the camera at the QR code on your PC.',
+    noCamera:'Camera unavailable. Allow camera access for this site or scan the QR code with your phone’s camera app.',
+    noDecoder:'The QR reader could not load. Scan the QR code with your phone’s camera app.',
+    wrongQr:'Scan the remote control QR code shown in Spatial Wall on your PC.',
+    'qr-notice':'QR reader license',
+    'code-note':'Six-digit registration requires Chrome 156 or later on Android or a PC.',
     qrReady:'Check the PC address below before connecting in this browser.',
     'invite-title':'Register with this PC', 'saved-title':'Saved PCs',
-    'pair-title':'Register with a code', 'label-title':'This device’s name on the PC', 'host-title':'PC address', 'port-title':'Port', 'code-title':'Six-digit code',
+    'pair-title':'Register with a six-digit code', 'label-title':'This device’s name on the PC', 'host-title':'PC address', 'port-title':'Port', 'code-title':'Six-digit code',
     register:'Register and connect', 'browser-pair':'Register and connect', 'open-app':'Open in Android app',
     iosOpen:'Open in iPhone app', iosIntro:'Open the Spatial Wall app and enter the six-digit code shown on your PC.',
     'ios-testflight':'Try the iPhone beta in TestFlight',
@@ -39,7 +45,7 @@ const WORDS = {
     apkFailed:'Could not verify or download the app. Update Spatial Wall on the PC and try again.',
     'entry-source':'Source', 'entry-license':'MIT license',
     'local-note':'Registrations are stored in this browser only. Removing them here does not remove this device from the PC.',
-    'remove-all':'Remove all from this browser', cancel:'Cancel', disconnect:'Disconnect', 'change-pc':'Choose another PC',
+    'remove-all':'Remove all from this browser', cancel:'Cancel', disconnect:'Disconnect', 'change-pc':'Scan a QR code or choose another PC',
     connect:'Connect', forget:'Remove', label:'Phone browser', loading:'Loading…', ready:'',
     unsupported:'For browser control, use Safari on iOS 26.4 or later, or Chrome 116 or later on Android or a PC.',
     rescan:'Display a new QR code on the PC and scan it to reconnect. You can keep the saved PC.',
@@ -61,11 +67,16 @@ const WORDS = {
     remote:'Remote', glasses:'Glasses bridge', embedded:'Open this page directly to connect.',
   },
   ja: {
-    intro:'PCに表示されたQRを読み取るか、6桁コードで登録します。',
-    qrIntro:'PCのQRコードを読み取ると、このブラウザで登録できます。ブラウザでの6桁コード登録にはAndroidまたはPCのChrome 156以降が必要です。',
+    intro:'PCの「リモコン操作」に表示されたQRコードを読み取ります。カメラ映像はこの端末内でのみ処理します。',
+    scan:'QRコードを読み取る', scanning:'PCに表示されたQRコードにカメラを向けてください。',
+    noCamera:'カメラを使えません。このサイトのカメラ使用を許可するか、スマホのカメラアプリでQRコードを読み取ってください。',
+    noDecoder:'読み取り機能を読み込めませんでした。スマホのカメラアプリでQRコードを読み取ってください。',
+    wrongQr:'PCのSpatial Wallの「リモコン操作」に表示されたQRコードを読み取ってください。',
+    'qr-notice':'QRリーダーのライセンス',
+    'code-note':'6桁コードで登録するには、AndroidまたはPCのChrome 156以降が必要です。',
     qrReady:'接続先のPCのアドレスを確認して、このブラウザで接続してください。',
     'invite-title':'このPCに登録', 'saved-title':'登録済みのPC',
-    'pair-title':'コードで登録', 'label-title':'PCの一覧に出すこの端末の名前', 'host-title':'PCのアドレス', 'port-title':'ポート', 'code-title':'6桁コード',
+    'pair-title':'6桁コードで登録', 'label-title':'PCの一覧に出すこの端末の名前', 'host-title':'PCのアドレス', 'port-title':'ポート', 'code-title':'6桁コード',
     register:'登録して接続', 'browser-pair':'登録して接続', 'open-app':'Androidアプリで開く',
     iosOpen:'iPhoneアプリで開く', iosIntro:'Spatial Wallアプリを開き、PCに表示されている6桁コードで登録します。',
     'ios-testflight':'TestFlightでiPhone版を試す',
@@ -86,7 +97,7 @@ const WORDS = {
     apkFailed:'アプリを取得・検証できませんでした。PCのSpatial Wallを最新にして、もう一度お試しください。',
     'entry-source':'ソース', 'entry-license':'MITライセンス',
     'local-note':'登録はこのブラウザにだけ保存されます。ここで削除してもPC側の登録は残ります。',
-    'remove-all':'このブラウザの登録をすべて削除', cancel:'キャンセル', disconnect:'切断', 'change-pc':'別のPCを選ぶ',
+    'remove-all':'このブラウザの登録をすべて削除', cancel:'キャンセル', disconnect:'切断', 'change-pc':'QRコードの読み取り・別のPCを選択',
     connect:'接続', forget:'削除', label:'スマホのブラウザ', loading:'読み込んでいます…', ready:'',
     unsupported:'ブラウザで操作するには、iOS 26.4以降のSafari、またはAndroidやPCのChrome 116以降で開いてください。',
     rescan:'PCに新しいQRコードを表示して読み取り、再接続してください。登録済みのPCを削除する必要はありません。',
@@ -109,7 +120,7 @@ const WORDS = {
   },
 };
 const defaults = { loadDevices, saveDevice, editDevice, forgetDevice, forgetAllDevices, parsePairingLink, watchOffline, chooseAddress,
-  enrollWithInvite, pairWithCode, mountDeviceFrame,
+  enrollWithInvite, pairWithCode, mountDeviceFrame, startQrCamera,
   testFlightPublicLink: '', // Set to the external group's public link when enrollment opens.
   async loadKey() {
     const response = await fetch(new URL('./product-key.pem', import.meta.url), { credentials:'omit', redirect:'error', referrerPolicy:'no-referrer' });
@@ -125,7 +136,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   const api = { ...defaults, ...dependencies }, doc = win.document, $ = id => doc.getElementById(id);
   let language = /^ja\b/i.test(win.navigator.language) ? 'ja' : 'en', message = 'loading';
   let devices = [], invitation = null, active = null, frame = null, disposed = false, constrained = null;
-  let blocked = false, productKey, module, revision = 0;
+  let blocked = false, productKey, module, revision = 0, autoConnect = true;
   let offlineStatus = 'offlineUnavailable', stopOffline;
   const listeners = [], supported = supportsSecureRemote(win);
   const codePairing = supported && supportsCodePairing(win);
@@ -164,12 +175,15 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     for (const key of ['intro','invite-title','saved-title','pair-title','label-title','host-title','port-title','code-title',
       'register','browser-pair','open-app','local-note','remove-all','cancel','disconnect','change-pc',
       'android-title','android-menu-button','download-app','download-note','entry-source','entry-license',
-      'ios-testflight','ios-testflight-note']) $(key).textContent = text(key);
-    $('pair-box').hidden = !codePairing || constrained?.http === false;
+      'ios-testflight','ios-testflight-note','scan','qr-notice','code-note']) $(key).textContent = text(key);
+    const scanning = !!active?.scanning;
+    $('scan').hidden = !supported || !!active || !!constrained || !!invitation;
+    $('scan').disabled = $('scan').hidden || copying || blocked || !productKey;
+    $('preview').hidden = !scanning;
+    $('pair-box').hidden = !codePairing || constrained?.http === false || scanning;
     $('phone-name').hidden = $('local-note').hidden = $('remove-all').hidden = !supported;
-    $('intro').hidden = !supported && !ios;
+    $('intro').hidden = (!supported && !ios) || scanning || (!!constrained && !invitation);
     if (invitation) $('intro').textContent = text('qrReady');
-    else if (!codePairing) $('intro').textContent = text('qrIntro');
     $('ios-app').hidden = !ios;
     if (ios) {
       const canCopy = !!iosInvite && typeof win.navigator.clipboard?.writeText === 'function';
@@ -247,7 +261,6 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     catch { if (!disposed && revision === generation) { blocked = true; status('storeError'); } return false; }
     if (disposed || revision !== generation) { wipe(saved); return false; }
     wipe(devices); devices = saved; blocked = false;
-    if (!devices.length && codePairing && !invitation) $('pair-box').open = true;
     render(); return true;
   }
   function cancel(key = 'cancelled') {
@@ -277,7 +290,48 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   }
   function begin(key) {
     if (disposed || active || copying || blocked || !supported || !productKey) return null;
-    const op = { abort:new AbortController(), ready:false }; active = op; status(key); render(); return op;
+    autoConnect = false; // A late network permission result must not interrupt a manual choice.
+    const op = { abort:new AbortController(), ready:false, scanning:key === 'scanning' }; active = op; status(key); render(); return op;
+  }
+  // Both entry paths validate the full official link before offering any action.
+  // Scanned text never becomes a navigation, including links to other sites.
+  async function acceptInvitation(value, scan) {
+    const parsed = await api.parsePairingLink(value);
+    if (scan ? !current(scan) : disposed || navigation.changed()) {
+      parsed.invite.fill(0);
+      return;
+    }
+    if (ios) {
+      iosEndpoint = { host:parsed.host, port:parsed.port };
+      iosInvite = value; // The validated link stays in this closure until an explicit copy.
+    }
+    if (!supported && !android) parsed.invite.fill(0); else invitation = parsed;
+    // The PC's pairing_window::lifetime_ms is an upper bound from scanning. It may expire sooner.
+    if (invitation || iosInvite) invitationTimer = setTimeout(() => {
+      const pending = !!invitation;
+      clearInvitation();
+      if (pending && !active && !copying && !blocked) status('expiredLink');
+      render();
+    }, 60000);
+  }
+  function scanQr() {
+    if ($('scan').disabled || doc.hidden || navigation.changed()) return;
+    iosEndpoint = null;
+    const op = begin('scanning');
+    if (!op) return;
+    $('code').value = '';
+    $('pair-box').open = false;
+    const stop = api.startQrCamera($('preview'), {
+      async onResult(value) {
+        if (!current(op)) return;
+        try {
+          await acceptInvitation(value, op);
+          if (current(op)) cancel('ready');
+        } catch { if (current(op)) cancel('wrongQr'); }
+      },
+      onError(key) { if (current(op)) cancel(key); },
+    });
+    op.abort.signal.addEventListener('abort', stop, { once:true });
   }
   // A QR supplies exactly one address and pin. Never try that pin at other saved addresses.
   async function connect(op, device, endpoint) {
@@ -441,6 +495,8 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     try { win.localStorage.setItem(PHONE_NAME, name); } catch {}
   });
   listen($('pair-form'),'submit',event => { event.preventDefault(); if (!$('register').disabled) void register(false); });
+  listen($('scan'),'click',scanQr);
+  listen(doc,'visibilitychange',() => { if (doc.hidden && active?.scanning) cancel(); });
   listen($('browser-pair'),'click',() => { if (!$('browser-pair').disabled) void register(true); });
   listen($('cancel'),'click',() => cancel()); listen($('disconnect'),'click',() => cancel('disconnected'));
   listen($('download-app'),'click',() => { void prepareApk(); });
@@ -482,21 +538,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   try {
     const value = win.SpatialRemoteEntryLink(); hadLink = value !== null;
     if (navigation.changed()) return { dispose };
-    if (hadLink) {
-      const parsed = await api.parsePairingLink(value);
-      if (ios && !disposed) {
-        iosEndpoint = { host:parsed.host, port:parsed.port };
-        iosInvite = value; // The validated official HTTPS link stays in this closure until an explicit copy.
-      }
-      if (disposed || !supported && !android) parsed.invite.fill(0); else invitation = parsed;
-      // The PC's pairing_window::lifetime_ms is an upper bound from scanning. It may expire sooner.
-      if (invitation || iosInvite) invitationTimer = setTimeout(() => {
-        const pending = !!invitation;
-        clearInvitation();
-        if (pending && !active && !copying && !blocked) status('expiredLink');
-        render();
-      }, 60000);
-    }
+    if (hadLink) await acceptInvitation(value);
   } catch { hadLink = true; status('invalidLink'); }
   // An unsupported browser can still hand off to a native app. Do not read browser credentials.
   if (!supported || disposed) {
@@ -504,7 +546,6 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     render(); return { dispose };
   }
   try { selection = win.sessionStorage.getItem(SELECTED); win.sessionStorage.removeItem(SELECTED); } catch {}
-  if (selection === 'choose') $('pair-box').open = true;
   await refresh();
   if (disposed) return { dispose };
   stopOffline = api.watchOffline(win, key => { if (!disposed) { offlineStatus = key; render(); } });
@@ -520,7 +561,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     else if (selected) {
       const generation = revision;
       const permission = await localNetworkPermission(win);
-      if (!disposed && !active && !blocked && revision === generation && devices.includes(selected)) {
+      if (autoConnect && !disposed && !active && !blocked && revision === generation && devices.includes(selected)) {
         if (permission === 'granted') select(selected);
         else { status(permission === 'denied' ? 'networkDenied' : 'networkPrompt'); render(); }
       }

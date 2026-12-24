@@ -16,6 +16,8 @@ LOADER = (
     'verify-ui.mjs', 'browser-support.mjs', 'pinned-transport.mjs', 'offline.mjs', 'service-worker.js.in', 'product-key.pem',
     'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
 )
+QR = ('qr-camera.mjs', 'qr.mjs', 'qr.wasm', 'qr-LICENSE.txt')
+QUIRC = ('decode.c', 'identify.c', 'version_db.c', 'quirc.h', 'quirc_internal.h', 'LICENSE')
 CORE = (
     'CMakeLists.txt', 'boringssl.json', 'pairing.cpp', 'pairing.h', 'window.cpp', 'window.h',
     'devices.cpp', 'devices.h', 'snapshot.cpp', 'snapshot.h', 'tickets.cpp', 'tickets.h',
@@ -31,6 +33,7 @@ FIXED = (
     'tools/remote-ui/stage-loader.py', 'tools/remote-ui/source-loader.py',
     'tools/remote-ui/test-source-loader.py',
     'tools/remote-ui/source/README.md', 'tools/remote-ui/source/README.ja.md',
+    'tools/license-web/qr.c', 'tools/license-web/build-qr.py',
 )
 
 
@@ -39,26 +42,31 @@ def check_dependencies(root: Path, files: dict[str, bytes]) -> None:
     stage = ast.parse(files['tools/remote-ui/stage-loader.py'])
     assets = [ast.literal_eval(node.value) for node in stage.body if isinstance(node, ast.Assign)
               and any(isinstance(target, ast.Name) and target.id in {'SOURCE_ASSETS', 'ICON_ASSETS'} for target in node.targets)]
-    if len(assets) != 2 or set().union(*assets, {'index.html', 'manifest.webmanifest', 'service-worker.js.in'}) != set(LOADER):
+    qr = [ast.literal_eval(node.value) for node in stage.body if isinstance(node, ast.Assign)
+          and any(isinstance(target, ast.Name) and target.id == 'QR_ASSETS' for target in node.targets)]
+    if qr != [QR] or len(assets) != 2 or set().union(*assets, {'index.html', 'manifest.webmanifest', 'service-worker.js.in'}) != set(LOADER):
         raise ValueError('Loader runtime source list changed; review the public source allowlist')
     actual_core = {path.name for path in (root / 'src/core/remote_pairing').iterdir()
                    if path.suffix in {'.cpp', '.h'} or path.name in {'CMakeLists.txt', 'boringssl.json'}}
     if actual_core != set(CORE):
         raise ValueError('Pairing core inputs changed; review the public source allowlist')
     for name, data in files.items():
-        if not name.endswith(('.cpp', '.h')):
+        if not name.endswith(('.c', '.cpp', '.h')):
             continue
+        include_root = 'src/vendor/quirc/' if name.startswith(('tools/license-web/', 'src/vendor/quirc/')) else 'src/core/'
         for included in re.findall(rb'^\s*#include\s+"([^"\n]+)"', data, re.M):
             header = included.decode('utf-8')
             local = str(PurePosixPath(name).parent / header)
-            if local not in files and 'src/core/' + header not in files:
-                raise ValueError(f'Missing public C++ header: {name}: {header}')
+            if local not in files and include_root + header not in files:
+                raise ValueError(f'Missing public header: {name}: {header}')
 
 
 def source_files(root: Path) -> dict[str, bytes]:
     """Return paths relative to spatial-wall/remote-source/, independent of runtime caches."""
     root = root.resolve()
     names = (tuple('data/remote-loader/' + name for name in LOADER)
+             + tuple('data/license-web/' + name for name in QR)
+             + tuple('src/vendor/quirc/' + name for name in QUIRC)
              + tuple('src/core/remote_pairing/' + name for name in CORE)
              + tuple('tools/remote-pairing-wasm/' + name for name in WASM) + FIXED)
     if len(names) != len(set(names)):
@@ -74,7 +82,7 @@ def source_files(root: Path) -> dict[str, bytes]:
             if component.is_symlink() or getattr(component, 'is_junction', lambda: False)():
                 raise ValueError(f'Redirected loader source: {name}')
         data = path.read_bytes()
-        if path.suffix != '.png':
+        if path.suffix not in {'.png', '.wasm'}:
             data = data.replace(b'\r\n', b'\n')
         if not data:
             raise ValueError(f'Empty loader source: {name}')
@@ -87,7 +95,7 @@ def source_files(root: Path) -> dict[str, bytes]:
     result['LICENSE'] = result['data/remote-loader/LICENSE']
     result['README.md'] = result['tools/remote-ui/source/README.md']
     result['README.ja.md'] = result['tools/remote-ui/source/README.ja.md']
-    result['.gitattributes'] = b'* text eol=lf\n*.png binary\n'
+    result['.gitattributes'] = b'* text eol=lf\n*.png binary\n*.wasm binary\n'
     result['.gitignore'] = b'build/\ndeps/\n__pycache__/\nlocal.properties\n*.keystore\n*.jks\n*.p12\n'
     return result
 
