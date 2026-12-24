@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=e5cc6e14ae">
   <script src="/assets/site.js?v=bcaf5b692b" defer></script>
-  <script src="/assets/spatial-wall-search-en.js?v=045ab2055d" defer></script>
+  <script src="/assets/spatial-wall-search-en.js?v=7d7552cc18" defer></script>
   <script src="/assets/spatial-wall.js?v=13d8490ae1" defer></script>
 </head>
 <body>
@@ -66,11 +66,12 @@
 <p>Select <strong>Register a license with your phone</strong> on your PC. You’ll find this button at first launch, in <strong>About</strong> during the trial, after the trial ends and in the PC registration window. In a trial reminder, select <strong>Register by phone</strong>.</p>
 <p>Read how your phone connects to the official website and select <strong>Show registration QR code</strong>. Scan this code (valid for five minutes) and <a href="/spatial-wall/en/trial/#register">send the license from your phone’s browser</a>. You can skip the remote setup and phone app.</p>
 <h2 id="prepare">Prepare your phone for remote control</h2>
-<p>You can try this without glasses.</p>
+<p>You can pair by QR code and control your PC without glasses.</p>
 <ul>
-<li><strong>Android</strong> supports the <a href="https://support.nyanreal.jp/spatial-wall/remote/">official remote page</a> in Chrome or Chromium 156 or later. The browser needs internet access for the first visit and to check for updates.</li>
-<li><strong>iPhone</strong> requires the app on iOS 17 or later. If you received a beta invitation by email, install the app through TestFlight first.</li>
+<li><strong>On iPhone</strong>, use Safari 26.4 or later. You can also use the app on iOS 17 or later. If you received a beta invitation by email, you can install the app through TestFlight.</li>
+<li><strong>On Android or PC</strong>, use Chrome or Chromium 116 or later. Six-digit pairing in a browser requires Chrome or Chromium 156 or later on Android or PC.</li>
 </ul>
+<p>The browser needs internet access to load the <a href="https://support.nyanreal.jp/spatial-wall/remote/">official remote page</a> for the first time and check for updates. Remote commands go directly to the PC over an encrypted connection on your local network. The site never receives them.</p>
 <h2 id="pair">Scan the PC invitation with your phone</h2>
 <ol>
 <li>Connect your phone and PC to the same network. The PC can use Ethernet while the phone uses Wi-Fi.</li>
@@ -80,12 +81,14 @@
 <li>Swipe on the phone’s touchpad. If the cursor moves on your PC, you’re connected. Selecting <strong>Hide QR code</strong> on your PC keeps the connection open.</li>
 </ol>
 <h2 id="reconnect">Reconnect to the same PC</h2>
-<p>Open the app or Chrome profile you used to register and select the saved PC. You can reconnect without scanning another QR code. If you removed the registration or cleared the saved data, get a new invitation on the PC and register again.</p>
+<p>Open the app or browser you used to register and select the saved PC. You can usually reconnect without scanning another QR code.</p>
+<p>If both devices are on the same network but the browser can’t reconnect, the PC’s certificate or address may have changed. Keep the saved PC and scan a fresh QR code from that PC in the same browser. This updates the connection details while keeping your registration.</p>
+<p>If you removed the device on your PC, remove that PC from the browser too. If you removed the registration or cleared the saved data, get a new invitation on the PC and pair again.</p>
 <h2 id="help">If you can’t scan the remote invitation or connect</h2>
 <ul>
 <li><strong>Expired invitation.</strong> Invitations and six-digit codes are single-use and expire after 60 seconds. The QR code refreshes automatically while visible.</li>
-<li><strong>Pair without a camera.</strong> On your PC, select <strong>Pair with code</strong>. You can leave the QR code hidden. Enter the PC address, port and six-digit code on the official remote page on Android or in the app’s screen for adding a PC. On iPhone, open <strong>Spatial Wall</strong> → <strong>Add a PC</strong>.</li>
-<li><strong>Safari opens on iPhone.</strong> Choose <strong>Copy one-use invitation</strong> → <strong>Open in iPhone app</strong>. Under <strong>PC invitation</strong> in the app, tap <strong>Paste</strong>. The remote cannot run in an iPhone browser.</li>
+<li><strong>Pair without a camera.</strong> On your PC, select <strong>Pair with code</strong>. You can leave the QR code hidden. Enter the PC address, port and six-digit code in the app’s screen for adding a PC or on the official remote page in Chrome or Chromium 156 or later on Android or PC. On iPhone, open <strong>Spatial Wall</strong> → <strong>Add a PC</strong> in the app.</li>
+<li><strong>Switch from Safari to the iPhone app.</strong> Choose <strong>Copy one-use invitation</strong> → <strong>Open in iPhone app</strong>. Under <strong>PC invitation</strong> in the app, tap <strong>Paste</strong>.</li>
 </ul>
 <h2 id="bridge">Connect glasses to your phone</h2>
 <p>Check <a href="/spatial-wall/en/compatibility/">phone and glasses compatibility</a> and use the phone app. If you paired only the Android browser, select <strong>Android app</strong> → <strong>Get app from PC</strong> on the remote to install the app. Return to the same browser and select <strong>Android app</strong> → <strong>Hand off to app</strong>.</p>

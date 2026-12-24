@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=e5cc6e14ae">
   <script src="/assets/site.js?v=bcaf5b692b" defer></script>
-  <script src="/assets/spatial-wall-search-ja.js?v=afbbfac7dd" defer></script>
+  <script src="/assets/spatial-wall-search-ja.js?v=474a7aa163" defer></script>
   <script src="/assets/spatial-wall.js?v=13d8490ae1" defer></script>
 </head>
 <body>
@@ -702,8 +702,9 @@ GNOMEではSpatial Wallの起動中、標準のカスタムショートカット
 <p><a id="phone-remote"></a></p>
 <p><a id="_24"></a></p>
 <h3 id="phone-remote-remote">スマホリモコン（「リモコン操作」）</h3>
-<p>ブラウザ版リモコンには、Android または PC の <strong>Chrome / Chromium 156 以降</strong> が必要です。
-iPhone では <strong>iOS 17 以降</strong> で Spatial Wall アプリを使います。iPhone・iPad のブラウザでは操作できません。</p>
+<p>QR コードで登録して PC を操作するには、iPhone では <strong>Safari 26.4 以降</strong>、
+Android または PC では <strong>Chrome / Chromium 116 以降</strong> を使います。
+iPhone では <strong>iOS 17 以降</strong> で Spatial Wall アプリも使えます。</p>
 <ol>
 <li>スマホと PC を同じネットワークにつなぎます。PC が有線 LAN、スマホが Wi-Fi でも使えます。</li>
 <li>PC の「リモコン操作」→「スマホリモコン」で <strong>スマホからの操作を受け付ける</strong> をオンにします。初期状態はオフです。</li>
@@ -712,18 +713,18 @@ iPhone では <strong>iOS 17 以降</strong> で Spatial Wall アプリを使い
 <li>下の手順でブラウザまたはアプリを登録します。ローカルネットワークへのアクセスを求められたら許可してください。
    スマホのタッチパッドで PC のカーソルが動けば接続できています。</li>
 </ol>
-<p><strong>Android</strong>　アプリを入れずに使うには、PC の QR コードを読み取り、
-<a href="https://support.nyanreal.jp/spatial-wall/remote/">公式リモコン入口</a>で <strong>登録して接続</strong> を押します。
-メガネをスマホにつなぐ場合は、登録したブラウザから Android アプリを入手します（次の「メガネブリッジ」参照）。
-アプリが入っていれば、QR コードから直接アプリを開いて登録できます。</p>
-<p><strong>iPhone</strong>　先に Spatial Wall アプリをインストールします。
-テストの招待メールを受け取った方は、TestFlight で招待を承諾し、Spatial Wall をインストールします。
-その後、PC に表示された新しい QR コードを iPhone のカメラで読み、アプリで接続先と権限を確認して
-<strong>登録して接続</strong> を押します。Safari が開いた場合は <strong>使い切りの招待リンクをコピー</strong> →
+<p><strong>ブラウザで使う場合</strong>　PC の QR コードをスマホのカメラで読み取ります。
+<a href="https://support.nyanreal.jp/spatial-wall/remote/">公式リモコン入口</a>で接続先と権限を確認し、<strong>登録して接続</strong> を押します。
+メガネをスマホにつなぐ場合はアプリが必要です。Android アプリは登録したブラウザから入手できます（次の「メガネブリッジ」参照）。</p>
+<p><strong>アプリで使う場合</strong>　先に Spatial Wall アプリをインストールします。
+iPhone でテストの招待メールを受け取った方は、TestFlight で招待を承諾してインストールします。
+PC に表示された新しい QR コードをスマホのカメラで読み、アプリで接続先と権限を確認して
+<strong>登録して接続</strong> を押します。Safari からアプリを開くには <strong>使い切りの招待リンクをコピー</strong> →
 <strong>iPhoneアプリで開く</strong> を選び、アプリの「PCからの招待」で <strong>ペースト</strong> して確認します。</p>
 <p><strong>QR コードを使わないとき</strong>は、QR コードを表示せずに PC で <strong>コードでペアリング</strong> を押します。
-ブラウザの公式入口またはアプリの PC 追加画面に、PC のアドレス、ポート、6 桁のコードを入力します。
-iPhone ではホームの「Spatial Wall」→「PCを追加」から入力できます。
+アプリの PC 追加画面またはブラウザの公式入口に、PC のアドレス、ポート、6 桁のコードを入力します。
+ブラウザでの 6 桁コード登録には、Android または PC の <strong>Chrome / Chromium 156 以降</strong> が必要です。
+iPhone でコードを使う場合は、アプリのホームで「Spatial Wall」→「PCを追加」を開きます。
 招待と 6 桁のコードはどちらも 1 回限りで、60 秒で期限が切れます。
 期限切れや登録解除後は、新しい QR コードか 6 桁のコードで登録してください。</p>
 <p>マウス操作、文字入力、センターに移動、ジャイロの再較正、画面への集中、
@@ -745,7 +746,7 @@ iPhone ではホームの「Spatial Wall」→「PCを追加」から入力で�
 <p>Androidのホーム画面にリモコンを追加するには、オンラインの状態で公式入口をChromeで開き、
 Chromeのメニューから<strong>ホーム画面に追加</strong> → <strong>インストール</strong>を選びます。
 次回からはアイコンをタップするとリモコンが専用の画面で開きます。
-同じChromeプロファイルに保存したPCには、QRを読み直さずに再接続できます。</p>
+同じChromeプロファイルに保存したPCを選んで再接続できます。</p>
 <p>Windowsでは、PCがデフォルトゲートウェイのあるLANを優先してスマホ用のアドレスを選びます。
 候補が複数ある場合は、PCの「リモコン操作」→ <strong>スマホに案内するアドレス</strong> で
 スマホと同じネットワークのアダプターを選べます。QRコードと手入力用のPCアドレスが一緒に切り替わります。
@@ -756,12 +757,15 @@ PCの「リモコン操作」の登録済み端末一覧で、その端末の<st
 登録前に<strong>メガネブリッジを許可</strong>をオンにしておくと、新しく登録する端末に最初から付きます。
 一覧には、端末ごとに「接続中」か、最後に接続した日時が出ます。端末の名前は、スマホ側で付けた名前です
 （ブラウザ版は入口の「PCの一覧に出すこの端末の名前」で変えられます）。
-登録後はブラウザの「登録済みのPC」から接続できます。登録とブラウザの許可が有効な間、
-自動再接続でコードを入力し直す必要はありません。</p>
+登録後は、登録に使ったブラウザの「登録済みのPC」から接続できます。
+通常は QR コードの読み直しやコードの再入力は不要です。</p>
 <p>ブラウザは、PCにつながったアドレスをPCごとに最大8件覚え、つなぐときに全部を同時に試します。
-家と仕事場のようにPCのアドレスが変わる場所を行き来しても、それぞれの場所で1回QRを読めば、
-あとは読み直さずにつながります。保存済みのPCのQRを読み直しても登録は増えず、アドレスが足されるだけです。
+家と仕事場でPCのアドレスが変わる場合は、それぞれの場所でQRコードを読み取ってください。
 覚えたアドレスは「登録済みのPC」で1件ずつ削除できます（最後に使ってから時間がたったものから、自動でも消えます）。</p>
+<p><strong>保存した PC に接続できないとき</strong>は、同じネットワークにいることを確かめてください。
+PC の証明書やアドレスが変わった場合は、登録を残したまま、同じ PC の新しい QR コードを
+同じブラウザで読み取ります。端末の登録を増やさずに接続情報を更新できます。
+PC 側でこの端末の登録を解除した場合は、ブラウザでもその PC を削除してから登録し直してください。</p>
 <p>1台だけ解除するには、PCの登録済み端末一覧でその端末の<strong>登録を解除</strong>を押します。
 まとめて解除するには、PCの「リモコン操作」で<strong>すべての端末の登録を解除</strong>を押します。
 対象の操作・映像・音声接続は切断され、今は接続していない端末の登録も解除され、
@@ -772,8 +776,9 @@ QRコードは読み取り用です。PC側でクリックしても登録は解�
 個人用ブラウザプロファイルでお使いください。</p>
 <blockquote>
 <p>初回にWindowsファイアウォールが確認を出したら、プライベートネットワークで
-Spatial Wallへのアクセスを許可してください。ブラウザは表示されたポートのTCPとUDPを使い、
-AndroidアプリはTCPを使います。ゲストWi-Fiや端末間通信を禁止する設定では接続できないことがあります。
+Spatial Wallへのアクセスを許可してください。ブラウザは表示されたポートのUDPを使い、
+6桁コード登録や保存したPCへの再接続にはTCPも使うことがあります。AndroidアプリはTCPを使います。
+ゲストWi-Fiや端末間通信を禁止する設定では接続できないことがあります。
 操作・映像・音声・アプリ取得は認証付きで暗号化されます。QRの招待やコードは他人に渡さず、
 使わないときはリモコンをオフにしてください。</p>
 </blockquote>

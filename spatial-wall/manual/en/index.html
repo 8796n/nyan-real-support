@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=e5cc6e14ae">
   <script src="/assets/site.js?v=bcaf5b692b" defer></script>
-  <script src="/assets/spatial-wall-search-en.js?v=045ab2055d" defer></script>
+  <script src="/assets/spatial-wall-search-en.js?v=7d7552cc18" defer></script>
   <script src="/assets/spatial-wall.js?v=13d8490ae1" defer></script>
 </head>
 <body>
@@ -721,8 +721,9 @@ while Spatial Wall is running; edit them in Spatial Wall. No logout is needed.</
 Control+Shift+P on macOS. The glasses show whether the view pointer is on or off when you toggle it.</p>
 <p><a id="phone-remote"></a></p>
 <h3 id="phone-remote-remote">Phone remote ("Remote")</h3>
-<p>The browser remote requires <strong>Chrome or Chromium 156 or later</strong> on Android or PC.
-On iPhone, use the Spatial Wall app on <strong>iOS 17 or later</strong>. The remote does not run in iPhone or iPad browsers.</p>
+<p>To pair by QR code and control your PC, use <strong>Safari 26.4 or later</strong> on iPhone
+or <strong>Chrome or Chromium 116 or later</strong> on Android or PC.
+You can also use the Spatial Wall app on <strong>iOS 17 or later</strong>.</p>
 <ol>
 <li>Connect the phone and PC to the same network. The PC can use Ethernet while the phone uses Wi-Fi.</li>
 <li>On the PC, open <strong>Remote</strong> → <strong>Phone remote</strong> and turn on <strong>Accept remote control from a phone</strong>. It is off by default.</li>
@@ -731,18 +732,19 @@ On iPhone, use the Spatial Wall app on <strong>iOS 17 or later</strong>. The rem
 <li>Follow the steps below to register your browser or app. Allow local network access if prompted.
    Try the phone's touchpad. If the pointer on the PC moves, you are connected.</li>
 </ol>
-<p><strong>Android.</strong> To use the remote without an app, scan the PC's QR code and choose <strong>Register and connect</strong>
-on the <a href="https://support.nyanreal.jp/spatial-wall/remote/">official remote page</a>.
-To connect glasses to the phone, use the registered browser to get the Android app (see "Glasses bridge" below).
-If you already have the app, the QR code can open it directly for registration.</p>
-<p><strong>iPhone.</strong> Install the Spatial Wall app first.
-If you received a beta invitation by email, accept it in TestFlight and install Spatial Wall.
-Then use the iPhone camera to scan a fresh QR code on your PC. Check the PC and permissions in the app
-and tap <strong>Register and connect</strong>. If Safari opens, choose <strong>Copy one-use invitation</strong> and <strong>Open in iPhone app</strong>.
+<p><strong>In a browser</strong>, scan the PC's QR code with your phone's camera. Check the PC and permissions
+on the <a href="https://support.nyanreal.jp/spatial-wall/remote/">official remote page</a> and tap <strong>Register and connect</strong>.
+You need the app to connect glasses to the phone. On Android, you can get the app from the registered browser
+(see "Glasses bridge" below).</p>
+<p><strong>To use the app</strong>, install Spatial Wall first. If you received an iPhone beta invitation by email,
+accept it in TestFlight and install Spatial Wall.
+Use your phone's camera to scan a fresh QR code on your PC. Check the PC and permissions in the app
+and tap <strong>Register and connect</strong>. To switch from Safari to the app, choose <strong>Copy one-use invitation</strong> and <strong>Open in iPhone app</strong>.
 Under <strong>PC invitation</strong> in the app, tap <strong>Paste</strong> and confirm the PC.</p>
 <p><strong>To pair without a QR code</strong>, choose <strong>Pair with code</strong> on the PC. You can leave the QR code hidden.
 Enter the PC address, port and six-digit code on the official remote page or the app's screen for adding a PC.
-On iPhone, choose <strong>Spatial Wall</strong> &gt; <strong>Add a PC</strong> from the home screen.
+Six-digit pairing in a browser requires <strong>Chrome or Chromium 156 or later</strong> on Android or PC.
+On iPhone, choose <strong>Spatial Wall</strong> &gt; <strong>Add a PC</strong> from the app's home screen.
 Invitations and codes are single-use and expire after 60 seconds. If one expires or the PC revokes your registration,
 use a fresh QR code or six-digit code to register.</p>
 <p>The remote offers
@@ -766,8 +768,7 @@ from your PC, so they match that PC's Spatial Wall version. Screen images, input
 and control state travel directly between the phone and PC on your LAN.</p>
 <p>To put the remote on your Android home screen, open the official entry in Chrome
 while online. In the Chrome menu, choose <strong>Add to Home screen</strong> and then <strong>Install</strong>.
-The icon opens the remote in its own window. It uses the PCs already saved in
-that Chrome profile, so you can reconnect without scanning the QR again.</p>
+The icon opens the remote in its own window. You can reconnect to PCs saved in that Chrome profile.</p>
 <p>On Windows, the PC prefers a LAN with a default gateway when choosing the address for your phone.
 If several adapters are available, open <strong>Remote</strong> on the PC and use <strong>Address shown to phones</strong>
 to choose the adapter on your phone’s network. This updates both the QR code and the PC address
@@ -779,13 +780,16 @@ You do not need to register again. Turning on <strong>Allow glasses bridge</stro
 newly registered devices from the start. The list shows, for each device, whether it is connected or
 when it last connected. A device appears under the name set on the phone (in the browser, change
 <strong>This device’s name on the PC</strong> on the entry page).
-After registration, choose the PC under <strong>Saved PCs</strong> in the browser. Automatic reconnection does
-not require another code while the registration and browser permission remain valid.</p>
+After registration, choose the PC under <strong>Saved PCs</strong> in the browser you used to register.
+You can usually reconnect without scanning or entering a code again.</p>
 <p>The browser remembers up to eight addresses at which each PC answered and tries them all at once.
-If you move between places where the PC gets a different address, such as home and work, scan the QR
-once at each place; after that it connects without scanning again. Scanning the QR of a saved PC again
-does not add a registration; it only adds the address. You can remove remembered addresses one by one
-under <strong>Saved PCs</strong>; the ones unused the longest are also dropped automatically.</p>
+If the PC has different addresses at home and at work, scan the QR code at each location.
+You can remove addresses one at a time under <strong>Saved PCs</strong>. The browser also removes the
+least recently used addresses automatically.</p>
+<p><strong>If you can’t reconnect to a saved PC</strong>, check that both devices are on the same network.
+If the PC's certificate or address has changed, keep the saved PC and scan a fresh QR code
+from that PC in the same browser. This updates the connection details without adding another registration.
+If you removed the device on the PC, remove that PC from the browser and pair again.</p>
 <p>To revoke one device, use its <strong>Forget</strong> button in the PC's registered-device list.
 To remove all registered devices, select <strong>Forget all devices</strong> under <strong>Remote</strong>
 on the PC. Revocation disconnects affected control, video and audio sessions and also removes access for devices that are currently offline.
@@ -795,8 +799,9 @@ Removing a registration in the browser only clears that browser's copy; use the 
 device list to revoke access. Use a private browser profile on a device you control.</p>
 <blockquote>
 <p>If Windows Firewall asks on first enable, allow Spatial Wall on your private
-network. The browser needs both TCP and UDP on the displayed port; the Android
-app uses TCP. Guest Wi-Fi or client isolation may prevent devices from connecting.
+network. The browser uses UDP on the displayed port. It may also use TCP to pair
+with a six-digit code or reconnect to a saved PC.
+The Android app uses TCP. Guest Wi-Fi or client isolation may prevent devices from connecting.
 Control, video, audio and app downloads use authenticated encryption. Keep QR
 invitations and codes private, and turn the remote off when it is not needed.</p>
 </blockquote>

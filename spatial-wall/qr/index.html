@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=e5cc6e14ae">
   <script src="/assets/site.js?v=bcaf5b692b" defer></script>
-  <script src="/assets/spatial-wall-search-ja.js?v=afbbfac7dd" defer></script>
+  <script src="/assets/spatial-wall-search-ja.js?v=474a7aa163" defer></script>
   <script src="/assets/spatial-wall.js?v=13d8490ae1" defer></script>
 </head>
 <body>
@@ -66,11 +66,12 @@
 <p>PC の初回画面、試用中の「バージョン情報」、試用終了画面、または PC の登録画面で［スマホでライセンスを登録］を選びます。試用終了の通知では［スマホで登録］を選びます。</p>
 <p>公式サイトへの接続についての説明を読んで［登録用QRコードを表示］を押します。スマホでこのコード（5 分間有効）を読み取り、<a href="/spatial-wall/trial/#register">登録ページからライセンスを PC に送ります</a>。リモコンの設定やアプリは不要です。</p>
 <h2 id="prepare">リモコンを使う準備</h2>
-<p>メガネを外したまま試せます。</p>
+<p>メガネを外したまま試せます。QR コードで登録して PC を操作するには、次のブラウザまたはアプリを使います。</p>
 <ul>
-<li><strong>Android</strong>　Chrome または Chromium 156 以降で<a href="https://support.nyanreal.jp/spatial-wall/remote/">公式リモコン入口</a>を使えます。初回の読み込みと更新確認にはインターネット接続が必要です。</li>
-<li><strong>iPhone</strong>　iOS 17 以降でアプリを使います。テストの招待メールを受け取った方は、先に TestFlight でアプリを入れてください。</li>
+<li><strong>iPhone</strong>　Safari 26.4 以降で使えます。iOS 17 以降ではアプリも使えます。テストの招待メールを受け取った方は、TestFlight でアプリを入手できます。</li>
+<li><strong>Android・PC</strong>　Chrome / Chromium 116 以降で使えます。ブラウザで 6 桁のコードを使って登録する場合は、Android・PC の Chrome / Chromium 156 以降が必要です。</li>
 </ul>
+<p><a href="https://support.nyanreal.jp/spatial-wall/remote/">公式リモコン入口</a>は、初回の読み込みと更新確認にインターネットを使います。操作内容は同じネットワーク内で暗号化して PC に直接送り、公式サイトには送りません。</p>
 <h2 id="pair">PC の招待をスマホで読み取る</h2>
 <ol>
 <li>スマホと PC を同じネットワークにつなぎます。PC が有線 LAN、スマホが Wi-Fi でも使えます。</li>
@@ -80,12 +81,14 @@
 <li>スマホのタッチパッドをなぞり、PC のカーソルが動けば接続完了です。PC で［QRコードを隠す］を押しても接続は続きます。</li>
 </ol>
 <h2 id="reconnect">同じ PC に再接続する</h2>
-<p>登録に使ったアプリか、同じ Chrome プロファイルでリモコンを開き、保存済みの PC を選びます。登録が残っていれば QR コードの読み直しは不要です。登録を解除した場合や保存データを消した場合は、PC に新しい招待を表示して登録し直してください。</p>
+<p>登録に使ったアプリかブラウザでリモコンを開き、保存済みの PC を選びます。通常は QR コードの読み直しは不要です。</p>
+<p>同じネットワークにいるのにブラウザから接続できないときは、PC の証明書やアドレスが変わっていることがあります。保存した PC は削除せず、同じ PC の新しい QR コードを同じブラウザで読み取ると、登録を残したまま接続情報を更新できます。</p>
+<p>PC で端末の登録を解除した場合は、ブラウザでもその PC を削除してください。登録を解除した場合や保存データを消した場合は、新しい招待で登録し直します。</p>
 <h2 id="help">リモコンの招待が読み取れない・つながらない</h2>
 <ul>
 <li><strong>期限切れ</strong>　招待と 6 桁のコードは 1 回限りで、60 秒で失効します。招待 QR コードは表示中に自動で更新されます。</li>
-<li><strong>カメラを使わない</strong>　QR コードを表示せずに、PC で［コードでペアリング］を押します。Android の公式リモコン入口かアプリの PC 追加画面に、PC のアドレス、ポート、6 桁のコードを入力します。iPhone では「Spatial Wall」→［PCを追加］を開きます。</li>
-<li><strong>iPhone で Safari が開いた</strong>　［使い切りの招待リンクをコピー］→［iPhoneアプリで開く］を選び、アプリの「PCからの招待」で［ペースト］を押します。iPhone のブラウザでは操作できません。</li>
+<li><strong>カメラを使わない</strong>　QR コードを表示せずに、PC で［コードでペアリング］を押します。アプリの PC 追加画面か、Android・PC の Chrome / Chromium 156 以降で開いた公式リモコン入口に、PC のアドレス、ポート、6 桁のコードを入力します。iPhone ではアプリで「Spatial Wall」→［PCを追加］を開きます。</li>
+<li><strong>Safari から iPhone アプリに切り替える</strong>　［使い切りの招待リンクをコピー］→［iPhoneアプリで開く］を選び、アプリの「PCからの招待」で［ペースト］を押します。</li>
 </ul>
 <h2 id="bridge">スマホにメガネもつなぎたい</h2>
 <p><a href="/spatial-wall/compatibility/">対応するスマホとメガネ</a>を確認し、スマホのアプリを使います。Android でブラウザだけを登録した場合は、リモコンの［Androidアプリ］→［PCからアプリを取得］からインストールし、同じブラウザに戻って［Androidアプリ］→［アプリに引き継ぐ］を選びます。</p>
