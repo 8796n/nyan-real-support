@@ -92,6 +92,7 @@ async function check(page, lang, scheme) {
 
   const cases = [
     ["1 Pro+", "devices"], ["VDD", "virtual-display"], ["QR", "qr"],
+    ["DMG", "download"], ["ZIP", "download"],
     [lang === "ja" ? "更新履歴" : "release notes", "download"],
     [lang === "ja" ? "labwc パッチ" : "labwc patch", "features"],
     ["表示する画面なし", "no-picture"], ["仮想ディスプレイ", "virtual-display"],
