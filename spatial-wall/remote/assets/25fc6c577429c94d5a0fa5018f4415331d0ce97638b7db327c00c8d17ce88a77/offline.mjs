@@ -11,28 +11,46 @@ export function watchOffline(win, changed) {
     target.addEventListener(event, callback); removers.push(() => target.removeEventListener(event, callback));
   }
   function observe(registration) {
-    function check(worker, success) {
+    const observed = new WeakSet();
+    function check(worker) {
       const ports = new win.MessageChannel();
       const finish = key => { cancelCheck(); notify(key); };
+      // Bound the local inventory check even if the worker is terminated.
       const timer = setTimeout(() => finish('offlineUnavailable'), 2000);
       cancelCheck = () => { clearTimeout(timer); ports.port1.onmessage = ports.port1.onmessageerror = null; ports.port1.close(); ports.port2.close(); };
-      ports.port1.onmessage = event => finish(event.data === true ? success : 'offlineUnavailable');
+      ports.port1.onmessage = ({data}) => {
+        if (typeof data !== 'string' || !/^[a-f0-9]{64}$/.test(data)) return finish('offlineUnavailable');
+        if (worker !== serviceWorker.controller) return finish('offlineNext');
+        finish(data === match[2] ? 'offlineReady' : 'offlineUpdate');
+      };
       ports.port1.onmessageerror = () => finish('offlineUnavailable');
-      try { worker.postMessage('spatial-offline-check-v2', [ports.port2]); }
+      try { worker.postMessage('spatial-offline-check-v3:' + match[2], [ports.port2]); }
       catch { finish('offlineUnavailable'); }
     }
     function report() {
       cancelCheck();
-      if (registration.waiting) check(registration.waiting, 'offlineUpdate');
-      else if (registration.active?.state === 'activated') check(registration.active, serviceWorker.controller ? 'offlineReady' : 'offlineNext');
-      else if (registration.installing?.state === 'redundant') notify('offlineUnavailable');
+      for (const worker of [registration.installing, registration.waiting, registration.active]) {
+        if (!worker || observed.has(worker)) continue;
+        observed.add(worker);
+        listen(worker, 'statechange', report);
+      }
+      // Messaging a retiring worker can wake it while the browser is waiting
+      // for its last event to finish. Probe only after the change settles.
+      if (registration.installing || registration.waiting) return;
+      if (registration.active?.state === 'activated') check(registration.active);
+      else if (!registration.active) notify('offlineUnavailable');
       else notify('offlineSaving');
     }
-    function installing() {
-      if (registration.installing) listen(registration.installing, 'statechange', report);
-      report();
+    function update() {
+      if (registration.installing || registration.waiting || !registration.active) return;
+      // A failed network check leaves the verified offline release usable.
+      registration.update().catch(() => {});
     }
-    listen(registration, 'updatefound', installing); installing();
+    listen(registration, 'updatefound', report);
+    listen(serviceWorker, 'controllerchange', report);
+    listen(win, 'online', update);
+    if (serviceWorker.controller) update();
+    report();
   }
   notify('offlineSaving');
   const url = new URL(match[1] + 'sw.js', win.location.origin);

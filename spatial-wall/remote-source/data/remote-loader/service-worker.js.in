@@ -39,17 +39,30 @@ self.addEventListener('install', event => {
       const cache = await caches.open(CACHE);
       // Bound installation concurrency and do not expose partial releases.
       for (const [url, item] of INVENTORY) await cache.put(url, await verifiedFetch(url, item));
+      // New navigations can use this complete release even with a live remote open.
+      // Never navigate clients or claim uncontrolled pages here.
+      if (self.registration.active) await self.skipWaiting();
     } catch (error) { await caches.delete(CACHE); throw error; }
   })());
 });
+// An old document can still need its own decoder, frame or Wasm after activation.
+// Collect only when there are no other controlled windows, including on a later
+// visit by a single current page. Never remove an in-progress installation.
+async function collectUnused(currentClient) {
+  const names = (await caches.keys()).filter(name => name !== CACHE && name.startsWith(PREFIX) &&
+    /^[a-f0-9]{64}$/.test(name.slice(PREFIX.length)));
+  if (!names.length) return;
+  const windows = await self.clients.matchAll({type:'window'});
+  if (windows.some(client => client.id !== currentClient) || (currentClient && !windows.length) ||
+      self.registration.installing || self.registration.waiting) return;
+  await Promise.all(names.map(name => caches.delete(name)));
+}
 self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    for (const name of await caches.keys()) if (name.startsWith(PREFIX) && name !== CACHE) await caches.delete(name);
-  })());
+  event.waitUntil(collectUnused().catch(() => {}));
 });
-// No skipWaiting or clients.claim: an update never replaces a running UI owner.
 self.addEventListener('message', event => {
-  if (event.data !== 'spatial-offline-check-v2' || event.ports.length !== 1) return;
+  const request = typeof event.data === 'string' && /^spatial-offline-check-v3:([a-f0-9]{64})$/.exec(event.data);
+  if (!request || event.ports.length !== 1) return;
   const port = event.ports[0];
   event.waitUntil((async () => {
     let complete = false;
@@ -57,8 +70,9 @@ self.addEventListener('message', event => {
       const cache = await caches.open(CACHE);
       complete = true;
       for (const url of INVENTORY.keys()) if (!await cache.match(url)) { complete = false; break; }
-    } catch {}
-    try { port.postMessage(complete); } finally { port.close(); }
+    } catch { complete = false; }
+    try { port.postMessage(complete && RELEASE); } finally { port.close(); }
+    if (complete && request[1] === RELEASE && event.source?.id) await collectUnused(event.source.id).catch(() => {});
   })());
 });
 self.addEventListener('fetch', event => {
@@ -68,7 +82,16 @@ self.addEventListener('fetch', event => {
   url.hash = '';
   if (url.pathname === SCOPE.pathname) url.pathname += 'index.html';
   const item = INVENTORY.get(url.href);
-  if (!item) return;
+  if (!item) {
+    // Only exact immutable asset URLs qualify. Never serve an old entry or
+    // request an obsolete path from the network if its cache was evicted.
+    const old = url.href.startsWith(SCOPE.href) && /^assets\/([a-f0-9]{64})\/([\w.-]+)$/.exec(url.href.slice(SCOPE.href.length));
+    if (old && old[1] !== RELEASE && INVENTORY.has(SCOPE.href + 'assets/' + RELEASE + '/' + old[2])) {
+      event.respondWith(caches.match(url.href, {cacheName:PREFIX + old[1]}).then(saved =>
+        saved || new Response('Remote files unavailable', {status:503})));
+    }
+    return;
+  }
   event.respondWith((async () => {
     const cache = await caches.open(CACHE), saved = await cache.match(url.href);
     if (saved) return saved;

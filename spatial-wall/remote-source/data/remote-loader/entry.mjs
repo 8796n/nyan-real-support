@@ -51,7 +51,7 @@ const WORDS = {
     rescan:'Display a new QR code on the PC and scan it to reconnect. You can keep the saved PC.',
     networkPrompt:'Select Connect and allow access to your local network.',
     networkDenied:'Allow local network access for this site in browser settings, then select Connect.',
-    offlineUpdate:'An update is ready. Close every remote tab and home-screen window, then reopen.',
+    offlineUpdate:'An update is ready. Reopen the remote when you’re finished to use it.',
     offlineUnavailable:'Offline files are not confirmed. Go online and reopen this page.',
     runtimeNotice:'Wasm licenses', boringNotice:'BoringSSL licenses',
     invalidLink:'This QR link is invalid. Show a new QR on your PC.',
@@ -103,7 +103,7 @@ const WORDS = {
     rescan:'PCに新しいQRコードを表示して読み取り、再接続してください。登録済みのPCを削除する必要はありません。',
     networkPrompt:'「接続」を押して、LAN内のPCへのアクセスを許可してください。',
     networkDenied:'ブラウザのサイト設定でローカルネットワークへのアクセスを許可してから、「接続」を押してください。',
-    offlineUpdate:'更新があります。リモコンのタブとホーム画面から開いたリモコンをすべて閉じて、開き直してください。',
+    offlineUpdate:'更新の準備ができました。操作が終わったらリモコンを開き直すと、新しい版を使えます。',
     offlineUnavailable:'オフライン用ファイルの保存を確認できません。インターネットにつないで開き直してください。',
     runtimeNotice:'Wasmのライセンス', boringNotice:'BoringSSLのライセンス',
     invalidLink:'このQRのリンクは無効です。PCで新しいQRを表示してください。',
@@ -480,6 +480,17 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   if (win.top !== win) { win.SpatialRemoteEntryLink?.(); status('embedded'); return { dispose }; }
   const navigation = watchInvitationNavigation(win, dispose);
   listeners.push(navigation.stop);
+  // A new worker controls future navigations. Only a pristine launcher can
+  // also refresh itself: the original QR fragment has already been consumed.
+  let startupComplete = false, touched = false;
+  for (const event of ['pointerdown','keydown','input','change']) listen(doc,event,() => { touched = true; });
+  function applyUpdate() {
+    if (offlineStatus !== 'offlineUpdate' || !startupComplete || disposed || doc.hidden ||
+        touched || hadLink || selection || blocked || active || copying || invitation || iosInvite ||
+        constrained || !autoConnect || $('pair-box').open || $('code').value || win.location.hash || win.location.search) return;
+    dispose();
+    win.location.reload();
+  }
   const showTestFlight = /\biPhone\b/i.test(win.navigator.userAgent) && !!api.testFlightPublicLink;
   $('ios-beta').hidden = !showTestFlight;
   if (showTestFlight) $('ios-testflight').href = api.testFlightPublicLink;
@@ -496,7 +507,10 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   });
   listen($('pair-form'),'submit',event => { event.preventDefault(); if (!$('register').disabled) void register(false); });
   listen($('scan'),'click',scanQr);
-  listen(doc,'visibilitychange',() => { if (doc.hidden && active?.scanning) cancel(); });
+  listen(doc,'visibilitychange',() => {
+    if (doc.hidden && active?.scanning) cancel();
+    if (!doc.hidden) applyUpdate();
+  });
   listen($('browser-pair'),'click',() => { if (!$('browser-pair').disabled) void register(true); });
   listen($('cancel'),'click',() => cancel()); listen($('disconnect'),'click',() => cancel('disconnected'));
   listen($('download-app'),'click',() => { void prepareApk(); });
@@ -548,7 +562,12 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   try { selection = win.sessionStorage.getItem(SELECTED); win.sessionStorage.removeItem(SELECTED); } catch {}
   await refresh();
   if (disposed) return { dispose };
-  stopOffline = api.watchOffline(win, key => { if (!disposed) { offlineStatus = key; render(); } });
+  stopOffline = api.watchOffline(win, key => {
+    if (disposed) return;
+    offlineStatus = key;
+    applyUpdate();
+    render();
+  });
   if (codePairing) void api.loadModule().then(value => { if (!disposed) { module = value; render(); } }, () => { if (!disposed) { status('toolsError'); render(); } });
   try { productKey = await api.loadKey(); }
   catch { if (!disposed) { status('toolsError'); render(); } return { dispose }; }
@@ -567,6 +586,8 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       }
     }
   }
+  startupComplete = true;
+  applyUpdate();
   return { dispose };
 }
 
