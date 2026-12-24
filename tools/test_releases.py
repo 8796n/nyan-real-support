@@ -17,8 +17,8 @@ def package(version, target):
     base = f"nyan-real-spatial-wall-{version}"
     labels = {
         "windows": [(f"{base}-windows-x64-installer.exe", "signed"), (f"{base}-portable-x64.zip", "unsigned")],
-        "macos-arm64": [(f"{base}-macos-arm64.zip", "notarized")],
-        "macos-x86_64": [(f"{base}-macos-x86_64.zip", "notarized")],
+        "macos-arm64": [(f"{base}-macos-arm64.dmg", "notarized")],
+        "macos-x86_64": [(f"{base}-macos-x86_64.dmg", "notarized")],
         "gnome-amd64": [(f"spatial-wall_{version}-1gnome1_amd64.deb", "none")],
     }
     files = [{"name": name, "size": len(name), "signing": signing,
@@ -91,6 +91,9 @@ class ReleaseTest(unittest.TestCase):
             self.assertIn(releases.sums_name(latest), html)
             self.assertIn(older["changes"][0][lang], html)
             self.assertIn(latest["changes"][0][lang], pages[f"assets/spatial-wall-search-{lang}.js"])
+            self.assertIn("Mac · Apple Silicon · DMG", html)
+            self.assertIn("Mac · Intel · DMG", html)
+            self.assertIn("ポータブル ZIP" if lang == "ja" else "Portable ZIP", html)
             for pack in latest["packages"]:
                 os_name = releases.TARGETS[pack["target"]][0]
                 visible = html.split(f'<section data-os="{os_name}">')[1].split("</section>")[0]
@@ -101,14 +104,25 @@ class ReleaseTest(unittest.TestCase):
                     self.assertIn(str(asset["size"]) + " bytes", visible)
             self.assertNotIn("/releases/download/", html.split('<section data-os="pi">')[1].split("</section>")[0])
 
+    def test_macos_requires_notarized_dmg_for_the_declared_cpu(self):
+        for target in ("macos-arm64", "macos-x86_64"):
+            other = "macos-x86_64" if target == "macos-arm64" else "macos-arm64"
+            for key, bad in (("name", f"nyan-real-spatial-wall-1.0.0-{target}.zip"),
+                             ("name", f"nyan-real-spatial-wall-1.0.0-{other}.dmg"),
+                             ("signing", "signed")):
+                manifest = package("1.0.0", target)
+                manifest["assets"][0][key] = bad
+                with self.subTest(target=target, bad=bad), self.assertRaises(ValueError):
+                    cli.assemble("1.0.0", candidate()["changes"], [manifest])
+
     def test_no_fallback_after_withdrawal_or_omission(self):
         latest = published("2.0.0", ["windows", "macos-arm64"])
         latest["withdrawn"]["windows"] = {"ja": "確認中", "en": "Under review"}
         pages = self.render([latest, published()])
         html = pages["spatial-wall/en/download/index.html"]
         self.assertIn("Under review", html)
-        self.assertIn("macos-arm64.zip", html)
-        for forbidden in [".exe", "portable-x64.zip", "macos-x86_64.zip", "gnome1_amd64.deb"]:
+        self.assertIn("macos-arm64.dmg", html)
+        for forbidden in [".exe", "portable-x64.zip", "macos-x86_64.dmg", "gnome1_amd64.deb"]:
             self.assertNotIn(forbidden, html)
 
     def test_assembly_and_public_checksum_format(self):

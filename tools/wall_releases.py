@@ -40,7 +40,7 @@ def validate_package(version, package):
         patterns = [re.escape(prefix + suffix) for suffix in ("-windows-x64-installer.exe", "-portable-x64.zip")]
         signing = {"signed", "unsigned"}
     elif target.startswith("macos-"):
-        patterns = [re.escape(f"{prefix}-{target}.zip")]
+        patterns = [re.escape(f"{prefix}-{target}.dmg")]
         signing = {"notarized"}
     else:
         patterns = [rf"spatial-wall_{re.escape(version)}-[1-9][0-9]*gnome1_amd64\.deb"]
@@ -132,7 +132,7 @@ def package_html(entry, group, lang):
             elif target == "windows":
                 variant = "ポータブル ZIP" if ja else "Portable ZIP"
             else:
-                variant = "ZIP" if name.endswith(".zip") else "deb"
+                variant = "DMG" if name.endswith(".dmg") else "deb"
             description = {
                 "signed": ("署名あり", "Signed"), "unsigned": ("署名なし", "Unsigned"),
                 "notarized": ("署名・公証済み", "Signed and notarized"), "none": ("個別署名なし", "No individual signature")
