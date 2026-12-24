@@ -77,6 +77,29 @@ class ReleaseTest(unittest.TestCase):
                 self.assertIn("https://github.com/8796n/nyan-real-labwc", html)
                 self.assertIn('id="updates"', html)
 
+    def test_only_the_online_purchase_section_tracks_sales(self):
+        # A published download need not coincide with opening the shop.
+        before = {"ja": "販売準備中", "en": "Not available yet"}
+        after = {"ja": '<a href="https://example.invalid/">販売中</a>',
+                 "en": '<a href="https://example.invalid/">Buy now</a>'}
+        for entries in ([], [published()]):
+            with patch.dict(wall_pages.PURCHASE_NOTICE, before):
+                pending = self.render(entries)
+            with patch.dict(wall_pages.PURCHASE_NOTICE, after):
+                selling = self.render(entries)
+            for lang, prefix in [("ja", ""), ("en", "en/")]:
+                trial = f"spatial-wall/{prefix}trial/index.html"
+                search = f"assets/spatial-wall-search-{lang}.js"
+                for pages, notice in [(pending, before[lang]), (selling, after[lang])]:
+                    section = pages[trial].split('<h2 id="purchase">')[1].split('<h2 id="register">')[0]
+                    self.assertIn(notice, section)
+                    self.assertIn(f'href="/spatial-wall/{prefix}contact/#orders"', section)
+                    self.assertIn('"trial#purchase":', pages[search])
+                    self.assertNotIn(notice, pages[f"spatial-wall/manual/{lang}/index.html"])
+                self.assertNotIn(before[lang], selling[trial])
+                self.assertNotIn(before[lang], selling[search])
+                self.assertIn(before[lang], pending[search])
+
     def test_downloads_and_notes_share_the_latest_verified_files(self):
         latest = published("2.0.0")
         older = published()

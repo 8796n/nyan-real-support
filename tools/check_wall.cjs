@@ -90,6 +90,15 @@ async function check(page, lang, scheme) {
   assert.ok(await page.locator("article #steamvr").isVisible());
   await open();
 
+  for (const term of ["BOOTH", lang === "ja" ? "価格" : "pricing"]) {
+    await input.fill(term);
+    assert.equal(await page.locator(".hits a:visible").first().getAttribute("href"), home + "trial/#purchase", term);
+  }
+  await follow(".hits a:visible", home + "trial/#purchase");
+  await follow('article a[href$="contact/#orders"]', home + "contact/#orders");
+  await follow('article a[href$="trial/#register"]', home + "trial/#register");
+  await open();
+
   const cases = [
     ["1 Pro+", "devices"], ["VDD", "virtual-display"], ["QR", "qr"],
     [lang === "ja" ? "更新履歴" : "release notes", "download"],

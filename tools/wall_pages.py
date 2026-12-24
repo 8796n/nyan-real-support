@@ -13,6 +13,13 @@ from wall_releases import download_page, history, load_catalog
 WALL = "/spatial-wall/"
 ART = (SRC / "wall.svg").read_text(encoding="utf-8")
 
+# Sales open separately from downloads. Keep this notice out of the offline manual.
+PURCHASE_NOTICE = {
+    "ja": "<strong>ライセンスの販売はまだ始まっていません。</strong>販売開始時に、こちらで価格と BOOTH の購入先をご案内します。",
+    "en": "<strong>Spatial Wall licenses aren’t available for purchase yet.</strong> "
+          "When sales begin, we’ll post the price and a link to the BOOTH listing here.",
+}
+
 TASKS = {
     "compatibility": ("対応メガネ・動作要件・接続方法", "Glasses, system requirements and ports"),
     "setup": ("インストールからメガネの接続まで", "Install the app and connect your glasses"),
@@ -44,7 +51,8 @@ ALIASES = {
     "troubleshoot#startup": "起動できない アプリが開かない 起動しない can't start won't open cannot launch",
     "compatibility": "動作環境 対応環境 USB-C HDMI Windows macOS Mac Intel Apple Silicon GNOME Wayland Linux Raspberry Pi labwc supported glasses",
     "setup": "インストール 初回起動 設定 許可 画面収録 初めて Windows macOS Linux Raspberry Pi install setup permissions screen recording",
-    "trial": "試用 開始 14日 購入済みライセンスを登録する 購入登録 QR 画像 PNG 買い切り BOOTH register a purchased license",
+    "trial#purchase": "購入先 販売状況 価格 料金 値段 買い切り BOOTH buy purchase availability price pricing cost",
+    "trial": "試用 開始 14日 購入済みライセンスを登録する 購入登録 QR 画像 PNG register a purchased license",
     "features#displays": "配置 画面 並べ替え 距離 Display Wall layout arrange screens",
     "features#audio": "音声 音の方向 拡張機能 Chrome Edge Audio Wall extension labwc パッチ patch",
     "features#phone": "スマホ リモートデスクトップ メガネブリッジ RDP Android iPhone glasses bridge phone",
@@ -98,6 +106,8 @@ class SearchText(HTMLParser):
             self.key = section if section in ALIASES else self.chapter
         elif self.topic == "manual" and tag == "h2":
             self.chapter = self.key = "manual#" + dict(attrs)["id"]
+        elif self.topic == "trial" and tag == "h2":
+            self.key = "trial#purchase" if dict(attrs).get("id") == "purchase" else "trial"
         elif self.topic == "download" and tag == "h2" and dict(attrs).get("id") == "updates":
             self.key = "download#updates"
 
@@ -120,6 +130,11 @@ class Site:
             raise ValueError(f"Invalid Spatial Wall article bundle: {lang}")
         download = self.pages["download"]
         download["body"] = download_page(download["body"], releases, lang)
+        trial = self.pages["trial"]
+        trial["body"], count = re.subn(r'(<h2 id="purchase">.*?</h2>)',
+                                       lambda m: f'{m[1]}\n<p>{PURCHASE_NOTICE[lang]}</p>', trial["body"])
+        if count != 1:
+            raise ValueError(f"Expected one purchase heading in {lang}/trial")
         self.labels = {k: v["title"] for k, v in self.pages.items()}
         for topic, a in self.pages.items():
             self.labels.update({topic + "#" + k: title for k, title in a["headings"].items()})
