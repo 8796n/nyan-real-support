@@ -29,9 +29,7 @@ const WORDS = {
     iosOpen:'Open in iPhone app', iosIntro:'Open the Spatial Wall app and enter the six-digit code shown on your PC.',
     'ios-testflight':'Try the iPhone beta in TestFlight',
     'ios-testflight-note':'After installing, display a new QR code on your PC and scan it with your iPhone camera.',
-    iosInviteIntro:'Copy the invitation, then open Spatial Wall to register this PC.',
-    iosOpening:'Opening Spatial Wall…', iosCopy:'Copy one-use invitation', iosCopied:'Open the iPhone app, then choose Paste under PC invitation.',
-    iosCopyFailed:'Could not copy the invitation. Use the six-digit code in the app.',
+    iosOpening:'Opening Spatial Wall…',
     'app-note':'If the Android app is installed, you can register it instead.',
     glassesMissing:'This registration covers remote control only. To use glasses connected to Android, turn on “Glasses bridge” for this device in the PC’s list of registered devices under Remote.',
     lastConnected:'last connected {0}',
@@ -86,9 +84,7 @@ const WORDS = {
     iosOpen:'iPhoneアプリで開く', iosIntro:'Spatial Wallアプリを開き、PCに表示されている6桁コードで登録します。',
     'ios-testflight':'TestFlightでiPhone版を試す',
     'ios-testflight-note':'インストールしたら、PCに新しいQRコードを表示し、iPhoneのカメラで読み取ってください。',
-    iosInviteIntro:'招待リンクをコピーしてからSpatial Wallアプリを開くと、このPCを登録できます。',
-    iosOpening:'Spatial Wallを開いています…', iosCopy:'使い切りの招待リンクをコピー', iosCopied:'iPhoneアプリを開き、「PCからの招待」の「ペースト」を選んでください。',
-    iosCopyFailed:'招待リンクをコピーできませんでした。アプリでPCの6桁コードを入力してください。',
+    iosOpening:'Spatial Wallを開いています…',
     'app-note':'Androidアプリを入れている場合は、アプリで登録することもできます。',
     glassesMissing:'この登録で使えるのはリモコン操作だけです。Androidにつないだメガネも使うには、PCの「リモコン操作」の登録済み端末の一覧で、この端末の「メガネブリッジ」をオンにしてください。',
     lastConnected:'最後に接続 {0}',
@@ -159,14 +155,14 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       if (key === 'nyanRemoteTheme') win.SpatialRemoteEntryTheme?.apply(value);
     },
   });
-  let iosEndpoint = null, iosInvite = null, invitationTimer, copying = false;
+  let iosEndpoint = null, invitationTimer;
   const text = key => WORDS[language][key];
   const wipe = values => { for (const device of values) device.secret.fill(0); };
   function listen(target, name, callback) { target.addEventListener(name, callback); listeners.push(() => target.removeEventListener(name, callback)); }
   function status(key) { if (!disposed) { message = key; $('status').textContent = text(key); } }
   function current(op) { return !disposed && active === op && !op.abort.signal.aborted && !navigation.changed(); }
   function clearInvitation() {
-    invitation?.invite.fill(0); invitation = null; iosInvite = null; clearTimeout(invitationTimer);
+    invitation?.invite.fill(0); invitation = null; clearTimeout(invitationTimer);
   }
   const sameKey = (a, b) => encodeBase64url(a) === encodeBase64url(b);
   const knownPc = () => invitation ? devices.find(d => sameKey(d.spki, invitation.spki)) : null;
@@ -188,7 +184,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       'ios-testflight','ios-testflight-note','scan','qr-notice','code-note']) $(key).textContent = text(key);
     const scanning = !!active?.scanning;
     $('scan').hidden = !supported || !!active || !!constrained || !!invitation;
-    $('scan').disabled = $('scan').hidden || copying || blocked || !productKey;
+    $('scan').disabled = $('scan').hidden || blocked || !productKey;
     $('preview').hidden = !scanning;
     $('pair-box').hidden = !codePairing || constrained?.http === false || scanning;
     $('phone-name').hidden = $('local-note').hidden = $('remove-all').hidden = !supported;
@@ -196,11 +192,9 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     if (invitation) $('intro').textContent = text('qrReady');
     $('ios-app').hidden = !ios;
     if (ios) {
-      const canCopy = !!iosInvite && typeof win.navigator.clipboard?.writeText === 'function';
       $('ios-hint').hidden = !supported;
-      $(supported ? 'ios-hint' : 'intro').textContent = text(canCopy || message === 'iosCopied' ? 'iosInviteIntro' : 'iosIntro');
-      $('ios-open').textContent = text('iosOpen'); $('ios-copy').textContent = text('iosCopy'); $('ios-copy').hidden = !canCopy;
-      $('ios-open').disabled = $('ios-copy').disabled = !!active || copying;
+      $(supported ? 'ios-hint' : 'intro').textContent = text('iosIntro');
+      $('ios-open').textContent = text('iosOpen'); $('ios-open').disabled = !!active;
       $('ios-pc').hidden = !iosEndpoint || !!invitation; $('ios-pc').textContent = iosEndpoint ? iosEndpoint.host + ':' + iosEndpoint.port : '';
     }
     $('status').textContent = text(message);
@@ -215,7 +209,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     }
     $('browser-pair').textContent = text(knownPc() ? 'connect' : 'browser-pair');
     $('browser-pair').hidden = !supported;
-    $('browser-pair').disabled = !!active || copying || blocked || !supported || !productKey || !invitation || !(invitation.grants & 1);
+    $('browser-pair').disabled = !!active || blocked || !supported || !productKey || !invitation || !(invitation.grants & 1);
     $('open-app').hidden = $('app-note').hidden = $('android-app').hidden = !android;
     $('open-app').disabled = !android || !!active || !invitation;
     $('register').disabled = !!active || blocked || $('pair-box').hidden || !module || !productKey;
@@ -249,7 +243,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       row.className = 'saved-pc'; name.textContent = device.name || first.host + ':' + first.port;
       connect.type = remove.type = 'button'; connect.textContent = text('connect'); remove.textContent = text('forget');
       connect.className = 'primary'; remove.className = 'text danger';
-      connect.disabled = !!active || copying || blocked || !supported || !productKey; remove.disabled = !!active;
+      connect.disabled = !!active || blocked || !supported || !productKey; remove.disabled = !!active;
       connect.addEventListener('click', () => select(device));
       remove.addEventListener('click', () => { void removeSaved(device); });
       row.append(name, connect, remove); $('saved').append(row);
@@ -329,7 +323,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     $('host').value = addresses[0].host; $('port').value = String(addresses[0].port); render(); return true;
   }
   function begin(key) {
-    if (disposed || active || copying || blocked || !supported || !productKey) return null;
+    if (disposed || active || blocked || !supported || !productKey) return null;
     autoConnect = false; // A late network permission result must not interrupt a manual choice.
     const op = { abort:new AbortController(), ready:false, scanning:key === 'scanning' }; active = op; status(key); render(); return op;
   }
@@ -341,16 +335,13 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
       parsed.invite.fill(0);
       return;
     }
-    if (ios) {
-      iosEndpoint = { host:parsed.host, port:parsed.port };
-      iosInvite = value; // The validated link stays in this closure until an explicit copy.
-    }
+    if (ios) iosEndpoint = { host:parsed.host, port:parsed.port };
     if (!supported && !android) parsed.invite.fill(0); else invitation = parsed;
     // The PC's pairing_window::lifetime_ms is an upper bound from scanning. It may expire sooner.
-    if (invitation || iosInvite) invitationTimer = setTimeout(() => {
+    if (invitation) invitationTimer = setTimeout(() => {
       const pending = !!invitation;
       clearInvitation();
-      if (pending && !active && !copying && !blocked) status('expiredLink');
+      if (pending && !active && !blocked) status('expiredLink');
       render();
     }, 60000);
   }
@@ -457,7 +448,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   }
   function select(device) {
     if (navigation.changed()) return;
-    if (active || copying || !supported || blocked || !productKey) return;
+    if (active || !supported || blocked || !productKey) return;
     if (knownPc() === device) { void register(true); return; }
     if (!codePairing && !device.certificateHash) { status('rescan'); return; }
     if (!constrain(device.addresses, codePairing)) { reload(encodeBase64url(device.spki)); return; }
@@ -531,7 +522,7 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
   for (const event of ['pointerdown','keydown','input','change']) listen(doc,event,() => { touched = true; });
   function applyUpdate() {
     if (offlineStatus !== 'offlineUpdate' || !startupComplete || disposed || doc.hidden ||
-        touched || hadLink || selection || blocked || active || copying || invitation || iosInvite ||
+        touched || hadLink || selection || blocked || active || invitation ||
         constrained || !autoConnect || $('pair-box').open || $('code').value || win.location.hash || win.location.search) return;
     dispose();
     win.location.reload();
@@ -575,20 +566,11 @@ export async function startLauncher(win = globalThis, dependencies = {}) {
     try { api.forgetAllDevices(win.localStorage); void refresh().then(ok => { if (ok) status('removed'); render(); }); }
     catch { blocked = true; status('storeError'); render(); }
   });
-  listen($('ios-copy'),'click',async () => {
-    if (!ios || !iosInvite || disposed || $('ios-copy').hidden || $('ios-copy').disabled || navigation.changed()) return;
-    copying = true; render();
-    try {
-      await win.navigator.clipboard.writeText(iosInvite);
-      clearInvitation(); status('iosCopied');
-    } catch { status('iosCopyFailed'); }
-    finally { copying = false; render(); }
-  });
   listen($('ios-open'),'click',() => {
     if (!ios || disposed || $('ios-open').disabled || navigation.changed()) return;
     // iOS custom schemes have no package binding. Only the public endpoint may travel here.
     const url = iosEndpoint ? `nyanreal://connect?host=${iosEndpoint.host}&port=${iosEndpoint.port}` : 'nyanreal://connect';
-    iosInvite = null; status('iosOpening'); render(); win.location.assign(url);
+    status('iosOpening'); render(); win.location.assign(url);
   });
   listen($('open-app'),'click',() => {
     if ($('open-app').disabled || navigation.changed()) return;
