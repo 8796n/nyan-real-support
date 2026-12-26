@@ -37,8 +37,12 @@ Article 2 (Grant of licence)
 
 3. Each licence permits installation and use on up to two computers primarily
    used by the Customer (for an individual, the Customer personally; for a
-   company or other organisation, one designated individual). The Software may
-   be used on only one computer at a time.
+   company or other organisation, one designated individual). However, only one
+   computer at a time may be used to show the Software on display glasses
+   ("glasses"). A computer whose output is shown on glasses connected to a
+   smartphone also counts. The other computer may be used at the same time
+   without showing the Software on glasses. If the Customer holds more than
+   one licence, these limits apply separately to each licence.
 
 4. Business and commercial use are included. No additional licence fee is
    required.
@@ -62,7 +66,12 @@ The Customer shall not:
 
 4. circumvent any technical protection measure applied to the Software;
 
-5. use the Software for any purpose contrary to law or public order.
+5. publish the licence string, its QR image or any other registration
+   information, or share it with anyone not permitted to use the Software
+   under Article 2. This restriction does not apply where the Software itself
+   sends such information to a smartphone registered by the Customer;
+
+6. use the Software for any purpose contrary to law or public order.
 
 
 Article 4 (Fees, support and updates)
@@ -172,8 +181,17 @@ Article 9 (Termination)
 2. On termination the Customer shall immediately cease using the Software and
    delete all copies of it.
 
-3. Article 2(2), Article 7, Article 8 and Article 11 survive termination of
-   this Agreement.
+3. If the Licensor confirms that registration information has been published
+   or shared, the Licensor may revoke the licence concerned. A revoked licence
+   cannot be used with any update provided afterwards, even if the Customer
+   has already registered it.
+
+4. If this Agreement terminates, or a licence is revoked, because of the
+   Customer's breach, the amount paid by the Customer will not be refunded,
+   except where a refund is required by law.
+
+5. Article 2(2), Article 7, Article 8, Article 9(4) and Article 11 survive
+   termination of this Agreement.
 
 
 Article 10 (Export control)

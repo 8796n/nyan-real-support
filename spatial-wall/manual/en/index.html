@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=7247eaf37e">
   <link rel="stylesheet" href="/assets/spatial-wall.css?v=e5cc6e14ae">
   <script src="/assets/site.js?v=bcaf5b692b" defer></script>
-  <script src="/assets/spatial-wall-search-en.js?v=ace46c76b5" defer></script>
+  <script src="/assets/spatial-wall-search-en.js?v=a91dc6526c" defer></script>
   <script src="/assets/spatial-wall.js?v=13d8490ae1" defer></script>
 </head>
 <body>
@@ -255,7 +255,8 @@ We sign the app with Developer ID and Apple notarizes it.</p>
 </ol>
 <p>Some features need permission from macOS. If one is missing, a prompt appears at the
 top of the main window. Press <strong>Allow</strong>, then turn on Spatial Wall in the list that
-opens. If turning it on changes nothing, restart Spatial Wall.</p>
+opens. If it is not listed, add it with <strong>+</strong>. If turning it on changes nothing, restart
+Spatial Wall.</p>
 <table>
 <thead>
 <tr>
@@ -273,12 +274,12 @@ opens. If turning it on changes nothing, restart Spatial Wall.</p>
 <td>Audio Wall. macOS asks when another app first plays sound</td>
 </tr>
 <tr>
-<td>Accessibility</td>
-<td>Phone remote, view pointer clicks, and tap controls</td>
+<td>System &amp; App Protection Override</td>
+<td>Phone remote, view pointer, tap controls, and keeping the cursor out of hidden screens</td>
 </tr>
 <tr>
 <td>Input Monitoring</td>
-<td>View pointer, and keeping the cursor out of hidden screens</td>
+<td>View pointer, and keeping the cursor out of hidden screens. Allow it only if the prompt lists it</td>
 </tr>
 <tr>
 <td>Camera</td>
@@ -286,13 +287,26 @@ opens. If turning it on changes nothing, restart Spatial Wall.</p>
 </tr>
 </tbody>
 </table>
+<p>System &amp; App Protection Override is the name since macOS 27.3. In macOS 27.0 to 27.2 it is
+Device Control and Data Access, and up to macOS 26 it is Accessibility. If you allowed
+Spatial Wall before updating to 27.3, you don't need to allow it again.</p>
+<p>To allow it for the first time on macOS 27.3 or later:</p>
+<ol>
+<li>Press <strong>Allow</strong> in the prompt, click <strong>+</strong> in the list that opens, and choose Spatial Wall.</li>
+<li>When asked, click <strong>Override System Protections</strong>. The remote and other controls do not work with the blue <strong>Choose Apps</strong> button.</li>
+<li>Confirm every item, then approve with Touch ID or your password.</li>
+</ol>
+<p>If the list shows something like "1 app" under Spatial Wall, it is limited to chosen apps.
+Remove it with <strong>−</strong>, then add it again with <strong>Override System Protections</strong>.</p>
 <p>On a MacBook, macOS may ask whether to allow the accessory to connect when you plug
 in the glasses. Allow it. Until you do, the glasses may show a picture that does not
 follow your head.</p>
 <p><a id="first-launch-on-any-pc"></a></p>
 <h3 id="trial-and-registration">First launch, 14-day trial and registration</h3>
 <p>Use the same PC app for the trial and your purchase. You can start the trial or register directly on your PC offline. You can also register without starting a trial.
-You can close the first window to decide later. Your trial will wait until you start it.</p>
+You can close the first window to decide later. Your trial will wait until you start it.
+At first launch and after the trial ends, open <strong>View the license agreement</strong> to read the terms and select <strong>I agree to the license agreement</strong>.
+The trial and registration buttons then become available.</p>
 <p><strong>Try Spatial Wall.</strong> Choose <strong>Start 14-day trial</strong> to use all PC features for 336 consecutive hours.
 <strong>About</strong> shows the end date and time in your time zone. Restarting the app or resetting its settings keeps that deadline.</p>
 <p><strong>Register during the trial.</strong> Choose either registration method in <strong>About</strong>.
@@ -642,7 +656,8 @@ is invisible, such as during sleep or with the glasses disconnected. When
 focusing one display, that visible virtual display remains mouse-operable;
 the other invisible virtual displays stay fenced. This also applies over the
 glasses bridge. While the diagram's live view is showing the
-virtual displays, the cursor is let in so you can work there. macOS asks for Input Monitoring permission the first time. GNOME and
+virtual displays, the cursor is let in so you can work there. On macOS, it needs the
+System &amp; App Protection Override <a href="#macos">permission</a>. GNOME and
 Raspberry Pi use different input controls, so this option is not shown there.</p>
 <blockquote>
 <p><strong>Tip</strong>: if the cursor occasionally jumps to the far edge of the adjacent
@@ -700,9 +715,9 @@ with head tracking enabled. Gaze control starts after the mouse is idle and yiel
 when mouse movement exceeds the tolerance. Adjust both values under "Glasses" &gt;
 "Glasses display &amp; output".</p>
 <p>GNOME requires the bundled Shell extension. Log out and back in after installing
-or updating the package. On macOS, allow Spatial Wall in System Settings &gt; Privacy
-&amp; Security &gt; Accessibility and Input Monitoring. Restart the app if macOS requests it.
-Without these permissions, gaze movement remains stopped.
+or updating the package. On macOS, it needs the System &amp; App Protection Override
+<a href="#macos">permission</a>. Restart the app if macOS requests it.
+Without this permission, gaze movement remains stopped.
 On Pi, the logged-in user needs read access to pointing devices such as the mouse.
 Small physical mouse movements still reach the OS and may briefly move the cursor during gaze control.</p>
 <p>GNOME, Pi and macOS support cursor movement and left-button dragging inside wall desktops;
@@ -1014,10 +1029,10 @@ appears on every display with the same icon, so it cannot point the right way on
   audible, you will hear the sound twice.</li>
 </ul>
 <h3 id="the-cursor-gets-lost">The cursor gets lost</h3>
-<p>On Windows and macOS, turn on the "keep the cursor off" options. macOS asks for
-Input Monitoring permission the first time. On GNOME, Raspberry Pi, or when the
-cursor has already moved to an invisible display, use the diagram's live view
-to control it.</p>
+<p>On Windows and macOS, turn on the "keep the cursor off" options. On macOS, they need the
+System &amp; App Protection Override <a href="#macos">permission</a>. On GNOME,
+Raspberry Pi, or when the cursor has already moved to an invisible display, use the
+diagram's live view to control it.</p>
 <p>On macOS, <code>Control</code> + <code>Shift</code> + <code>Esc</code> turns the master switch off and removes
 Spatial Wall from the glasses. If a virtual display managed by Spatial Wall is
 the main display, the app first moves the main-display role to a visible physical
@@ -1082,28 +1097,28 @@ license strings, QR codes and invitation links private. For a missing license or
 <td>✅</td>
 <td>—</td>
 <td>—</td>
-<td>✅ requires Input Monitoring permission</td>
+<td>✅ requires System &amp; App Protection Override permission</td>
 </tr>
 <tr>
 <td>View pointer</td>
 <td>🟡 PC direct and glasses bridge checked</td>
 <td>🟡 Shell integration required; direct tracking and left click checked; desktops only</td>
 <td>🟡 input-device read access required; basic direct tracking checked; desktops only</td>
-<td>🟡 Accessibility and Input Monitoring required; tracking checked directly and through a phone; desktops only</td>
+<td>🟡 System &amp; App Protection Override required; tracking checked directly and through a phone; desktops only</td>
 </tr>
 <tr>
 <td>Tap controls</td>
 <td>✅</td>
 <td>✅</td>
 <td>✅</td>
-<td>✅ requires Accessibility permission</td>
+<td>✅ requires System &amp; App Protection Override permission</td>
 </tr>
 <tr>
 <td>Phone remote</td>
 <td>✅</td>
 <td>✅</td>
 <td>✅</td>
-<td>✅ requires Accessibility permission</td>
+<td>✅ requires System &amp; App Protection Override permission</td>
 </tr>
 <tr>
 <td>Global hotkeys</td>
@@ -1244,10 +1259,10 @@ opening <strong>Properties</strong> &gt; <strong>Details</strong> shows it too.<
 and select <strong>Try again</strong>. If the trial record is unavailable, restore access to
 its storage (for example, unlock the login keychain on macOS) and select
 <strong>Try again</strong>. You can also register a purchased license from either screen.</p>
-<p>"About" &gt; "View the license agreement" opens the terms this app is licensed
-under — the same text the installer shows before it copies anything. It also
-sits next to the app as <code>EULA.ja.txt</code> / <code>EULA.en.txt</code>; the Japanese text is the
-authoritative one.</p>
+<p>"View the license agreement" in the first window and in "About" opens the terms
+this app is licensed under — the same text the installer shows before it copies
+anything. It also sits next to the app as <code>EULA.ja.txt</code> / <code>EULA.en.txt</code>; the
+Japanese text is the authoritative one.</p>
 <p>"About" &gt; "View third-party licenses" lists what is bundled and under which
 license. Where a component requires its full license text to travel with the
 app, that text is in <code>licenses/</code> next to the app.</p>
