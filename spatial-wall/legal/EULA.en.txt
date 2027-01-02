@@ -41,8 +41,13 @@ Article 2 (Grant of licence)
    computer at a time may be used to show the Software on display glasses
    ("glasses"). A computer whose output is shown on glasses connected to a
    smartphone also counts. The other computer may be used at the same time
-   without showing the Software on glasses. If the Customer holds more than
-   one licence, these limits apply separately to each licence.
+   without showing the Software on glasses. The screens of the other computer
+   may also be sent to, and shown by, the computer that is showing the Software
+   on glasses. If the Customer holds more than one licence, these limits apply
+   separately to each licence. A person accompanying the Customer does not need
+   a licence if that person only views, on the Customer's glasses or
+   smartphone, the screens of the computer that is showing the Software on
+   glasses.
 
 4. Business and commercial use are included. No additional licence fee is
    required.
@@ -119,8 +124,10 @@ application requires no internet connection for the trial, registration and
 verification of a purchased licence, or everyday use.
 
 The desktop application uses networking only within the Customer's PC, on
-the local network or over a direct link to the glasses. This includes licence
-registration by phone, remote control, integration with the glasses bridge,
+the local network (which in this Article includes devices the Customer
+connects over a VPN or by similar means) or over a direct link to the
+glasses. This includes licence registration by phone, remote control,
+integration with the glasses bridge, showing the screen of another PC,
 receiving tab audio from the browser extension and communicating with other
 software on the same PC.
 
@@ -142,7 +149,7 @@ the internet only when the Customer explicitly connects to a specified RD
 Gateway. Direct RDP connections without a Gateway are limited to the local
 network. Connections exchange authentication data, remote desktop images and
 input with the selected destination; this data is not sent to the Licensor's
-servers. Saved connection details are encrypted locally on the Android device
+servers. Saved connection details are encrypted locally on the phone
 and protected by biometric or device screen-lock authentication. See the
 accompanying manual and published privacy notice for details.
 
