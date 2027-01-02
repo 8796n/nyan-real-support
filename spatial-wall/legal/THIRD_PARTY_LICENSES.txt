@@ -30,7 +30,7 @@ Bundled with this application:
   License: Apache-2.0. The unmodified library is statically linked with private,
   prefixed symbols. Full upstream license and author notices, including Fiat
   and the additional upstream Go test terms, are in licenses/boringssl.txt.
-- Qt 6 (Core / Gui / Widgets / Network / Qml / Quick / QuickWidgets / OpenGL)
+- Qt 6 (Core / Gui / Widgets / Network / Bluetooth, DBus on macOS and Linux, Svg on macOS)
   https://www.qt.io/
   License: LGPL-3.0 (open-source edition)
   Linked dynamically - the Qt6*.dll files ship next to spatial-wall.exe and
@@ -43,6 +43,17 @@ Bundled with this application:
   SteamVR dashboard panel (nyan-vr-settings.exe) are built with its headers,
   and its openvr_api.dll ships next to the panel. The full license text is in
   licenses/openvr.txt and driver/nyan_real/licenses/openvr.txt.
+- ANGLE (macOS)
+  https://chromium.googlesource.com/angle/angle
+  Revision: ddbe80afc44cb41caba34e7f1671a01f4ab409bd (Apple silicon),
+  57ce6e20b57c890d6d63a42fd5376fc400a75fd6 (Intel)
+  License: BSD-3-Clause. Linked dynamically as libEGL.dylib and
+  libGLESv2.dylib. These also contain parts of xxHash, Abseil, astc-encoder,
+  Dawn and Tint, RenderDoc's API header, Perfetto (Apple silicon only),
+  SPIRV-Headers, SPIRV-Tools, the Vulkan headers, loader and utility
+  libraries, Vulkan Memory Allocator, zlib, and LLVM's libc++, libc++abi and
+  libc, each under its own license. The full license texts are in
+  licenses/angle.txt.
 
 Vendored in this repository (compiled into this application):
 - ParsecVDisplay virtual-display driver API, Nguyen Duy (src/vendor/parsec-vdd/)

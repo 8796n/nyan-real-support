@@ -19,7 +19,7 @@ browser extension has its own
 **The Spatial Wall desktop app contacts no server on the internet.** You can start
 the trial and register a purchased license offline on the PC. The PC verifies the
 license locally. Screen images, audio and head tracking stay on your computer
-or within your own network.
+and the devices you connect to it.
 
 **License registration by phone and the browser remote are optional.**
 The browser uses the internet to load the relevant page and its software from
@@ -38,28 +38,42 @@ license strings and QR codes private.
 
 ### Local connections on the PC
 
-The desktop app uses networking only on your PC, on your local network or
-over the direct link to your glasses.
+The desktop app uses networking only on your PC, on your local network (including
+devices you connect over a VPN or by similar means) or over the direct link to your glasses.
 
 | Feature | Destination | What travels |
 |---|---|---|
 | PC license registration by phone | a phone browser on your local network | one-time invitation, license text and verification result |
-| Phone remote | a browser or the Android or iPhone app on your local network | remote-control interface, commands and app state |
+| Phone remote | a browser or the Android or iPhone app on your local network | remote-control interface, commands, app state, the phone's name and battery level, a smaller picture of the wall (live view), and the phone's motion (travel mode and VR controller) |
 | Standalone RDP access in the mobile app | a paired Android or iPhone app on your local network | trial end time or signed purchase license |
-| Glasses bridge | the companion app on your Android device or iPhone, on your local network | video frames, audio, head-tracking and control messages |
-| Browser extension (tab audio) | loopback on the same PC (`ws://127.0.0.1`) | tab audio and window position |
+| Glasses bridge | the companion app on your Android device or iPhone, on your local network | video frames, audio, head-tracking, device-state and control messages. On Android, also the microphone's sound (only if you turn it on) |
+| Guest displays | a PC that you registered, on your local network | video frames, audio and window positions, mouse and keyboard input, text and pictures on the clipboard, the names and identifiers of the PCs, the names and arrangement of the displays, the state (such as locked or asleep) of the guest PC, which is the PC whose displays are shown, and the numbers (MAC addresses) of its network adapters, the license serial number, and whether glasses are in use |
+| Browser extension (tab audio) | loopback on the same PC (`ws://127.0.0.1`) | tab audio, the tab title (first 80 characters), playing state, browser name and window position |
 | Local control (Stream Deck or scripts) | loopback on the same PC (`ws://127.0.0.1`) | control commands and app state |
 | XREAL One-family device link | the glasses over TCP/IP through USB Ethernet | head-tracking and device-control messages |
 
-To let a phone find the PC by name, the app answers multicast DNS (mDNS) queries
-on the local network. That response contains the PC's host name and the port
-number, and it does not leave your network.
+So that registered devices find the PC again when its address changes, the app
+sends and answers multicast DNS (mDNS) queries on the local network. The name
+in them is made from the PC's public key, not from its host name. If a Windows
+computer name contains an underscore, the app also answers to that name with
+hyphens instead. The answer gives the PC's address on that network, and it does
+not leave your network.
 
-The phone remote and the bridge listen on your local network, so anyone already
+When you press "Connect" for a guest PC that may be asleep, the app sends a
+signal that wakes it (Wake-on-LAN) to all devices on the local network. The
+signal contains only the numbers of that PC's network adapters.
+
+With guest displays, moving the mouse to the other PC sends the contents of the
+clipboard there, even if you paste nothing. Sound and the clipboard can be turned off for each
+guest PC in the settings of the PC that shows the wall.
+
+The phone remote, the bridge and guest displays listen on your local network, so anyone already
 on that network can reach them while they are enabled. Use them on a network you
-trust, and turn them off when not in use.
+trust, and turn them off when not in use. Even with these turned off, a PC on
+which you registered guest PCs listens for a message that one of them is available
+again. This ends when you remove all of those registrations.
 
-Phone control, companion APK downloads, and the glasses bridge use authenticated
+Phone control, companion APK downloads, the glasses bridge, and guest displays use authenticated
 encryption on the LAN. Registration establishes the PC's identity using its QR
 invitation or six-digit code; reconnecting checks the saved identity. Public
 connection-setup data can be fetched over HTTP, but the code and saved access
@@ -162,9 +176,34 @@ registrations are separate from the RDP credential store described below.
 
 To draw the wall the app captures your screens and the audio of playing apps,
 and reads head tracking from the glasses. This data is processed in memory and
-sent to the glasses over USB/DisplayPort, or to your own Android device or iPhone over the
-local network when the bridge is in use. **It is not written to disk and not
-transmitted anywhere else.** Screen capture uses no camera.
+sent to the glasses over USB/DisplayPort. It goes to other devices in these cases:
+
+- **Glasses bridge** — the picture and sound are sent to your own Android device or iPhone.
+- **Live view of the phone remote** — a smaller picture of the wall is sent to the phone
+  or browser that you use as the remote.
+- **Guest displays** — while a display of a guest PC is on the wall of another PC, its picture
+  and the sound of the guest PC are sent to the PC that shows the wall. The sound is also sent
+  while only other displays are in view and while the guest PC is locked. If the PC that shows
+  the wall uses the glasses bridge, it passes them on to the phone.
+
+**Nothing is transmitted anywhere else, and screens and sound are not written to disk unless
+you make a recording (described below).** Some head movement values stay in the diagnostic log.
+While you use VR Bridge on Windows, your head movement, the movement and input of your phone
+and Joy-Con, the eye separation you set (Render IPD) and the model name of the glasses are
+passed to SteamVR on the same PC.
+
+The glasses' cameras (XREAL Eye and Nreal Light) are used only while "Position tracking
+(6DoF)" is on. It is off by default. The app works out your head position from the images
+in memory. **It does not save the images to disk or send them outside your network.** If you
+add the "6DoF Debug" widget, the image also appears on the wall. When the glasses are
+connected to a phone, the phone processes the images. When you connect Nreal Light, the
+Android app asks for camera permission even if position tracking is off, but it does not use
+the phone's own camera.
+
+However, if you make a recording yourself to look into a problem, with a command or a
+launch option, your computer saves head movement, and an Android device saves screen
+pictures, sound, images from the glasses' camera or head movement, depending on what you
+ask for.
 
 The microphone is used only while you turn on "Use glasses connected to your
 phone as this PC's microphone". The sound of the glasses' microphone (or of your Android device's
@@ -174,34 +213,66 @@ apps you choose can use it as a microphone. It is processed in memory, **not
 written to disk and not transmitted anywhere else** by Spatial Wall. Android
 shows its microphone indicator while it is being sent.
 
-To place each window in space, the app reads the window list of the operating
-system, including window titles and process names. This stays in memory on your
-computer.
+In travel mode, the app reads the motion (rotation and acceleration) of the
+phone, Joy-Con or Pro Controller that lies near you, to keep the wall in place while the
+vehicle moves. A phone sends it to your PC over the local network if the glasses
+are connected to the PC. A controller sends it to the PC over Bluetooth. It is
+processed in memory, **not written to disk and not transmitted anywhere else**.
+However, some values are saved (see below), such as what a controller's sensor reads at
+rest and the times when it or the phone was moved. Travel mode does not use your location.
+
+While "Control the wall with a controller" is on, the app reads the buttons and sticks of the
+Joy-Con and Pro Controllers connected to the PC, to control the wall and the cursor. Travel mode
+also uses them, to tell which controller is in your hand. On Windows, the app also reads the motion
+(rotation and acceleration) of a Joy-Con, to tell which way your hand points while you use VR
+Bridge. If the glasses are connected to a phone, the app sends that phone which way and how far
+a stick is pushed. Which buttons you press, and the motion used for your hands, are not saved.
+
+To play each app's sound from where its window is, and to move windows from a
+screen you cannot see to one you can, the app reads the window list of the operating
+system, including window titles and process names. These names are used in memory
+on your computer and are not sent anywhere. The diagnostic log can
+contain the names of the apps whose sound was picked up.
 
 ### Data stored on your computer
 
 | Location | What is stored |
 |---|---|
-| `%APPDATA%\nyan-real\` (Windows) — the OS user config directory on Linux and macOS | your settings |
+| `%APPDATA%\nyan-real\` (Windows) — the OS user config directory on Linux and macOS | your settings (the previous version is kept in `settings.json.bak`). With guest displays, the PC that shows the wall keeps an identifier of the guest PC and the names, sizes and arrangement of its displays, and the guest PC keeps an identifier and the addresses of the PC that shows the wall |
 | `purchase-license.bin` in the same directory | your registered license |
-| `%APPDATA%\nyan-real\logs\` | diagnostic logs, one file per launch |
-| the app's protected remote-access store | PC identity key and registered device labels, permissions and credential verifiers |
+| `travel_rests.json` in the same directory | what the gyro sensors of up to 8 controllers tell at rest, so that travel mode starts sooner the next time. It does not say which controllers they are |
+| `xreal_calib_*.json`, `maghard_*.json` and similar in the same directory | for each pair of glasses: a copy of its factory calibration, the calibration of its sensors, its brightness and similar values. The file names contain the serial number of the glasses |
+| `perf` folder in the same directory | results of "Performance test" (the latest 20): the models of the computer and the glasses and the measured values. On macOS they can also include the names of apps that were running |
+| `logs` folder in the same directory | diagnostic logs; the latest 20 are kept, and older ones are deleted automatically |
+| the app's protected remote-access store (on Linux, a file that only your account can read; it is not encrypted) | PC identity key and registered device labels, permissions, last connection times and credential verifiers. For each guest PC that you registered: its name, identifier, addresses, the numbers of its network adapters, and the credential to connect to it |
+| the operating system's credential store (`/var/lib/spatial-wall/trial/` on Linux) | when the trial started and when the app was last used during it |
 
 Logs record what the app and the connected glasses did — device model, firmware
-version, capture and rendering diagnostics — so a problem can be investigated.
-They stay on your computer. They are only shared if you attach one to a support
-request yourself.
+version, capture, rendering and sensor diagnostics — so a problem can be investigated.
+They can include the names of apps whose sound was picked up, the names of displays and
+audio devices, the serial number of the glasses, an identifier of this PC and of each PC
+connected for guest displays, and folder paths, which can contain your user name. They
+also contain some head movement values. Turning on "Debug logging" adds more of them,
+including your head position every few seconds while position tracking (6DoF) is on.
+If you use travel mode, they also record when it started and ended, when the
+phone or the controller was picked up and put down, and the kind of the controller and
+what its gyro sensor tells at rest. When a controller connects, the logs record its kind, the time,
+the number of its reports and how late those came.
+On Linux, the same lines also go to the system journal (journald). Logs stay on your
+computer and are shared only if you attach one to a support request yourself.
 
 "Advanced" > "Reset settings to defaults" returns the settings to their initial
-state. It retains registered phones. Remove those registrations separately in
-the phone remote settings.
+state. Everything else stays, including registered phones and PCs, the license
+and the logs. You can remove the registrations in the phone remote and guest display
+settings. The data in the table above also stays on your computer when you uninstall
+the app.
 
 ### Connected glasses
 
-Over USB the app reads what the glasses report — model, firmware version,
-temperature, sensor data, and the factory calibration stored in the device. This
-is used to render correctly and is shown in the app. It is not transmitted
-anywhere.
+Over USB the app reads what the glasses report — model, serial number, firmware
+version, temperature, sensor data, and the factory calibration stored in the device.
+This is used to render correctly. Some of it is shown in the app, and some is saved
+on your computer. It is not sent outside your network.
 
 ### Glasses bridge: RDP connections
 
@@ -227,10 +298,10 @@ RDP session continues until disconnected and temporarily uses credentials in mem
 locking the connection manager does not log out the remote session.
 
 Saved profiles are not backed up or transferred to another device. Removing the
-app, resetting saved connections, or losing the Keystore key requires registering
+app, deleting all saved connections, or losing the Keystore key requires registering
 the profiles again. Connection credentials are not put into diagnostic logs or
 the remote-control WebView. Delete individual profiles from RDP connections, or
-use Reset saved connections to erase all profiles and their key.
+use Delete all saved connections to erase all profiles and their key.
 
 ### iPhone app
 
@@ -242,7 +313,7 @@ When you select Register on this phone in a trial reminder, the connected PC sen
 
 For standalone Remote Desktop access, a paired PC sends your trial end time or signed purchase license to the iPhone over an encrypted local connection. The app keeps this information in the device-only Keychain.
 
-When you pair with Spatial Wall on a PC, the iPhone connects to that PC on your local network. Your controls, including keyboard and pointer input, go to the PC. It can send desktop images and playback audio back. When you use glasses or the phone as a VR controller, the app can also send device status and tracking data to that PC. With an optional XREAL Eye, the app processes images of your surroundings on the iPhone to estimate head position.
+When you pair with Spatial Wall on a PC, the iPhone connects to that PC on your local network. Your controls, including keyboard and pointer input, go to the PC. It can send desktop images and playback audio back. When you use glasses, the phone as a VR controller, or travel mode, the app can also send device status, tracking and motion data to that PC. With an optional XREAL Eye, the app processes images of your surroundings on the iPhone to estimate head position.
 
 When you use Remote Desktop, the selected Windows PC and any RD Gateway you configure receive the credentials for their respective logins. The remote PC receives your input and sends back its desktop and playback audio. A gateway can be on the internet. This client does not forward your microphone, camera, files or clipboard to the remote desktop.
 
@@ -267,8 +338,8 @@ https://github.com/8796n/nyan-real-support/issues
 
 **Spatial Wall の PC 版はインターネット上の外部サーバーと通信しません。**
 試用の開始と購入済みライセンスの登録は、PC だけでオフラインで行えます。
-ライセンスは PC 内で検証します。画面の映像、音声、頭の動きは PC 内か
-ご自身のネットワーク内で処理します。
+ライセンスは PC 内で検証します。画面の映像、音声、頭の動きは、PC と、
+ご自身がつないだ機器の中で処理します。
 
 **スマホからのライセンス登録とブラウザ版リモコンの利用は任意です。**
 ブラウザはインターネットを通じて `support.nyanreal.jp` から各ページと必要なプログラムを
@@ -286,28 +357,39 @@ PC 版（以下「本アプリ」）には、アナリティクス、テレメ�
 
 ### PC 版のローカル通信
 
-PC 版のネットワーク通信は、PC 内、ローカルネットワーク内、
+PC 版のネットワーク通信は、PC 内、ローカルネットワーク内（VPN などでつないだ機器を含みます）、
 または直接接続したメガネとの間に限られます。
 
 | 機能 | 通信先 | 流れるもの |
 |---|---|---|
-| スマホからの PC 版ライセンス登録 | 同じネットワーク上のスマホのブラウザ | 使い切りの招待、ライセンス文字列、確認結果 |
-| スマホリモコン | 同じネットワーク上のブラウザまたは Android・iPhone アプリ | リモコン画面、操作内容、アプリの状態 |
-| スマホアプリの単独 RDP の利用判定 | 同じネットワーク上の登録済み Android・iPhone アプリ | 試用の終了日時または署名済みの購入ライセンス |
-| メガネブリッジ | 同じネットワーク上の Android 端末または iPhone のアプリ | 映像フレーム、音声、頭の動き、操作メッセージ |
-| ブラウザ拡張（タブ音声） | 同じ PC 内のループバック（`ws://127.0.0.1`） | タブの音声とウィンドウ位置 |
+| スマホからの PC 版ライセンス登録 | ローカルネットワーク上のスマホのブラウザ | 使い切りの招待、ライセンス文字列、確認結果 |
+| スマホリモコン | ローカルネットワーク上のブラウザまたは Android・iPhone アプリ | リモコン画面、操作内容、アプリの状態、スマホの名前と電池残量、ウォールを縮小した画像（ライブ表示）、スマホの動き（移動モードと VRコントローラー） |
+| スマホアプリの単独 RDP の利用判定 | ローカルネットワーク上の登録済み Android・iPhone アプリ | 試用の終了日時または署名済みの購入ライセンス |
+| メガネブリッジ | ローカルネットワーク上の Android 端末または iPhone のアプリ | 映像フレーム、音声、頭の動き、機器の状態と操作のメッセージ。Android では、マイクの音（オンにしたときだけ）も |
+| ゲスト画面 | ローカルネットワーク上の、登録した PC | 映像フレーム、音声とウィンドウ位置、マウスとキーボードの操作、クリップボードの文字と画像、PC の名前と識別情報、ディスプレイの名前と並び、ゲストPC（画面を見せる側の PC）の状態（ロック中、スリープなど）とネットワーク アダプターの番号（MAC アドレス）、ライセンスの発行番号、メガネを使っているかどうか |
+| ブラウザ拡張（タブ音声） | 同じ PC 内のループバック（`ws://127.0.0.1`） | タブの音声とタイトル（先頭 80 文字）、再生状態、ブラウザ名、ウィンドウ位置 |
 | ローカル操作（Stream Deck / スクリプト） | 同じ PC 内のループバック（`ws://127.0.0.1`） | 操作コマンドとアプリの状態 |
 | XREAL One 系との接続 | USB Ethernet 経由の TCP/IP で直接接続したメガネ | 頭の動きと機器制御のメッセージ |
 
-スマートフォンから PC を名前で見つけられるようにするため、本アプリは
-ローカルネットワーク上の mDNS 問い合わせに応答します。応答に含まれるのは
-PC のホスト名とポート番号で、ネットワークの外には出ません。
+PC のアドレスが変わっても登録済みの機器から見つけられるように、本アプリは
+ローカルネットワーク上で mDNS の問い合わせと応答を行います。使う名前は PC の公開鍵から
+作ったもので、PC のホスト名は含みません。ただし、Windows のコンピューター名に「_」が
+あるときは、それを「-」に替えた名前にも応答します。応答に含まれるのはそのネットワークでの
+PC のアドレスで、ネットワークの外には出ません。
 
-スマホリモコンとブリッジは、有効にしている間、同じネットワーク上の端末から
+スリープ中かもしれないゲストPC の「接続」を押すと、本アプリは、その PC を起こす合図
+（Wake-on-LAN）を、ローカルネットワークのすべての機器に宛てて送ります。合図に含まれるのは、
+その PC のネットワーク アダプターの番号だけです。
+
+ゲスト画面では、マウスを別の PC へ移すと、貼り付けなくても、クリップボードの中身が
+その PC へ送られます。音声とクリップボードは、ウォールを出す側の PC の設定で、ゲストPC ごとにオフにできます。
+
+スマホリモコン、ブリッジ、ゲスト画面は、有効にしている間、ローカルネットワーク上の端末から
 到達できます。信頼できるネットワークでお使いいただき、使わないときは
-オフにしてください。
+オフにしてください。これらをオフにしても、ゲストPC を登録した PC は、ゲストPC がまた使えるようになった
+知らせを待ち受けます。ゲストPC の登録をすべて解除すると止まります。
 
-スマホの操作、連携APKの取得、メガネブリッジには、LAN内で認証付きの暗号化を使用します。
+スマホの操作、連携APKの取得、メガネブリッジ、ゲスト画面には、LAN内で認証付きの暗号化を使用します。
 QRの招待または6桁コードによる登録でPCを確認し、再接続では保存済みのPCの識別情報を検証します。
 公開の接続準備情報はHTTPで取得することがありますが、コードや保存済みのアクセス資格を
 平文では送信しません。PCで端末ごと、またはまとめて登録を解除でき、対象の操作・映像・音声接続も停止します。
@@ -396,44 +478,88 @@ RDP 接続先の認証情報とは別に管理します。
 ### 取り込む情報と、その行き先
 
 ウォールを描くために、本アプリは画面と再生中アプリの音声を取り込み、
-メガネから頭の動きを読み取ります。これらはメモリ上で処理され、
-USB / DisplayPort でメガネへ、またはブリッジ使用時はご自身の Android 端末または iPhone へ
-ローカルネットワーク経由で送られます。**ディスクには書き出されず、
-それ以外のどこにも送信されません。** 画面の取り込みにカメラは使用しません。
+メガネから頭の動きを読み取ります。これらはメモリ上で処理し、
+USB / DisplayPort でメガネへ送ります。ほかの機器へ送るのは、次の場合です。
+
+- **メガネブリッジ** — 映像と音声を、ご自身の Android 端末または iPhone へ送ります。
+- **スマホリモコンのライブ表示** — ウォールを縮小した画像を、操作しているスマホやブラウザへ送ります。
+- **ゲスト画面** — ゲストPC のディスプレイをウォールに出している間、その画面とゲストPC の音声を、
+  ウォールを出す側の PC へ送ります。音声は、ほかの画面だけを見ている間も、ゲストPC のロック中も送ります。
+  ウォールを出す側の PC がメガネブリッジを使うと、スマホへも送られます。
+
+**これ以外のどこかへ送信することはなく、画面と音声は、後述の記録を取ったときを除き、ディスクに書き出しません。**
+頭の動きは、数値の一部が診断ログに残ります。Windows 版の VR Bridge を使う間は、頭の動き、スマホと Joy-Con の
+動きと操作、左右の眼の間隔の設定（描画IPD）、メガネの機種名を、同じ PC の SteamVR に渡します。
+
+メガネのカメラ（XREAL Eye、Nreal Light）は、「位置追跡（6DoF）」をオンにしている間だけ
+使います。初期値はオフです。映像から頭の位置をメモリ上で求め、**映像をディスクに
+保存したり、お使いのネットワークの外へ送信したりしません。** 「6DoFデバッグ」ウィジェットを
+置くと、映像がウォールにも表示されます。メガネをスマホにつないでいるときは、スマホの中で
+処理します。Android アプリは、Nreal Light をつなぐと、位置追跡がオフでもカメラの許可を求めますが、
+スマホ自体のカメラは使いません。
+
+ただし、お客様ご自身が、不具合を調べるためにコマンドや起動時の指定で記録を取ると、
+お使いの PC には頭の動きを、Android 端末には、指定に応じて、画面の画像、音声、メガネのカメラの映像、
+頭の動きを保存します。
 
 マイクは、「スマホにつないだメガネのマイクを、このPCのマイクにする」をオンにしている間だけ使います。そのとき、メガネの
 マイク（マイクの無いメガネでは Android 端末のマイク）の音を、Android 端末からローカルネットワーク
 経由でお使いのPCへ送り、PCの VB-CABLE へ渡します。選んだアプリがそれをマイクとして使えます。
 音はメモリ上で処理され、Spatial Wall が**ディスクへ書き出したり、それ以外のどこかへ送信したり
-することはありません。** 送っている間は、Android がマイク使用中の印を出します。
+することはありません。** 送っている間は、Android がマイクを使用中と表示します。
 
-各ウィンドウを空間に配置するために、OS のウィンドウ一覧（ウィンドウ名と
-プロセス名を含みます）を読み取ります。これはお使いのコンピューターの
-メモリ上で完結します。
+移動モードの間は、近くに置いたスマホ、Joy-Con、Proコントローラーの動き（回転と加速度）を読み取り、乗り物が動いても
+ウォールの位置を保つために使います。メガネを PC につないでいるときは、スマホの動きをローカルネットワーク
+経由でお使いのPCへ送ります。コントローラーの動きは、Bluetooth でPCへ届きます。動きはメモリ上で処理され、
+**ディスクへ書き出したり、それ以外のどこかへ送信したりすることはありません。** ただし、止まっているコントローラーの
+センサーの値と、スマホやコントローラーを動かした時刻などは保存します（後述）。移動モードは、位置情報を使いません。
+
+「コントローラーで操作」をオンにしている間は、PC に接続した Joy-Con、Proコントローラーのボタンとスティックを読み取り、
+ウォールとカーソルの操作に使います。移動モードの間は、どれを手に持っているかを見分けるためにも使います。
+Windows 版では、Joy-Con の動き（回転と加速度）も読み取り、VR Bridge を使う間の左右の手の向きに使います。
+メガネをスマホにつないでいるときは、スティックを倒した向きと量を、そのスマホへ送ります。
+どのボタンを押したかと、手の向きに使う動きは保存しません。
+
+アプリの音をウィンドウの位置から鳴らし、見えない画面にあるウィンドウを見える画面へ移すために、
+OS のウィンドウ一覧（ウィンドウ名とプロセス名を含みます）を読み取ります。これらの名前は
+メモリ上で使い、外部へ送信しません。音を取り込んだアプリの名前は、診断ログに残ることがあります。
 
 ### コンピューターに保存されるデータ
 
 | 保存場所 | 保存内容 |
 |---|---|
-| `%APPDATA%\nyan-real\`（Windows。Linux / macOS では各 OS のユーザー設定ディレクトリ） | 設定 |
+| `%APPDATA%\nyan-real\`（Windows。Linux / macOS では各 OS のユーザー設定ディレクトリ） | 設定（一つ前の内容も `settings.json.bak` に残ります）。ゲスト画面を使うと、ウォールを出す側の PC にはゲストPC の識別情報とディスプレイの名前・大きさ・並びが、ゲストPC にはウォールを出す側の PC の識別情報とアドレスが残ります |
 | 同じディレクトリの `purchase-license.bin` | 登録したライセンス |
-| `%APPDATA%\nyan-real\logs\` | 診断ログ（起動ごとに 1 ファイル） |
-| アプリの保護されたリモコン登録領域 | PCの秘密鍵、登録端末の名前・権限・資格の検証用ハッシュ |
+| 同じディレクトリの `travel_rests.json` | 移動モードで使ったコントローラーの、止まっているときのジャイロセンサーの値（8 つまで）。次に早く始めるために使います。どのコントローラーの値かは記録しません |
+| 同じディレクトリの `xreal_calib_*.json`、`maghard_*.json` など | メガネごとの工場較正値の写し、センサーの較正値、明るさなどの値。ファイル名にメガネのシリアル番号を含みます |
+| 同じディレクトリの `perf` フォルダー | 「性能テスト」の結果（新しい 20 件）。PC とメガネの機種と、測った値です。macOS では、動いていたアプリの名前も含むことがあります |
+| 同じディレクトリの `logs` フォルダー | 診断ログ（新しい 20 回分を残し、古い物は自動で消します） |
+| アプリの保護されたリモコン登録領域（Linux では、本人のアカウントだけが読めるファイルで、暗号化はしません） | PCの秘密鍵、登録端末の名前・権限・最後に接続した時刻・資格の検証用ハッシュ。登録したゲストPC ごとに、名前・識別情報・アドレス・ネットワーク アダプターの番号・接続用の資格 |
+| OS の資格情報の保管場所（Linux では `/var/lib/spatial-wall/trial/`） | 試用を始めた時刻と、試用中に最後に使った時刻 |
 
 ログには、問題を調べられるように、アプリと接続中のメガネの動作（機種、
-ファームウェア版数、取り込みと描画の診断情報）が記録されます。ログは
-コンピューターの中に留まります。お客様ご自身がサポート依頼に添付した場合に
-限り、外部へ渡ります。
+ファームウェア版数、取り込み・描画・センサーの診断情報）が記録されます。
+音を取り込んだアプリの名前、ディスプレイと音声機器の名前、メガネのシリアル番号、この PC と
+ゲスト画面でつないだ PC の識別情報、フォルダーの場所（ユーザー名を含むことがあります）も
+記録されることがあります。頭の動きの数値の一部も残ります。「デバッグログ」をオンにすると、
+この数値が増え、位置追跡（6DoF）がオンの間は、数秒おきの頭の位置も含みます。移動モードを使うと、
+その始まりと終わり、スマホやコントローラーを持ち上げた・置いた時刻、コントローラーの種類と、
+止まっているときのジャイロセンサーの値も記録されます。コントローラーを接続すると、その種類と時刻、
+通信の回数と遅れがログに残ります。
+Linux では、同じ内容がシステムのログ（journald）にも残ります。ログはコンピューターの中に
+留まり、お客様ご自身がサポート依頼に添付した場合に限り、外部へ渡ります。
 
 「詳細」の「設定を既定値に戻す」で、設定は初期状態に戻ります。
-スマホの端末登録は残るため、解除する場合はスマホリモコンの設定で別途操作します。
+登録したスマホと PC、ライセンス、ログなど、ほかのデータは残ります。登録は、
+スマホリモコンとゲスト画面の設定で解除できます。アンインストールしても、
+上の表のデータは残ります。
 
 ### 接続したメガネ
 
-USB 経由で、メガネが報告する情報（機種、ファームウェア版数、温度、
-センサー値、デバイスに保存された工場校正値）を読み取ります。これらは
-正しく描画するために使用し、アプリ内に表示します。外部へ送信することは
-ありません。
+USB 経由で、メガネが報告する情報（機種、シリアル番号、ファームウェア版数、温度、
+センサー値、デバイスに保存された工場較正値）を読み取ります。これらは正しく描画する
+ために使用します。一部はアプリ内に表示し、一部はお使いの PC に保存します。
+お使いのネットワークの外へ送信することはありません。
 
 ### メガネブリッジの RDP 接続
 
@@ -456,9 +582,9 @@ RDP は TLS を使用し、接続先 PC と Gateway の証明書を、Android �
 登録情報を再びロックします。接続中は資格情報を一時的にメモリで使用し、RDP セッションは
 切断するまで継続します。接続先管理画面のロックはリモートセッションのログアウトではありません。
 
-登録情報はバックアップ・端末移行されません。アプリの削除、登録情報の初期化、暗号鍵の
+登録情報はバックアップ・端末移行されません。アプリの削除、登録情報の削除、暗号鍵の
 喪失後は再登録が必要です。資格情報は診断ログやリモコンの WebView へ渡しません。
-接続先ごとの削除、または「保存済み接続先を初期化」で全登録情報と暗号鍵を削除できます。
+接続先は1件ずつ削除できます。「保存済み接続先をすべて削除」は、全登録情報と暗号鍵を削除します。
 
 ### iPhoneアプリ
 
@@ -470,7 +596,7 @@ Spatial Wallは、利用者が選んだコンピューターにiPhoneを接続�
 
 リモートデスクトップを単独で利用できるか確認するため、登録したPCから試用の終了日時または署名済みの購入ライセンスを暗号化したローカル接続で受け取り、このiPhone専用のキーチェーンに保存します。
 
-Spatial WallのPCを登録すると、iPhoneはローカルネットワークでそのPCに接続します。キーボードやポインターなどの操作をPCに送り、PCから画面や再生音声を受け取ります。メガネを使う場合やiPhoneをVRコントローラーにする場合は、機器の状態や姿勢をPCに送ることもあります。別売のXREAL Eyeを使うと、頭の位置を求めるため、周囲の映像をiPhone内で処理します。
+Spatial WallのPCを登録すると、iPhoneはローカルネットワークでそのPCに接続します。キーボードやポインターなどの操作をPCに送り、PCから画面や再生音声を受け取ります。メガネを使う場合、iPhoneをVRコントローラーにする場合、移動モードを使う場合は、機器の状態や姿勢、動きをPCに送ることもあります。別売のXREAL Eyeを使うと、頭の位置を求めるため、周囲の映像をiPhone内で処理します。
 
 リモートデスクトップ（RDP）では、選んだWindows PCと、設定した場合はRD Gatewayに、それぞれのログインに必要な認証情報を送ります。接続先のPCには操作が届き、画面と再生音声が返ります。Gatewayはインターネット上にある場合があります。iPhoneのマイク、カメラ、ファイル、クリップボードをリモートデスクトップに転送する機能はありません。
 
